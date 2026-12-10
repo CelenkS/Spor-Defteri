@@ -1534,6 +1534,40 @@
   .ag-up-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ag-up-text b{ font-weight:600; font-variant-numeric:tabular-nums; }
   .ag-up-row svg{ width:16px; height:16px; color:var(--text-faint); }
+
+  /* Plan: gün başlığı v2 */
+  .ag-hero{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .ag-hero-date{ display:flex; flex-direction:column; min-width:0; }
+  .ag-hero-rel{ font-size:13px; color:var(--text-dim); font-weight:500; }
+  .ag-hero-day{ font-size:30px; font-weight:700; letter-spacing:-.025em; line-height:1.1; margin-top:2px; }
+  .ag-hero-sub{ font-size:13px; color:var(--text-faint); margin-top:4px; }
+  .ag-ring{ position:relative; width:64px; height:64px; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ag-ring svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .ag-ring .ag-prog-t{ stroke-width:3.2; }
+  .ag-ring .ag-prog-f{ stroke-width:3.2; transition:stroke-dasharray .4s ease; }
+  .ag-ring-n{ position:relative; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
+  .ag-ring-n small{ font-size:10px; font-weight:600; margin-left:1px; }
+  .ag-ring-s{ position:relative; font-size:10px; color:var(--text-faint); margin-top:2px; font-variant-numeric:tabular-nums; }
+  .ag-tiles{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:16px 0 14px; }
+  .ag-tile{ position:relative; border:1px solid var(--border); background:transparent; border-radius:18px; padding:11px 11px 12px; text-align:left; display:flex; flex-direction:column; gap:1px; color:var(--text); font-family:inherit; min-width:0; overflow:hidden; }
+  .ag-tile:active{ transform:scale(.98); }
+  .ag-tile-ic{ width:30px; height:30px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--sc) 18%, transparent); color:var(--sc); margin-bottom:8px; }
+  .ag-tile-ic svg{ width:17px; height:17px; }
+  .ag-tile-l{ font-size:11.5px; color:var(--text-dim); }
+  .ag-tile-v{ font-size:15px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .ag-tile-v small{ font-size:11px; font-weight:500; color:var(--text-faint); }
+  .ag-tile-bar{ display:block; height:3px; border-radius:2px; background:var(--surface-2); margin-top:8px; overflow:hidden; }
+  .ag-tile-bar i{ display:block; height:100%; border-radius:2px; background:var(--sc); }
+  .ag-compose{ display:flex; align-items:center; gap:6px; background:var(--surface-2); border-radius:999px; padding:5px 5px 5px 16px; border:1px solid transparent; transition:border-color .15s; }
+  .ag-compose:focus-within{ border-color:var(--text-dim); }
+  .ag-compose input{ flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:16px; font-family:inherit; padding:9px 0; outline:none; }
+  .ag-compose input::placeholder{ color:var(--text-faint); }
+  .ag-compose .ag-add-btn{ width:40px; height:40px; border-radius:50%; }
+  .ag-compose-time{ display:inline-flex; align-items:center; gap:4px; background:var(--ink); color:var(--on-ink); border-radius:999px; padding:4px 9px 4px 7px; font-size:12.5px; flex:none; }
+  .ag-compose-time[hidden]{ display:none; }
+  .ag-compose-time svg{ width:13px; height:13px; }
+  .ag-compose-time b{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .ag-hint{ margin:7px 16px 0; }
 </style>
 </head>
 <body>
@@ -4473,6 +4507,7 @@
     if (aiOpen) scrollAiThreadToBottom();
     bindChartHover();
     if (ui.food) bindFoodInputs();
+    bindAgendaInput();
     bindBarTips();
   }
 
@@ -6064,11 +6099,26 @@
   }
   function agendaDaySummary(key){
     var d = parseKey(key), w = dayWorkoutSummary(d), ti = typeInfo(w.type), nt = dayNutritionTotals(key), ct = dayCardioTotals(key), s = state.settings;
-    return '<div class="ag-sum">' +
-      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="workout" data-key="' + key + '" style="--sc:var(' + ti.colorVar + ')"><span>Antrenman</span><b>' + (w.type === 'rest' ? (w.done ? 'Ekstra' : 'Dinlenme') : ti.label) + (w.done ? ' ✓' : '') + '</b></button>' +
-      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="nutrition" data-key="' + key + '" style="--sc:var(--cal)"><span>Kalori</span><b>' + nt.cal.toLocaleString('tr-TR') + ' / ' + s.goalCalories.toLocaleString('tr-TR') + '</b></button>' +
-      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="cardio" data-key="' + key + '" style="--sc:var(--carb)"><span>Kardiyo</span><b>' + ct.durationMin + ' dk</b></button>' +
+    var calPct = s.goalCalories ? Math.min(1, nt.cal / s.goalCalories) : 0;
+    function tile(tab, colorVar, ic, label, value, prog){
+      return '<button type="button" class="ag-tile" data-action="agenda-go" data-tab="' + tab + '" data-key="' + key + '" style="--sc:var(' + colorVar + ')">' +
+        '<span class="ag-tile-ic">' + icon(ic) + '</span><span class="ag-tile-l">' + label + '</span><b class="ag-tile-v">' + value + '</b>' +
+        '<span class="ag-tile-bar"><i style="width:' + Math.round(prog * 100) + '%"></i></span></button>';
+    }
+    var wVal = w.type === 'rest' ? (w.done ? 'Ekstra' : 'Dinlenme') : ti.label.split(' ')[0];
+    return '<div class="ag-tiles">' +
+      tile('workout', ti.colorVar, w.type === 'rest' && !w.done ? 'moon' : 'dumbbell', 'Antrenman', esc(wVal), w.done ? 1 : 0) +
+      tile('nutrition', '--cal', 'food', 'Kalori', nt.cal.toLocaleString('tr-TR') + '<small> / ' + s.goalCalories.toLocaleString('tr-TR') + '</small>', calPct) +
+      tile('cardio', '--carb', 'pulse', 'Kardiyo', ct.durationMin + '<small> dk</small>', Math.min(1, ct.durationMin / 30)) +
     '</div>';
+  }
+  function bindAgendaInput(){
+    var el = document.getElementById('ag-quick'), chip = document.getElementById('ag-time-chip');
+    if (!el || !chip || el._bound) return; el._bound = true;
+    el.addEventListener('input', function(){
+      var p = parseAgendaInput(el.value);
+      if (p.time){ chip.hidden = false; chip.querySelector('b').textContent = p.time; } else chip.hidden = true;
+    });
   }
   function parseAgendaInput(raw){
     var text = raw.trim(), time = null, m;
@@ -6088,14 +6138,19 @@
     var done = items.filter(function(x){ return x.done; }).length;
     var dateObj = parseKey(key);
     var r = 15, c = 2 * Math.PI * r, pct = items.length ? done / items.length : 0;
+    var relLbl = isToday ? 'Bugün' : (function(){ var t = parseKey(todayKey()), diff = Math.round((dateObj - t) / 86400000); return diff === 1 ? 'Yarın' : diff === -1 ? 'Dün' : WEEKDAYS_FULL[dateObj.getDay()]; })();
+    var pctN = Math.round(pct * 100);
     var html = '<section class="ag-day-card">' +
-      '<div class="ag-day-head"><div><div class="ag-day-title">' + WEEKDAYS_FULL[dateObj.getDay()] + ', ' + dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + '</div>' +
-        '<div class="ag-day-sub">' + (items.length ? done + ' / ' + items.length + ' tamamlandı' : (isToday ? 'Bugün için plan yok' : 'Bu gün için plan yok')) + '</div></div>' +
-        (items.length ? '<svg class="ag-prog" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + r + '" class="ag-prog-t"/><circle cx="18" cy="18" r="' + r + '" class="ag-prog-f" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>' : '') +
+      '<div class="ag-hero">' +
+        '<div class="ag-hero-date"><span class="ag-hero-rel">' + relLbl + (relLbl !== WEEKDAYS_FULL[dateObj.getDay()] ? ', ' + WEEKDAYS_FULL[dateObj.getDay()].toLowerCase() : '') + '</span>' +
+          '<span class="ag-hero-day">' + dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + '</span>' +
+          '<span class="ag-hero-sub">' + (items.length ? (done === items.length ? 'Hepsi tamam, ' + items.length + ' madde' : (items.length - done) + ' madde kaldı') : 'Henüz plan yok') + '</span></div>' +
+        (items.length ? '<div class="ag-ring" role="img" aria-label="' + done + ' / ' + items.length + ' tamamlandı"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + r + '" class="ag-prog-t"/><circle cx="18" cy="18" r="' + r + '" class="ag-prog-f" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg><span class="ag-ring-n">' + pctN + '<small>%</small></span><span class="ag-ring-s">' + done + '/' + items.length + '</span></div>' : '') +
       '</div>' + agendaDaySummary(key) +
-      '<div class="ag-add"><input id="ag-quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Örn. 14:00 market" aria-label="Plana madde ekle">' +
+      '<div class="ag-compose"><span class="ag-compose-time" id="ag-time-chip" hidden>' + icon('timer') + '<b></b></span>' +
+        '<input id="ag-quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Plan ekle, örn. 14:00 market" aria-label="Plana madde ekle" aria-describedby="ag-hint">' +
         '<button type="button" class="ag-add-btn" data-action="add-agenda-item" data-key="' + key + '" aria-label="Ekle">' + icon('plus') + '</button></div>' +
-      '<p class="ag-hint" id="ag-hint">Saati yazının içine yazabilirsin: “09:30 spor salonu”, “saat 18 annemi ara”.</p>';
+      '<p class="ag-hint" id="ag-hint">Saati yazıya ekle, kendisi ayırır.</p>';
     if (!items.length) return html + '<div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutin ekle</button></div></section>';
     var timed = items.filter(function(x){ return x.time; }), loose = items.filter(function(x){ return !x.time; });
     function row(it){
