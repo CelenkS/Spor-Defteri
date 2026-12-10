@@ -238,4 +238,4 @@ devam eder (üstte "Bu cihazda" yazar).
 
 ## Hareket sayfaları
 
-Antrenmanda ya da kütüphanede bir hareketin adına dokununca o hareketin sayfası açılır. Sayfada başlangıç ve bitiş karesi arasında dönen hareketli görsel, çalıştırdığı kaslar (ön ve arka vücut haritası), adım adım anlatım, dikkat edilecekler ve o hareketteki geçmişin yer alır. Görseller [free-exercise-db](https://github.com/yuhonas/free-exercise-db) projesinden alındı (kamu malı, Unlicense). Anlatımlar `exercise-guide.js` dosyasındadır.
+Antrenmanda ya da kütüphanede bir hareketin adına dokununca o hareketin sayfası açılır. Sayfada başlangıç ve bitiş karesi arasında dönen hareketli görsel, çalıştırdığı kaslar (ön ve arka vücut haritası), adım adım anlatım, dikkat edilecekler ve o hareketteki geçmişin yer alır. Görseller [free-exercise-db](https://github.com/yuhonas/free-exercise-db) projesinden alındı (kamu malı, Unlicense). Anlatımlar `exercise-guide.js` dosyasındadır. Kas haritası çizimleri [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) projesinden alındı (MIT lisansı, © 2022 ELABBASSI Hicham) ve `body-map.js` dosyasındadır.

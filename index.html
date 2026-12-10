@@ -304,12 +304,20 @@
   .daily-tasks-progress-label{ font-size:12px; color:var(--text-faint); font-weight:600; }
   .daily-tasks-progress-track{ flex:1; height:6px; border-radius:99px; background:var(--surface-2); margin:0 10px; overflow:hidden; }
   .daily-tasks-progress-fill{ height:100%; background:var(--accent); border-radius:99px; transition:width .3s ease; }
+  :root{ --bm-body:#F3F0EB; --bm-line:#B3AA9E; --bm-muscle:#D5CCBF; --bm-skin:#E9E3DA; --bm-p1:#F08A4B; --bm-p2:#C9481F; --bm-s1:#F6C3A0; --bm-s2:#EBA27A; }
+  [data-theme="dark"]{ --bm-body:#2B2926; --bm-line:#57524B; --bm-muscle:#3D3A35; --bm-skin:#34312D; --bm-s1:#9A5B3D; --bm-s2:#7E4630; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bm-body:#2B2926; --bm-line:#57524B; --bm-muscle:#3D3A35; --bm-skin:#34312D; --bm-s1:#9A5B3D; --bm-s2:#7E4630; } }
   .bodymap-wrap{ display:flex; justify-content:center; padding:4px 0 2px; }
-  .bodymap-svg{ width:150px; height:190px; }
-  .bodymap-base{ fill:var(--surface-2); stroke:var(--border); stroke-width:1; }
-  .bodymap-region{ fill:var(--surface-2); stroke:var(--surface); stroke-width:1.5; cursor:pointer; transition:fill .15s ease; }
-  .bodymap-region:active{ fill:var(--accent-soft); }
-  .bodymap-region.is-active{ fill:var(--accent); }
+  .bodymap-svg{ width:150px; height:300px; overflow:visible; }
+  .bm-silhouette{ fill:var(--bm-body); stroke:var(--bm-line); stroke-width:3; stroke-linejoin:round; }
+  .bm-skin{ fill:var(--bm-skin); }
+  .bm-muscle{ fill:var(--bm-muscle); stroke:var(--bm-body); stroke-width:2.5; stroke-linejoin:round; transition:fill .2s ease; }
+  .bm-muscle[data-action]{ cursor:pointer; }
+  .bm-muscle[data-action]:hover{ fill:color-mix(in srgb, var(--bm-p1) 30%, var(--bm-muscle)); }
+  .bm-muscle.is-primary{ fill:url(#bm-g-p); }
+  .bm-muscle.is-secondary{ fill:url(#bm-g-s); }
+  .bm-fibers{ fill:url(#bm-fib); pointer-events:none; }
+  .bodymap-wrap.is-static .bm-muscle{ pointer-events:none; }
   .note-row{ display:flex; align-items:flex-start; gap:12px; padding:12px 13px; border-bottom:1px solid var(--border); }
   .note-row:last-child{ border-bottom:none; }
   .note-bullet{ width:7px; height:7px; border-radius:50%; background:var(--accent); flex:none; margin-top:7px; }
@@ -1064,20 +1072,18 @@
   .ex-facts{ display:flex; gap:6px; margin:12px 0 2px; flex-wrap:wrap; }
   .ex-facts span{ font-size:13px; color:var(--text-dim); background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-ctrl); padding:6px 12px; }
   .ex-h{ font-size:16px; font-weight:600; margin:22px 2px 10px; }
-  .ex-muscles{ display:flex; gap:14px; align-items:center; background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); padding:12px 14px; }
-  .ex-maps{ display:flex; gap:4px; flex:none; }
-  .ex-maps > div{ display:flex; flex-direction:column; align-items:center; font-size:11.5px; color:var(--text-faint); }
-  .ex-maps .bodymap-wrap{ width:70px; margin:0; padding:0; background:none; box-shadow:none; }
-  .ex-maps .bodymap-svg{ width:70px; height:auto; }
-  .bodymap-region.is-static{ cursor:default; pointer-events:none; }
-  .bodymap-region.is-primary{ fill:var(--c-orange-deep) !important; opacity:1 !important; }
-  .bodymap-region.is-secondary{ fill:color-mix(in srgb, var(--c-orange) 45%, var(--surface-2)) !important; opacity:1 !important; }
+  .ex-muscles{ background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); padding:18px 16px 16px; }
+  .ex-maps{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+  .ex-maps > div{ display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12.5px; color:var(--text-faint); }
+  .ex-maps .bodymap-wrap{ width:100%; margin:0; padding:0; }
+  .ex-maps .bodymap-svg{ width:100%; max-width:170px; height:auto; aspect-ratio:1/2; }
+  .ex-muscles .ex-muscle-list{ grid-template-columns:1fr 1fr; padding-top:14px; border-top:1px solid var(--border); }
   .ex-muscle-list{ margin:0; display:grid; gap:10px; min-width:0; }
   .ex-muscle-list dt{ font-size:12.5px; color:var(--text-faint); display:flex; align-items:center; gap:7px; }
   .ex-muscle-list dd{ margin:3px 0 0; font-size:15px; font-weight:500; }
   .ex-key{ width:10px; height:10px; border-radius:3px; display:inline-block; }
-  .ex-key.is-primary{ background:var(--c-orange-deep); }
-  .ex-key.is-secondary{ background:color-mix(in srgb, var(--c-orange) 45%, var(--surface-2)); }
+  .ex-key.is-primary{ background:linear-gradient(var(--bm-p1),var(--bm-p2)); }
+  .ex-key.is-secondary{ background:linear-gradient(var(--bm-s1),var(--bm-s2)); }
   .ex-steps, .ex-tips{ margin:0; padding:14px 16px 14px 34px; background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); display:grid; gap:9px; font-size:14.5px; line-height:1.45; max-width:72ch; }
   .ex-steps li::marker{ color:var(--text-faint); font-weight:600; }
   .ex-tips{ list-style:none; padding-left:16px; }
@@ -1102,6 +1108,7 @@
 <script src="firebase-config.js"></script>
 <script src="ai-config.js"></script>
 <script src="exercise-guide.js"></script>
+<script src="body-map.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -1491,39 +1498,76 @@
     html += '</div></div>';
     return html;
   }
+  /* ---------- kas haritası ----------
+     Çizimler body-map.js içinde (MIT, react-native-body-highlighter). */
+  var BM_SKIN = { head:1, hair:1, hands:1, feet:1, ankles:1, knees:1 };
+  /* haritadaki kas -> kütüphane bölgesi */
+  var BM_REGION = {
+    front: { chest:'Göğüs', deltoids:'Omuz', biceps:'Biceps', abs:'Karın', obliques:'Karın', quadriceps:'Bacak', adductors:'Bacak', tibialis:'Bacak', calves:'Bacak', trapezius:'Omuz', triceps:'Biceps', forearm:'Biceps', neck:'Omuz' },
+    back:  { deltoids:'Arka Omuz', trapezius:'Trapez', 'upper-back':'Sırt', 'lower-back':'Sırt', triceps:'Triceps', forearm:'Triceps', gluteal:'Bacak', hamstring:'Bacak', adductors:'Bacak', calves:'Baldır', neck:'Trapez' }
+  };
+  /* rehberdeki Türkçe kas adı -> haritadaki kaslar ("*" iki yüzde, "front"/"back" tek yüzde) */
+  var BM_LABEL = [
+    [/göğüs/, [['*','chest']]],
+    [/arka omuz/, [['back','deltoids']]],
+    [/ön omuz|yan omuz/, [['front','deltoids']]],
+    [/^omuz/, [['*','deltoids']]],
+    [/triceps/, [['*','triceps']]],
+    [/biceps|brakiyalis/, [['front','biceps']]],
+    [/ön kol/, [['*','forearm']]],
+    [/trapez/, [['*','trapezius']]],
+    [/kanat|orta sırt|sırt/, [['back','upper-back']]],
+    [/bel/, [['back','lower-back']]],
+    [/karın/, [['front','abs'],['front','obliques']]],
+    [/ön bacak|quadriceps/, [['front','quadriceps'],['front','adductors']]],
+    [/arka bacak|hamstring/, [['back','hamstring']]],
+    [/kalça/, [['back','gluteal']]],
+    [/baldır/, [['*','calves']]]
+  ];
+  function muscleHighlights(g){
+    var hl = { front:{}, back:{} };
+    function mark(labels, lvl){
+      (labels||[]).forEach(function(lab){
+        var t = String(lab).toLocaleLowerCase('tr');
+        for (var i=0;i<BM_LABEL.length;i++){
+          if (!BM_LABEL[i][0].test(t)) continue;
+          BM_LABEL[i][1].forEach(function(pair){
+            ['front','back'].forEach(function(side){
+              if (pair[0] !== '*' && pair[0] !== side) return;
+              if (hl[side][pair[1]] !== 'p') hl[side][pair[1]] = lvl;
+            });
+          });
+          break;
+        }
+      });
+    }
+    mark(g.primary, 'p'); mark(g.secondary, 's');
+    return hl;
+  }
+  /* view: 'front' | 'back'. sel: kütüphanede seçili bölge. hl: {slug:'p'|'s'} (salt görüntü) */
   function renderBodyMapSvg(view, sel, hl){
-    function reg(name, pathD, cx, cy){
-      if (hl){
-        var lvl = hl[name];
-        return '<path d="' + pathD + '" class="bodymap-region is-static' + (lvl==='p' ? ' is-primary' : lvl==='s' ? ' is-secondary' : '') + '"></path>';
-      }
-      var isSel = sel === name;
-      return '<path d="' + pathD + '" class="bodymap-region' + (isSel?' is-active':'') + '" data-action="select-library-region" data-region="' + esc(name) + '"></path>';
-    }
-    var shapes;
-    if (view === 'front'){
-      shapes =
-        reg('Omuz', 'M28 30 Q24 22 34 20 L38 28 Q32 32 28 30 Z') +
-        reg('Omuz', 'M92 30 Q96 22 86 20 L82 28 Q88 32 92 30 Z') +
-        reg('Göğüs', 'M42 24 Q60 18 78 24 L76 46 Q60 52 44 46 Z') +
-        reg('Biceps', 'M26 32 Q20 44 24 58 L34 56 Q32 44 36 32 Z') +
-        reg('Biceps', 'M94 32 Q100 44 96 58 L86 56 Q88 44 84 32 Z') +
-        reg('Karın', 'M44 48 Q60 54 76 48 L74 72 Q60 78 46 72 Z') +
-        reg('Bacak', 'M46 80 Q60 86 74 80 L72 136 Q60 140 48 136 Z');
-    } else {
-      shapes =
-        reg('Arka Omuz', 'M28 30 Q24 22 34 20 L38 28 Q32 32 28 30 Z') +
-        reg('Arka Omuz', 'M92 30 Q96 22 86 20 L82 28 Q88 32 92 30 Z') +
-        reg('Trapez', 'M44 20 Q60 16 76 20 L72 30 Q60 34 48 30 Z') +
-        reg('Sırt', 'M42 32 Q60 28 78 32 L76 62 Q60 68 44 62 Z') +
-        reg('Triceps', 'M26 32 Q20 44 24 58 L34 56 Q32 44 36 32 Z') +
-        reg('Triceps', 'M94 32 Q100 44 96 58 L86 56 Q88 44 84 32 Z') +
-        reg('Bacak', 'M46 80 Q60 84 74 80 L72 116 Q60 120 48 116 Z') +
-        reg('Baldır', 'M48 118 Q60 122 72 118 L70 138 Q60 142 50 138 Z');
-    }
-    return '<div class="bodymap-wrap"><svg viewBox="0 0 120 150" class="bodymap-svg">' +
-      '<circle cx="60" cy="10" r="9" class="bodymap-base"></circle>' +
-      '<path d="M48 18 Q60 14 72 18 L72 24 Q60 20 48 24 Z" class="bodymap-base"></path>' +
+    var map = window.BODY_MAP && window.BODY_MAP[view];
+    if (!map) return '';
+    var shapes = '';
+    Object.keys(map.parts).forEach(function(slug){
+      var skin = BM_SKIN[slug];
+      var region = BM_REGION[view][slug];
+      var lvl = hl ? hl[slug] : (!skin && region && sel === region ? 'p' : '');
+      var cls = skin ? 'bm-skin' : 'bm-muscle' + (lvl==='p' ? ' is-primary' : lvl==='s' ? ' is-secondary' : '');
+      var act = (!hl && !skin && region) ? ' data-action="select-library-region" data-region="' + esc(region) + '"' : '';
+      map.parts[slug].forEach(function(d){
+        shapes += '<path d="' + d + '" class="' + cls + '"' + act + '></path>';
+        if (lvl) shapes += '<path d="' + d + '" class="bm-fibers"></path>';
+      });
+    });
+    var label = view === 'front' ? 'Vücudun önü' : 'Vücudun arkası';
+    return '<div class="bodymap-wrap' + (hl ? ' is-static' : '') + '"><svg viewBox="' + map.viewBox + '" class="bodymap-svg" role="img" aria-label="' + label + '">' +
+      '<defs>' +
+        '<linearGradient id="bm-g-p" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--bm-p1)"/><stop offset="1" stop-color="var(--bm-p2)"/></linearGradient>' +
+        '<linearGradient id="bm-g-s" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--bm-s1)"/><stop offset="1" stop-color="var(--bm-s2)"/></linearGradient>' +
+        '<pattern id="bm-fib" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 0V9" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></pattern>' +
+      '</defs>' +
+      '<path d="' + map.outline + '" class="bm-silhouette"></path>' +
       shapes +
     '</svg></div>';
   }
@@ -2554,6 +2598,7 @@
     var g = guideFor(name);
     if (!g) return '<p class="hint ex-noguide">Bu hareket için henüz rehber yok. Kendi eklediğin hareketlerde sadece geçmiş performans görünür.</p>';
     var base = 'exercises/' + g.img;
+    var hlm = muscleHighlights(g);
     var html = '<div class="ex-guide">' +
       '<figure class="ex-anim' + (exAnimPaused ? ' is-paused' : '') + '">' +
         '<img class="ex-f0" src="' + base + '-0.jpg" width="640" height="427" alt="' + esc(name) + ', başlangıç pozisyonu">' +
@@ -2564,7 +2609,7 @@
       '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span><a class="ex-credit-link" href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Görsel: free-exercise-db</a></div>' +
       '<h3 class="ex-h">Çalıştırdığı kaslar</h3>' +
       '<div class="ex-muscles">' +
-        '<div class="ex-maps"><div>' + renderBodyMapSvg('front', null, g.regions) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, g.regions) + '<span>Arka</span></div></div>' +
+        '<div class="ex-maps"><div>' + renderBodyMapSvg('front', null, hlm.front) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, hlm.back) + '<span>Arka</span></div></div>' +
         '<dl class="ex-muscle-list">' +
           '<div><dt><span class="ex-key is-primary"></span>Birincil</dt><dd>' + esc(g.primary.join(', ')) + '</dd></div>' +
           (g.secondary.length ? '<div><dt><span class="ex-key is-secondary"></span>Yardımcı</dt><dd>' + esc(g.secondary.join(', ')) + '</dd></div>' : '') +
