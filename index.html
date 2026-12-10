@@ -1604,6 +1604,37 @@
   /* Plan özet kutuları: dolu renkli ikon dairesi */
   .ag-tile-ic{ width:34px; height:34px; border-radius:50%; background:var(--sc); color:var(--surface); }
   .ag-tile-ic svg{ width:19px; height:19px; }
+
+  /* Kardiyo paneli */
+  .cd-label svg{ color:var(--carb); }
+  .cd-unit{ font-size:18px; font-weight:600; color:var(--text-faint); letter-spacing:0; }
+  .cd-ring .st-ring-f{ stroke:var(--carb); }
+  .cd-ring .st-ring-n svg{ color:var(--carb); }
+  .cd-list{ margin-top:14px; }
+  .cd-row{ display:grid; grid-template-columns:36px 1fr auto auto; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--border); }
+  .cd-ic{ width:36px; height:36px; border-radius:50%; background:var(--carb); color:var(--surface); display:flex; align-items:center; justify-content:center; }
+  .cd-ic svg{ width:20px; height:20px; }
+  .cd-name{ font-size:15px; font-weight:600; }
+  .cd-sub{ font-size:12.5px; color:var(--text-dim); margin-top:1px; font-variant-numeric:tabular-nums; }
+  .cd-kcal{ font-size:15px; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cd-kcal small{ font-size:11px; font-weight:500; color:var(--text-faint); }
+  .cd-add{ margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .cd-add-title{ font-size:15px; font-weight:600; margin-bottom:10px; }
+  .cd-types{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+  .cd-type{ border:1px solid var(--border); background:transparent; color:var(--text); border-radius:12px; padding:9px 4px; font-size:13px; font-family:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cd-type.is-on{ background:var(--carb); border-color:var(--carb); color:var(--surface); font-weight:600; }
+  .cd-durs{ display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 10px; }
+  .cd-fields{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cd-field{ display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--text-dim); min-width:0; }
+  .cd-in{ display:flex; align-items:center; background:var(--surface-2); border-radius:14px; padding:0 12px; border:1px solid transparent; }
+  .cd-in:focus-within{ border-color:var(--text-dim); }
+  .cd-in input{ flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:16px; font-family:inherit; padding:11px 0; outline:none; font-variant-numeric:tabular-nums; }
+  .cd-in em{ font-style:normal; color:var(--text-faint); font-size:13px; }
+  .cd-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .cd-est{ font-size:13.5px; color:var(--text-dim); }
+  .cd-est b{ color:var(--text); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+  #cd-err:empty{ display:none; }
+  #cd-err{ color:var(--c-orange-deep, #DB7A3A); }
 </style>
 </head>
 <body>
@@ -1674,14 +1705,24 @@
     {key:'kosu', label:'Koşu', met:8},
     {key:'bisiklet', label:'Bisiklet', met:6},
     {key:'yuzme', label:'Yüzme', met:7},
-    {key:'ip', label:'İp Atlama', met:10},
+    {key:'ip', label:'İp atlama', met:10},
+    {key:'eliptik', label:'Eliptik', met:5},
+    {key:'kurek', label:'Kürek', met:7},
+    {key:'merdiven', label:'Merdiven', met:9},
+    {key:'hiit', label:'HIIT', met:8},
+    {key:'futbol', label:'Futbol', met:7},
+    {key:'basket', label:'Basketbol', met:6.5},
     {key:'diger', label:'Diğer', met:5}
   ];
   function cardioTypeInfo(key){ return CARDIO_TYPES.filter(function(t){return t.key===key;})[0] || CARDIO_TYPES[0]; }
   function cardioCalories(type, durationMin, distanceKm){
     var w = (latestWeight() && latestWeight().kg) || 75;
     var met = cardioTypeInfo(type).met;
-    var base = met * w * (num(durationMin)/60) * 0.0175;
+    var base = met * w * (num(durationMin) / 60); /* MET × kg × saat */
+    var km = num(distanceKm, 0);
+    /* mesafe girildiyse koşu ve yürüyüşte mesafeye dayalı hesap daha doğru (koşu ≈ 1 kcal/kg/km, yürüyüş ≈ 0,5) */
+    if (km > 0 && type === 'kosu') base = w * km * 1.0;
+    else if (km > 0 && type === 'yurus') base = w * km * 0.53;
     return Math.round(base);
   }
   function stepsCalories(steps){
@@ -3158,17 +3199,17 @@
       dumbbell:'<g fill="currentColor" transform="rotate(-45 12 12)"><rect x="1" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="4.4" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="16" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="20" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="7.6" y="10.8" width="8.8" height="2.4" rx="1.2"/></g>',
       chevronR:'<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       chevronL:'<path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      settings:'<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.5" fill="none"/>',
+      settings:'<path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" fill="currentColor" opacity=".4"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2.2" fill="none"/>',
       plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
       trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       close:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
-      calendarDay:'<rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+      calendarDay:'<rect x="3" y="5" width="18" height="16" rx="3.5" fill="currentColor" opacity=".35"/><path d="M3 8.5A3.5 3.5 0 0 1 6.5 5h11A3.5 3.5 0 0 1 21 8.5V10H3Z" fill="currentColor"/><rect x="6.8" y="2.5" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="14.8" y="2.5" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="6.5" y="12.8" width="4.4" height="4.4" rx="1.2" fill="currentColor"/>',
       clipboard:'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M6 6h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
       footprints:'<g fill="currentColor"><g opacity=".45"><ellipse cx="7.2" cy="10.6" rx="3.1" ry="5" transform="rotate(-10 7.2 10.6)"/><ellipse cx="8.3" cy="18.7" rx="2.4" ry="2.3"/></g><ellipse cx="16.6" cy="6.4" rx="3" ry="4.7" transform="rotate(10 16.6 6.4)"/><ellipse cx="15.7" cy="14.3" rx="2.3" ry="2.2"/></g>',
       flame:'<path d="M8.5 14.5c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5c0-1.2-.5-2-1-3-1-2-.2-3.7 1.5-5.5.4 2 1.7 4 3.4 5.5 1.7 1.5 2.6 3.2 2.6 5 0 3.6-3.1 6.5-7 6.5s-7-2.9-7-6.5c0-1 .3-2 .8-2.7" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 9a5.5 5.5 0 0 1 8 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12 10.5l1.6-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      scale:'<rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" opacity=".35"/><path d="M7.4 10.2a6.2 6.2 0 0 1 9.2 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 11.2l2-2.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="11.4" r="1.5" fill="currentColor"/>',
       pulse:'<path d="M12 20.6S2.8 15.2 2.8 8.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.2 2.5c0 6.3-9.2 11.7-9.2 11.7Z" fill="currentColor" opacity=".35"/><path d="M2 12.6h4.6l1.9-3.4 2.7 6.2 2.3-4.6 1.3 1.8H22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      home:'<path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      home:'<path d="M4.5 10.2 12 4l7.5 6.2V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19Z" fill="currentColor" opacity=".35"/><path d="M2.8 11.4 12 3.8l9.2 7.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.6" y="13.5" width="4.8" height="7" rx="1.2" fill="currentColor"/>',
       check:'<path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5L5 20.4a.6.6 0 0 1-1-.45V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><circle cx="8.3" cy="10.5" r="1.05" fill="currentColor"/><circle cx="12" cy="10.5" r="1.05" fill="currentColor"/><circle cx="15.7" cy="10.5" r="1.05" fill="currentColor"/>',
       send:'<path d="M3 11.2 20.5 3l-7.7 18-2.2-8.1-8.1-1.7Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
@@ -3424,6 +3465,19 @@
   }
 
   var state = loadInitialState();
+  /* Eski sürüm kardiyo kalorisini dakikayı 60'a bölerek ~60 kat düşük hesaplıyordu.
+     Dakika başına 1 kcal'in altında kalan (yani eski formülle hesaplanmış ya da boş) kayıtları düzelt. */
+  function fixCardioCalories(){
+    var changed = false;
+    Object.keys(state.days || {}).forEach(function(k){
+      (state.days[k].cardio || []).forEach(function(c){
+        var dm = num(c.durationMin, 0);
+        if (dm > 0 && !(num(c.calories, 0) >= dm)){ c.calories = cardioCalories(c.type, dm, c.distanceKm); changed = true; }
+      });
+    });
+    return changed;
+  }
+  try { if (fixCardioCalories()) setTimeout(function(){ try { scheduleSave(); } catch(e){} }, 0); } catch(e){}
   var db = null;
   var docRef = null;
   var uid = null;
@@ -3708,7 +3762,7 @@
         var acKey = aiResolveDateKey(input.date);
         var acDist = (input.distanceKm===undefined || input.distanceKm===null || input.distanceKm==='') ? null : Number(input.distanceKm);
         var acCal = (input.calories===undefined || input.calories===null || input.calories==='') ? null : Number(input.calories);
-        dayOf(acKey).cardio.push({ id:newId(), type:input.type, durationMin:Number(input.durationMin)||0, distanceKm:acDist, calories:acCal });
+        dayOf(acKey).cardio.push({ id:newId(), type:input.type, durationMin:Number(input.durationMin)||0, distanceKm:acDist, calories: acCal || cardioCalories(input.type, Number(input.durationMin)||0, acDist) });
         scheduleSave(); renderAll();
         return { ok:true, message: acKey + ' gününe ' + input.type + ' (' + (Number(input.durationMin)||0) + ' dk) eklendi.' };
       }
@@ -4544,6 +4598,7 @@
     bindChartHover();
     if (ui.food) bindFoodInputs();
     bindAgendaInput();
+    bindCardioInputs();
     bindBarTips();
   }
 
@@ -5844,6 +5899,58 @@
     '</section>';
     return html;
   }
+  /* ---------- Kardiyo girişi: tür seçimi, süre çipleri, canlı kalori tahmini ---------- */
+  function cardioPace(c){
+    if (!c.distanceKm || !c.durationMin) return '';
+    if (c.type === 'bisiklet') return (c.distanceKm / (c.durationMin / 60)).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km/sa';
+    if (c.type === 'kosu' || c.type === 'yurus'){ var p = c.durationMin / c.distanceKm, m = Math.floor(p), s = Math.round((p - m) * 60); if (s === 60){ m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s + ' /km'; }
+    return '';
+  }
+  function renderCardioPanel(key, inModal){
+    var d = dayOf(key), t = dayCardioTotals(key), s = state.settings, goal = Math.max(1, Math.round(s.cardioGoalMinPerWeek / 7));
+    var isToday = key === todayKey(), dObj = parseKey(key);
+    var dl = isToday ? 'Bugün' : dObj.getDate() + ' ' + MONTHS[dObj.getMonth()] + ', ' + WEEKDAYS_FULL[dObj.getDay()].toLowerCase();
+    var pct = t.durationMin / goal, r = 46, c = 2 * Math.PI * r;
+    var sel = ui.cdType || 'kosu';
+    var html = '<section class="st-card cd-card">' +
+      '<div class="st-head"><div><div class="st-label cd-label">' + icon('pulse') + 'Kardiyo, ' + dl + '</div>' +
+        '<div class="st-big">' + t.durationMin + '<span class="cd-unit"> dk</span></div>' +
+        '<div class="st-goal">' + (t.count ? t.count + ' kayıt, ' + t.calories.toLocaleString('tr-TR') + ' kcal' : 'Günlük hedef ' + goal + ' dk') + '</div></div>' +
+        '<div class="st-ring cd-ring' + (pct >= 1 ? ' is-done' : '') + '" role="img" aria-label="Günlük hedefin yüzde ' + Math.round(pct * 100) + '"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + r + '" class="st-ring-t"/><circle cx="54" cy="54" r="' + r + '" class="st-ring-f" stroke-dasharray="' + (c * Math.min(pct, 1)).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 54 54)"/></svg>' +
+          '<span class="st-ring-n">' + (pct >= 1 ? icon('check') : '%' + Math.round(pct * 100)) + '</span></div></div>';
+    if (d.cardio.length){
+      html += '<div class="cd-list">' + d.cardio.map(function(e){
+        var ti = cardioTypeInfo(e.type), pace = cardioPace(e);
+        return '<div class="cd-row"><span class="cd-ic">' + icon('pulse') + '</span>' +
+          '<div class="cd-main"><div class="cd-name">' + esc(ti.label) + '</div><div class="cd-sub">' + e.durationMin + ' dk' + (e.distanceKm ? ', ' + String(e.distanceKm).replace('.', ',') + ' km' : '') + (pace ? ', ' + pace : '') + '</div></div>' +
+          '<div class="cd-kcal">' + round(e.calories) + '<small> kcal</small></div>' +
+          '<button type="button" class="del-btn" data-action="delete-cardio" data-key="' + key + '" data-id="' + e.id + '" aria-label="' + esc(ti.label) + ' kaydını sil">' + icon('trash') + '</button></div>';
+      }).join('') + '</div>';
+    }
+    html += '<div class="cd-add"><div class="cd-add-title">Kayıt ekle</div>' +
+      '<div class="cd-types" role="radiogroup" aria-label="Kardiyo türü">' + CARDIO_TYPES.map(function(ct){
+        return '<button type="button" class="cd-type' + (ct.key === sel ? ' is-on' : '') + '" role="radio" aria-checked="' + (ct.key === sel) + '" data-action="cd-type" data-type="' + ct.key + '">' + ct.label + '</button>';
+      }).join('') + '</div>' +
+      '<div class="cd-durs">' + [10, 20, 30, 45, 60].map(function(n){ return '<button type="button" class="ag-chip' + (ui.cdDur === n ? ' is-on' : '') + '" data-action="cd-dur" data-n="' + n + '">' + n + ' dk</button>'; }).join('') + '</div>' +
+      '<div class="cd-fields"><label class="cd-field"><span>Süre</span><span class="cd-in"><input id="cd-dur" type="text" inputmode="numeric" autocomplete="off" placeholder="30" value="' + (ui.cdDur || '') + '"><em>dk</em></span></label>' +
+        '<label class="cd-field"><span>Mesafe, isteğe bağlı</span><span class="cd-in"><input id="cd-dist" type="text" inputmode="decimal" autocomplete="off" placeholder="5"><em>km</em></span></label></div>' +
+      '<div class="cd-foot"><div class="cd-est" id="cd-est" aria-live="polite">' + cdEstimateText(sel, ui.cdDur, null) + '</div>' +
+        '<button type="button" class="st-save" data-action="add-cardio-entry" data-key="' + key + '">Ekle</button></div>' +
+      '<p class="st-note" id="cd-err" role="alert"></p></div>';
+    return html + '</section>';
+  }
+  function cdEstimateText(type, dur, dist){
+    if (!dur) return 'Süreyi girince kaloriyi hesaplarım';
+    var cal = cardioCalories(type, dur, dist), pace = cardioPace({ type:type, durationMin:dur, distanceKm:dist });
+    return '≈ <b>' + cal.toLocaleString('tr-TR') + '</b> kcal' + (pace ? ', ' + pace : '');
+  }
+  function bindCardioInputs(){
+    var du = document.getElementById('cd-dur'), di = document.getElementById('cd-dist'), es = document.getElementById('cd-est');
+    if (!du || du._b) return; du._b = 1;
+    function upd(){ var a = num(du.value, 0), b = di.value !== '' ? num(di.value, null) : null; ui.cdDur = a > 0 ? a : null; es.innerHTML = cdEstimateText(ui.cdType || 'kosu', a > 0 ? a : null, b); 
+      Array.prototype.forEach.call(document.querySelectorAll('[data-action="cd-dur"]'), function(x){ x.classList.toggle('is-on', num(x.getAttribute('data-n')) === a); }); }
+    du.addEventListener('input', upd); di.addEventListener('input', upd);
+  }
   function renderCardioContent(){
     if (ui.period === 'month') return renderCardioMonth();
     if (ui.period === 'week') return renderCardioWeekList();
@@ -5883,7 +5990,7 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var weeks = getMonthWeeks(y, m);
     var s = state.settings;
-    var html = renderStepsPanel('day') + renderCardioSummary('day');
+    var html = renderStepsPanel('day') + renderCardioPanel(keyForDate(ui.cursor));
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -6109,40 +6216,7 @@
     return html;
   }
 
-  function renderDayDetailCardio(key){
-    var d = dayOf(key);
-    var stepsCal = d.steps ? stepsCalories(d.steps) : 0;
-    var html = '<div class="steps-card">' +
-      '<div class="steps-card-head"><div class="home-tile-icon" style="background:var(--legs-soft);color:var(--legs)">' + icon('footprints') + '</div>' +
-      '<div><div class="stat-card-label">Adım Sayısı</div><div class="hint">Sağlık uygulamandan bakıp elle gir</div></div></div>' +
-      '<div class="steps-input-row">' +
-        '<input id="dd-steps" type="text" inputmode="numeric" placeholder="Örn. 8000" value="' + (d.steps!=null ? d.steps : '') + '">' +
-        '<button type="button" class="btn btn-primary btn-sm" data-action="save-steps" data-key="' + key + '">Kaydet</button>' +
-      '</div>' +
-      (d.steps ? ('<div class="steps-cal-note"><span class="mchip cal">' + icon('flame') + ' ≈' + stepsCal + ' kcal yakıldı</span></div>') : '') +
-    '</div>';
-    html += '<div class="section-title">Kayıtlar</div>';
-    if (!d.cardio.length){
-      html += '<div class="empty-state">Bugün için henüz kardiyo yok.</div>';
-    } else {
-      html += d.cardio.map(function(c){
-        var ti = cardioTypeInfo(c.type);
-        return '<div class="entry-row"><div class="entry-main"><div class="entry-name">' + esc(ti.label) + '</div>' +
-          '<div class="entry-sub">' + c.durationMin + ' dk' + (c.distanceKm ? ', ' + c.distanceKm + ' km' : '') + ', ' + round(c.calories) + ' kcal</div></div>' +
-          '<button class="del-btn" data-action="delete-cardio" data-key="' + key + '" data-id="' + c.id + '">' + icon('trash') + '</button></div>';
-      }).join('');
-    }
-    html += '<details class="manual-add" open><summary>' + icon('plus') + ' Kardiyo Ekle</summary>' +
-      '<div class="form">' +
-        '<div class="field"><label>Tür</label><select id="dd-cardio-type">' + CARDIO_TYPES.map(function(t){ return '<option value="' + t.key + '">' + t.label + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field-row cols-2">' +
-          '<div class="field"><label>Süre (dk)</label><input id="dd-cardio-duration" type="text" inputmode="numeric" placeholder="30"></div>' +
-          '<div class="field"><label>Mesafe (km, opsiyonel)</label><input id="dd-cardio-distance" type="text" inputmode="decimal" placeholder="—"></div>' +
-        '</div>' +
-        '<button type="button" class="btn btn-primary btn-block" data-action="add-cardio-entry" data-key="' + key + '">' + icon('plus') + ' Ekle</button>' +
-      '</div></details>';
-    return html;
-  }
+  function renderDayDetailCardio(key){ return renderCardioPanel(key, true); }
 
   /* ---------- Ajanda (günlük plan + notlar) ---------- */
   /* ---------- Plan sekmesi: hafta şeridi, ay görünümü, zaman çizelgesi ---------- */
@@ -6664,6 +6738,7 @@
       firstSnapshotDone = true;
       if (snap.metadata.hasPendingWrites) return;
       state = normalizeState(snap.data());
+      if (fixCardioCalories()) scheduleSave();
       if (!healthImportApplied){ healthImportApplied = true; applyHealthImportFromUrl(); }
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e){}
       saveMode = 'saved';
@@ -7402,23 +7477,28 @@
       scheduleSave(); renderAll(); return;
     }
 
+    if (action === 'cd-type'){ ui.cdType = btn.getAttribute('data-type'); var ctDu = document.getElementById('cd-dur'), ctDi = document.getElementById('cd-dist'); var ctKeep = ctDi ? ctDi.value : ''; renderAll(); var ctDi2 = document.getElementById('cd-dist'); if (ctDi2){ ctDi2.value = ctKeep; ctDi2.dispatchEvent(new Event('input')); } return; }
+    if (action === 'cd-dur'){ ui.cdDur = num(btn.getAttribute('data-n'), 30); var cdDi = document.getElementById('cd-dist'); var cdKeep = cdDi ? cdDi.value : ''; renderAll(); var cdDi2 = document.getElementById('cd-dist'); if (cdDi2){ cdDi2.value = cdKeep; cdDi2.dispatchEvent(new Event('input')); } return; }
     if (action === 'add-cardio-entry'){
       var ckey = btn.getAttribute('data-key');
-      var cType = document.getElementById('dd-cardio-type').value;
-      var cDurEl = document.getElementById('dd-cardio-duration');
-      var cDur = num(cDurEl.value, NaN);
-      if (!isFinite(cDur) || cDur <= 0){ cDurEl.focus(); return; }
-      var cDistVal = document.getElementById('dd-cardio-distance').value;
+      var cType = ui.cdType || 'kosu';
+      var cDurEl = document.getElementById('cd-dur'), cErr = document.getElementById('cd-err');
+      var cDur = num(cDurEl ? cDurEl.value : '', NaN);
+      if (!isFinite(cDur) || cDur <= 0 || cDur > 600){ if (cErr) cErr.textContent = 'Süreyi dakika olarak yaz, örneğin 30.'; if (cDurEl) cDurEl.focus(); return; }
+      var cDistVal = (document.getElementById('cd-dist') || {}).value || '';
       var cDist = cDistVal !== '' ? num(cDistVal, null) : null;
+      if (cDist !== null && (!isFinite(cDist) || cDist <= 0 || cDist > 300)){ if (cErr) cErr.textContent = 'Mesafeyi km olarak yaz, örneğin 5 ya da 5,2.'; return; }
       var cCal = cardioCalories(cType, cDur, cDist);
-      dayOf(ckey).cardio.push({ id:newId(), type:cType, durationMin:cDur, distanceKm:cDist, calories:cCal });
-      scheduleSave(); renderAll(); return;
+      dayOf(ckey).cardio.push({ id:newId(), type:cType, durationMin:Math.round(cDur), distanceKm:cDist, calories:cCal });
+      ui.cdDur = null; scheduleSave(); renderAll(); return;
     }
     if (action === 'delete-cardio'){
       var dckey = btn.getAttribute('data-key'), dcid = btn.getAttribute('data-id');
-      var dcd = dayOf(dckey);
+      var dcd = dayOf(dckey), dcSnap = dcd.cardio.slice();
       dcd.cardio = dcd.cardio.filter(function(c){ return c.id !== dcid; });
-      scheduleSave(); renderAll(); return;
+      scheduleSave(); renderAll();
+      showUndoToast('Kardiyo kaydı silindi', function(){ dayOf(dckey).cardio = dcSnap; scheduleSave(); renderAll(); });
+      return;
     }
     if (action === 'save-steps'){
       var stKey = btn.getAttribute('data-key');
