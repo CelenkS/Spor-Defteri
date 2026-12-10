@@ -1872,6 +1872,20 @@
   .hero-card.has-cta .hero-day-fig{ bottom:auto; height:150px; }
   .hero-cta{ position:relative; z-index:1; margin-top:18px; }
 
+  .wk-hist{ margin-top:14px; border-radius:16px; background:var(--surface-2,#ECEAE6); padding:10px 12px 4px; }
+  .wk-hist-h{ display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:var(--text-dim); margin-bottom:4px; }
+  .wk-hist-h button{ border:0; background:transparent; color:var(--text); font:600 13px sans-serif; font-family:inherit; padding:4px 0 4px 10px; cursor:pointer; }
+  .wk-hist-row{ display:flex; gap:12px; align-items:flex-start; padding:8px 0; border-top:1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+  .wk-hist-row:first-of-type{ border-top:0; }
+  .wk-hist-d{ flex:none; width:62px; line-height:1.15; }
+  .wk-hist-d b{ display:block; font-size:14px; font-weight:600; color:var(--text); }
+  .wk-hist-d span{ font-size:11.5px; color:var(--text-faint); }
+  .wk-hist-sets{ flex:1; display:flex; flex-wrap:wrap; gap:5px; }
+  .wk-hs{ display:inline-flex; align-items:baseline; gap:3px; padding:3px 8px; border-radius:8px; background:var(--surface); }
+  .wk-hs b{ font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:600; font-size:17px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .wk-hs.is-best b{ color:var(--text); font-weight:700; }
+  .wk-hs i{ font-style:normal; font-size:11px; font-weight:600; color:var(--text-faint); }
+
 </style>
 </head>
 <body>
@@ -6543,7 +6557,19 @@
         if (planEntry && planEntry.targetWeight) pills.push('<span class="wk-pill' + (maxToday >= planEntry.targetWeight ? ' is-good' : '') + '">Hedef ' + planEntry.targetWeight + ' kg' + (maxToday >= planEntry.targetWeight ? ' ✓' : '') + '</span>');
         if (ex.swappedFrom) pills.push('<span class="wk-pill">' + esc(ex.swappedFrom) + ' yerine</span>');
         var notes = '';
-        if (!lastSet && histPerf) notes += '<div class="wk-note"><span>Son sefer</span><b>' + histPerf.reps + ' × ' + histPerf.weight + ' kg' + (histPerf.mode ? ' ' + wkModeTag(histPerf.mode) : '') + '</b>' + (suggestion ? '<span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b>' : '') + '</div>';
+        var pastSess = exerciseHistory(ex.name, key).slice(0, 4);
+        if (pastSess.length){
+          notes += '<div class="wk-hist"><div class="wk-hist-h"><span>Önceki antrenmanlar</span><button type="button" data-action="open-exercise-history" data-name="' + esc(ex.name) + '">Tümü</button></div>' +
+            pastSess.map(function(h){
+              var best = h.sets.reduce(function(mx, st){ return Math.max(mx, num(st.weight)); }, 0);
+              var ago = Math.round((parseKey(key) - h.dateObj) / 86400000);
+              return '<div class="wk-hist-row"><div class="wk-hist-d"><b>' + h.dateObj.getDate() + ' ' + MONTHS[h.dateObj.getMonth()].slice(0, 3) + '</b><span>' + (ago === 1 ? 'dün' : ago + ' gün önce') + '</span></div>' +
+                '<div class="wk-hist-sets">' + h.sets.map(function(st){
+                  return '<span class="wk-hs' + (num(st.weight) === best && best > 0 ? ' is-best' : '') + '"><b>' + st.reps + '×' + st.weight + '</b>' + (st.mode === 'one' ? '<i>tek</i>' : st.mode === 'two' ? '<i>çift</i>' : '') + '</span>';
+                }).join('') + '</div></div>';
+            }).join('') + '</div>';
+        }
+        if (!lastSet && suggestion) notes += '<div class="wk-note"><span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b></div>';
         if (maxToday > 0){
           if (isNewPr) notes += '<div class="wk-pr">' + icon('trophy') + '<span>Yeni rekor! Önceki en iyi ' + prevBest.weight + ' kg</span></div>';
           var meta = [];
