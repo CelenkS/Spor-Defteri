@@ -1,13 +1,13 @@
 {
   "name": "Spor Defteri",
   "short_name": "Spor Defteri",
-  "description": "Antrenman, beslenme ve kardiyo takip defteri",
+  "description": "Antrenman, beslenme ve günlük rutin takip defteri",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0A0A0D",
-  "theme_color": "#0A0A0D",
+  "background_color": "#E7E5E1",
+  "theme_color": "#E7E5E1",
   "lang": "tr",
   "icons": [
     {

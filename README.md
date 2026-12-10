@@ -11,14 +11,7 @@ serbest bir not alanı — tarih ileri/geri okuyla gezilebiliyor. Antrenman
 sekmesinde set eklenince otomatik 2 dakikalık bir dinlenme sayacı beliriyor,
 "Antrenman Başlat" ile o günkü antrenman süresi de ayrıca sayılabiliyor,
 egzersiz kartları akordeon şeklinde (sadece üzerinde çalışılan açık kalıyor).
-Ana Sayfa'da hızlı su ve adım girişi için ayrı kartlar var. Ana Sayfa'nın en
-üstünde günün/haftanın/ayın genel ilerlemesini (beslenme+antrenman+kardiyo+adım
-ortalaması) tek bakışta gösteren gradyanlı bir karşılama kartı ve ilerleme
-halkası var, altında durumuna göre değişen kısa bir motivasyon mesajı
-gösteriliyor; haftalık şeritte bugünün günü de aynı gradyanla öne çıkıyor.
-Uygulamanın genel rengi koyu + turuncu/kırmızı gradyan bir tema kullanıyor
-(Ayarlar'dan Aydınlık/Karanlık/Sistem seçilebiliyor, tema her ikisinde de aynı
-renk paletini kullanıyor). İçindeki yapay zeka asistanı Plan sekmesindeki
+Ana Sayfa'da hızlı su, adım ve uyku girişi için ayrı kartlar var. İçindeki yapay zeka asistanı Plan sekmesindeki
 ajanda/not içeriğini de görüyor ve sorulduğunda onlar hakkında cevap
 verebiliyor, gerekirse yeni madde/not da ekleyebiliyor.
 
@@ -36,23 +29,27 @@ butonu ön/arka vücut haritası üzerinden bölgeye (göğüs, sırt, bacak vb.
 tıklayarak o bölgenin hareketlerini, geçmiş performanslarını ve "Bugüne Ekle"
 kısayolunu gösteren bir pencere açıyor.
 
-**"Seviye Atla" görsel yenileme (RPG tarzı tasarım):** Uygulamanın tüm görünümü
-artık koyu/siyah zemin + turuncu vurgulu bir tema kullanıyor (varsayılan tema
-artık her zaman bu — sistem Aydınlık modda olsa da; Ayarlar'dan isteyen yine
-Aydınlık/Sistem'e geçebilir). Ana Sayfa'da **Seviye/XP kartı** artık gerçekten
-görünüyor: büyük "LV" rozeti, bloklu (segmentli) XP çubuğu ve seviyeye göre
-otomatik hesaplanan bir **rütbe** (BRONZ → GÜMÜŞ → ALTIN → PLATİN → ELMAS →
-USTA, her biri I-V alt kademeli). Karta dokunulunca **"Puanın"** penceresi
-açılıyor: "Bugün" ve ilk aktif günün ("Gün 1 Değerlendirmesi") istatistikleri
-yan yana, Bugün sekmesinde her istatistik için Gün 1'e göre yeşil/kırmızı artış
-rozetiyle. Seviye kartındaki **"Odaklan"** butonu yeni bir **odaklanma sayacı**
-açıyor (15/25/45/60 dk seçilebilir, dairesel geri sayım); tamamlanan her
-oturum o günün Odak puanına ve toplam XP'ye ekleniyor, pencere kapatılsa bile
-alt çubukta sayaç görünmeye devam ediyor. **Bugünün Görevleri** kartına
-**Yapılacak / Tamam / Atlandı** sekmeleri eklendi — bekleyen bir görevi "Atla"
-ile o günlük listeden çıkarıp istersen "Geri al" ile geri getirebiliyorsun;
-en öncelikli bekleyen görev (antrenman/kardiyo) ayrıca üstte büyük bir "Günün
-Görevi" kartı olarak öne çıkıyor.
+**Sakin rutin tasarımı (Aralık 2026):** Uygulama artık yalnızca spor için
+değil, günlük rutinler için de kullanılıyor. Görünüm sıcak gri zemin, yumuşak
+açık paneller ve siyah hap şeklinde aktif durumlar kullanan sakin bir tasarıma
+geçti (yazı tipi Outfit; tema varsayılan olarak sistem ayarını izliyor,
+Ayarlar'dan Aydınlık/Karanlık seçilebiliyor). Anime görselleri, seviye/rütbe
+kartı ve RPG süslemeleri kaldırıldı; `assets/` klasörü silindi.
+
+**Bugün** sekmesi (eski Ana Sayfa):
+- Üstte günün adı, tamamlanma yüzdesi ve kategori başına tamamlanan sayısı;
+  yanında her kategorinin doluluk oranını gösteren üst üste "taş" yığını.
+- Altında haftanın günleri ilerleme halkalarıyla; bir güne dokununca o günün
+  özeti açılıyor, oklarla önceki/sonraki haftaya geçiliyor.
+- Her kategori ayrı bir sütun: **Spor** (antrenman, kardiyo, adım, uyku),
+  **Beslenme** (kalori, protein, su), kullanıcının **rutin grupları** ve o
+  günün **Ajanda** maddeleri. Masaüstünde sütunlar üç yan yana diziliyor.
+
+**Rutinler:** "Rutinleri düzenle" ile spor dışı alışkanlıklar eklenir: ad,
+grup (Sabah, Akşam, Kişisel bakım, Ev ve iş veya yeni bir grup), isteğe bağlı
+saat ve haftanın hangi günleri. Her gün tiklenenler `days[tarih].routineDone`
+içinde, tanımlar `routines` / `routineGroups` alanlarında Firestore'a kaydediliyor.
+Silinen rutin veya grup 6 saniye boyunca "Geri al" ile geri getirilebiliyor.
 
 **Dinlenme sayacı artık "bitmiyor":** Bir set kaydettiğinde açılan 2 dakikalık
 dinlenme sayacı artık süre dolunca kaybolmuyor — turuncudan kırmızıya dönüp
