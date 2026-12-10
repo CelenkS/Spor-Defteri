@@ -1568,6 +1568,38 @@
   .ag-compose-time svg{ width:13px; height:13px; }
   .ag-compose-time b{ font-weight:600; font-variant-numeric:tabular-nums; }
   .ag-hint{ margin:7px 16px 0; }
+
+  /* Adım paneli */
+  .st-card{ background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:16px; margin-bottom:12px; }
+  .st-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .st-label{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim); font-weight:500; }
+  .st-label svg{ width:16px; height:16px; color:var(--legs); }
+  .st-big{ font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1.05; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .st-goal{ font-size:13px; color:var(--text-faint); margin-top:4px; }
+  .st-ring{ position:relative; width:88px; height:88px; flex:none; display:flex; align-items:center; justify-content:center; }
+  .st-ring svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .st-ring-t{ fill:none; stroke:var(--surface-2); stroke-width:9; }
+  .st-ring-f{ fill:none; stroke:var(--legs); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .5s ease; }
+  .st-ring-n{ position:relative; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .st-ring-n svg{ position:static; width:26px; height:26px; color:var(--legs); }
+  .st-stats{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:16px 0 14px; }
+  .st-stats div, .st-wstats div{ border:1px solid var(--border); border-radius:16px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .st-stats span, .st-wstats span{ font-size:11.5px; color:var(--text-dim); }
+  .st-stats b, .st-wstats b{ font-size:17px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; white-space:nowrap; }
+  .st-stats b small{ font-size:11px; font-weight:500; color:var(--text-faint); }
+  .st-wstats small{ font-size:11px; color:var(--text-faint); }
+  .st-entry{ display:flex; gap:6px; align-items:center; background:var(--surface-2); border-radius:999px; padding:5px 5px 5px 16px; border:1px solid transparent; }
+  .st-entry:focus-within{ border-color:var(--text-dim); }
+  .st-entry input{ flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:16px; font-family:inherit; padding:9px 0; outline:none; font-variant-numeric:tabular-nums; }
+  .st-save{ border:none; background:var(--ink); color:var(--on-ink); border-radius:999px; padding:10px 18px; font-size:14px; font-weight:600; font-family:inherit; }
+  .st-quick{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .st-clear{ margin-left:auto; }
+  .ag-chip.is-on{ background:var(--ink); color:var(--on-ink); border-color:var(--ink); }
+  .st-note{ font-size:12px; color:var(--text-faint); margin:10px 2px 0; }
+  .st-wtitle{ font-size:16.5px; font-weight:600; margin-bottom:8px; }
+  .st-wstats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .st-goal-set{ margin-top:12px; }
+  .st-goal-set summary{ font-size:13px; color:var(--text-dim); cursor:pointer; padding:4px 2px; }
 </style>
 </head>
 <body>
@@ -5524,7 +5556,7 @@
     } else if (kind === 'cardio'){
       var ct = dayCardioTotals(key), st = state.days[key] && state.days[key].steps, goal = Math.max(1, Math.round(s.cardioGoalMinPerWeek / 7));
       if (ct.durationMin > 0){ o.fill = Math.min(ct.durationMin / goal, 1); o.val = ct.durationMin + ' dk'; o.cls = ct.durationMin >= goal ? ' is-hit' : ' has-data'; o.aria = ct.durationMin + ' dakika kardiyo'; }
-      else if (st){ o.fill = Math.min(st / (s.stepsGoalPerDay || 8000), 1); o.val = (Math.round(st / 100) / 10).toLocaleString('tr-TR') + 'k adım'; o.cls = ' has-data is-steps'; o.aria = st + ' adım'; }
+      else if (st){ o.fill = Math.min(st / (s.stepsGoalPerDay || 8000), 1); o.val = (Math.round(st / 100) / 10).toLocaleString('tr-TR') + 'k'; o.cls = ' has-data is-steps'; o.aria = st + ' adım'; }
       else o.aria = future ? '' : 'kayıt yok';
       o.style = '--cc:var(--carb);--cc-soft:var(--carb-soft)';
     } else {
@@ -5588,7 +5620,7 @@
     html += '</div>';
     // gösterge
     var legend = kind === 'nutrition' ? [['is-hit','Hedefte (±%10)'],['has-data','Altında'],['is-over','Üstünde']]
-      : kind === 'cardio' ? [['is-hit','Günlük hedef tamam'],['has-data','Hareket var']]
+      : kind === 'cardio' ? [['is-hit','Günlük hedef tamam'],['has-data','Hareket var (8,5k = 8.500 adım)']]
       : [['is-hit','Yapıldı'],['is-planned','Planlı'],['is-missed','Kaçırıldı']];
     html += '<div class="mcal-legend">' + legend.map(function(l){ return '<span><i class="lg ' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '</div>';
     // haftalar
@@ -5753,6 +5785,61 @@
   }
 
   /* ---------- Kardiyo içeriği ---------- */
+  /* ---------- Adım takibi: günlük halka, tahmini kalori/mesafe/süre, haftalık grafik ---------- */
+  function stepsGoal(){ return state.settings.stepsGoalPerDay || 8000; }
+  function stepLenM(){ var h = num(state.settings.heightCm, 0); return h > 100 ? h * 0.00415 : 0.75; }
+  function stepsKm(n){ return n * stepLenM() / 1000; }
+  function stepsOf(k){ var d = state.days[k]; return (d && d.steps) || 0; }
+  function stepsStreak(){
+    var g = stepsGoal(), d = parseKey(todayKey()), n = 0;
+    if (stepsOf(keyForDate(d)) < g) d.setDate(d.getDate() - 1);
+    while (stepsOf(keyForDate(d)) >= g && n < 999){ n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderStepsPanel(scope){
+    var key = keyForDate(ui.cursor), g = stepsGoal(), cur = stepsOf(key), isToday = key === todayKey();
+    var html = '';
+    if (scope !== 'month'){
+      var pct = g ? cur / g : 0, r = 46, c = 2 * Math.PI * r, km = stepsKm(cur);
+      var dl = isToday ? 'Bugün' : ui.cursor.getDate() + ' ' + MONTHS[ui.cursor.getMonth()] + ', ' + WEEKDAYS_FULL[ui.cursor.getDay()].toLowerCase();
+      var diff = g - cur;
+      html += '<section class="st-card">' +
+        '<div class="st-head"><div><div class="st-label">' + icon('footprints') + 'Adım, ' + dl + '</div>' +
+          '<div class="st-big">' + cur.toLocaleString('tr-TR') + '</div>' +
+          '<div class="st-goal">' + (cur === 0 ? 'Hedef ' + g.toLocaleString('tr-TR') + ' adım' : diff > 0 ? 'Hedefe ' + diff.toLocaleString('tr-TR') + ' adım kaldı' : 'Hedefi ' + (-diff).toLocaleString('tr-TR') + ' adım geçtin') + '</div></div>' +
+          '<div class="st-ring' + (pct >= 1 ? ' is-done' : '') + '" role="img" aria-label="Hedefin yüzde ' + Math.round(pct * 100) + '"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + r + '" class="st-ring-t"/><circle cx="54" cy="54" r="' + r + '" class="st-ring-f" stroke-dasharray="' + (c * Math.min(pct, 1)).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 54 54)"/></svg>' +
+            '<span class="st-ring-n">' + (pct >= 1 ? icon('check') : '%' + Math.round(pct * 100)) + '</span></div></div>' +
+        '<div class="st-stats">' +
+          '<div><span>Yakılan</span><b>' + stepsCalories(cur).toLocaleString('tr-TR') + '<small> kcal</small></b></div>' +
+          '<div><span>Mesafe</span><b>' + km.toLocaleString('tr-TR', { maximumFractionDigits:1, minimumFractionDigits: km > 0 && km < 10 ? 1 : 0 }) + '<small> km</small></b></div>' +
+          '<div><span>Yürüyüş</span><b>' + Math.round(cur / 100) + '<small> dk</small></b></div>' +
+        '</div>' +
+        '<div class="st-entry"><input id="st-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Toplam adım, örn. 8500" aria-label="Günün toplam adımı" value="' + (cur || '') + '">' +
+          '<button type="button" class="st-save" data-action="steps-save" data-key="' + key + '">Kaydet</button></div>' +
+        '<div class="st-quick">' + [1000, 2000, 5000].map(function(n){ return '<button type="button" class="ag-chip" data-action="steps-add" data-key="' + key + '" data-n="' + n + '">+' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
+          (cur ? '<button type="button" class="ag-chip st-clear" data-action="steps-add" data-key="' + key + '" data-n="clear">Sıfırla</button>' : '') + '</div>' +
+        '<p class="st-note">Kalori kilona, mesafe boyuna göre tahmin. ' + (num(state.settings.heightCm, 0) ? '' : 'Boyunu Vücut sekmesinden girersen mesafe daha doğru olur.') + '</p>' +
+      '</section>';
+    }
+    var days = scope === 'month' ? allDaysInMonth(ui.cursor.getFullYear(), ui.cursor.getMonth()) : weekDaysOf(ui.cursor);
+    var today = todayKey(), past = days.filter(function(d){ return keyForDate(d) <= today; });
+    var tot = 0, hit = 0, best = null;
+    past.forEach(function(d){ var v = stepsOf(keyForDate(d)); tot += v; if (v >= g) hit++; if (v && (!best || v > best.v)) best = { d:d, v:v }; });
+    var avg = past.length ? Math.round(tot / past.length) : 0, streak = stepsStreak();
+    html += '<section class="st-card st-week"><div class="st-wtitle">' + (scope === 'month' ? MONTHS[ui.cursor.getMonth()] + ' adımları' : 'Bu haftanın adımları') + '</div>' +
+      (scope !== 'month' ? weekBars({ days: days, val: stepsOf, goal: g, color: '--legs', unit: 'adım', selKey: key, label: 'Haftalık adım grafiği, günlük hedef ' + g }) : '') +
+      '<div class="st-wstats">' +
+        '<div><span>Günlük ortalama</span><b>' + avg.toLocaleString('tr-TR') + '</b></div>' +
+        '<div><span>Toplam</span><b>' + tot.toLocaleString('tr-TR') + '</b><small>' + stepsKm(tot).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km, ' + stepsCalories(tot).toLocaleString('tr-TR') + ' kcal</small></div>' +
+        '<div><span>Hedefe ulaşılan</span><b>' + hit + ' / ' + past.length + ' gün</b></div>' +
+        '<div><span>Seri</span><b>' + streak + ' gün</b><small>' + (best ? 'En iyi: ' + best.d.getDate() + ' ' + MONTHS[best.d.getMonth()].slice(0,3) + ', ' + best.v.toLocaleString('tr-TR') : 'Henüz kayıt yok') + '</small></div>' +
+      '</div>' +
+      '<details class="st-goal-set"><summary>Günlük hedef: ' + g.toLocaleString('tr-TR') + ' adım</summary><div class="st-quick">' +
+        [6000, 7000, 8000, 10000, 12000, 15000].map(function(n){ return '<button type="button" class="ag-chip' + (n === g ? ' is-on' : '') + '" data-action="steps-goal" data-n="' + n + '" aria-pressed="' + (n === g) + '">' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
+      '</div></details>' +
+    '</section>';
+    return html;
+  }
   function renderCardioContent(){
     if (ui.period === 'month') return renderCardioMonth();
     if (ui.period === 'week') return renderCardioWeekList();
@@ -5783,7 +5870,7 @@
   function renderCardioMonth(){
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var days = allDaysInMonth(y, m);
-    var html = renderCardioSummary('month');
+    var html = renderStepsPanel('month') + renderCardioSummary('month');
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -5792,7 +5879,7 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var weeks = getMonthWeeks(y, m);
     var s = state.settings;
-    var html = renderCardioSummary('day');
+    var html = renderStepsPanel('day') + renderCardioSummary('day');
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -5801,7 +5888,7 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var weeks = getMonthWeeks(y, m);
     var s = state.settings;
-    var html = renderCardioSummary('week');
+    var html = renderStepsPanel('week') + renderCardioSummary('week');
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -6109,7 +6196,8 @@
     return '<div class="ag-tiles">' +
       tile('workout', ti.colorVar, w.type === 'rest' && !w.done ? 'moon' : 'dumbbell', 'Antrenman', esc(wVal), w.done ? 1 : 0) +
       tile('nutrition', '--cal', 'food', 'Kalori', nt.cal.toLocaleString('tr-TR') + '<small> / ' + s.goalCalories.toLocaleString('tr-TR') + '</small>', calPct) +
-      tile('cardio', '--carb', 'pulse', 'Kardiyo', ct.durationMin + '<small> dk</small>', Math.min(1, ct.durationMin / 30)) +
+      (stepsOf(key) || !ct.durationMin ? tile('cardio', '--legs', 'footprints', 'Adım', stepsOf(key).toLocaleString('tr-TR') + (ct.durationMin ? '<small> +' + ct.durationMin + ' dk</small>' : ''), Math.min(1, stepsOf(key) / stepsGoal())) :
+        tile('cardio', '--carb', 'pulse', 'Kardiyo', ct.durationMin + '<small> dk</small>', Math.min(1, ct.durationMin / 30))) +
     '</div>';
   }
   function bindAgendaInput(){
@@ -6602,9 +6690,9 @@
   /* ---------- olaylar ---------- */
   document.getElementById('root').addEventListener('click', onRootClick);
   document.getElementById('root').addEventListener('keydown', function(e){
-    if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text')){
+    if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text' || e.target.id === 'st-input')){
       e.preventDefault();
-      var enterBtn = document.querySelector(e.target.id === 'ag-quick' ? '[data-action="add-agenda-item"]' : '[data-action="add-note-item"]');
+      var enterBtn = document.querySelector(e.target.id === 'ag-quick' ? '[data-action="add-agenda-item"]' : e.target.id === 'st-input' ? '[data-action="steps-save"]' : '[data-action="add-note-item"]');
       if (enterBtn) enterBtn.click();
       return;
     }
@@ -6982,6 +7070,19 @@
       dnDay.notes = dnDay.notes.filter(function(x){ return x.id !== dnId; });
       scheduleSave(); renderAll(); return;
     }
+    if (action === 'steps-save'){
+      var ssEl = document.getElementById('st-input'), ssV = num(ssEl ? String(ssEl.value).replace(/[.\s]/g, '') : '', NaN);
+      if (!isFinite(ssV) || ssV < 0 || ssV > 200000){ if (ssEl){ ssEl.setCustomValidity('0 ile 200.000 arasında bir sayı yaz'); ssEl.reportValidity(); ssEl.setCustomValidity(''); } return; }
+      dayOf(btn.getAttribute('data-key')).steps = ssV > 0 ? Math.round(ssV) : null; scheduleSave(); renderAll(); return;
+    }
+    if (action === 'steps-add'){
+      var saDay = dayOf(btn.getAttribute('data-key')), saN = btn.getAttribute('data-n'), saOld = saDay.steps;
+      saDay.steps = saN === 'clear' ? null : (saDay.steps || 0) + num(saN, 0);
+      scheduleSave(); renderAll();
+      if (saN === 'clear') showUndoToast('Adımlar sıfırlandı', function(){ saDay.steps = saOld; scheduleSave(); renderAll(); });
+      return;
+    }
+    if (action === 'steps-goal'){ state.settings.stepsGoalPerDay = num(btn.getAttribute('data-n'), 8000); scheduleSave(); renderAll(); return; }
     if (action === 'save-steps-home'){
       var hsEl = document.getElementById('home-steps');
       var hsVal = num(hsEl ? hsEl.value : '', NaN);
