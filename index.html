@@ -1398,6 +1398,140 @@
   .nt-row{ display:grid; grid-template-columns:1.3fr 1fr .8fr .8fr .8fr; gap:6px; padding:6px 2px; border-top:1px solid var(--border); font-variant-numeric:tabular-nums; }
   .nt-head{ color:var(--text-faint); font-size:11.5px; }
   .tab-nutrition .content > .nut-split{ background:var(--surface); border-radius:var(--r-card, 18px); box-shadow:var(--shadow); padding:14px 16px; }
+
+  /* ---------- Ay takvimi ---------- */
+  .mcal{ background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:14px 12px 12px; margin-top:16px; }
+  .mcal-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .mcal-title{ display:flex; flex-direction:column; align-items:center; }
+  .mcal-title b{ font-size:17px; font-weight:600; }
+  .mcal-title span{ font-size:12px; color:var(--text-faint); }
+  .mcal-nav{ width:36px; height:36px; }
+  .mcal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; }
+  .mcal-wd span{ text-align:center; font-size:11px; color:var(--text-faint); padding-bottom:4px; }
+  .mc-cell{ position:relative; aspect-ratio:1 / 1.12; border:none; border-radius:12px; background:var(--surface-2); color:var(--text); padding:5px 4px 5px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-width:0; overflow:hidden; cursor:pointer; font-family:inherit; }
+  .mc-cell.is-blank{ background:none; cursor:default; }
+  .mc-num{ font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .mc-val{ font-size:9.5px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .mc-meter{ width:78%; height:4px; border-radius:4px; background:color-mix(in srgb, var(--text) 8%, transparent); overflow:hidden; flex:none; }
+  .mc-meter i{ display:block; height:100%; border-radius:4px; background:var(--cc); }
+  .mc-cell.has-data{ background:var(--cc-soft); }
+  .mc-cell.is-hit{ background:var(--cc-soft); box-shadow:inset 0 0 0 1.5px var(--cc); }
+  .mc-cell.is-over{ background:var(--cc-soft); outline:1.5px dashed var(--c-orange-deep, #DB7A3A); outline-offset:-2px; }
+  .mc-cell.is-over .mc-meter i{ background:var(--c-orange-deep, #DB7A3A); }
+  .mc-cell.is-type{ background:var(--cc); color:#fff; box-shadow:none; }
+  .mc-cell.is-type .mc-val{ color:rgba(255,255,255,.85); }
+  .mc-cell.is-planned{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--cc); }
+  .mc-cell.is-planned .mc-val{ color:var(--text-dim); }
+  .mc-cell.is-missed{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+  .mc-cell.is-missed .mc-val{ color:var(--text-faint); text-decoration:line-through; }
+  .mc-cell.is-rest{ background:transparent; color:var(--text-faint); }
+  .mc-moon{ color:var(--text-faint); display:flex; }
+  .mc-moon svg{ width:12px; height:12px; }
+  .mc-cell.is-future:not(.is-planned){ opacity:.55; }
+  .mc-cell.is-today .mc-num{ background:var(--ink); color:var(--on-ink); border-radius:999px; padding:1px 6px; }
+  .mc-cell.is-sel{ outline:2px solid var(--ink); outline-offset:1px; }
+  .mc-cell:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .mcal-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin:12px 4px 4px; font-size:12px; color:var(--text-dim); }
+  .mcal-legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .lg{ width:12px; height:12px; border-radius:4px; display:inline-block; background:var(--surface-2); }
+  .mcal-nutrition .lg.is-hit{ background:var(--protein-soft); box-shadow:inset 0 0 0 1.5px var(--protein); }
+  .mcal-nutrition .lg.has-data{ background:var(--cal-soft); }
+  .mcal-nutrition .lg.is-over{ background:var(--cal-soft); outline:1.5px dashed var(--c-orange-deep, #DB7A3A); outline-offset:-1.5px; }
+  .mcal-cardio .lg.is-hit{ background:var(--carb-soft); box-shadow:inset 0 0 0 1.5px var(--carb); }
+  .mcal-cardio .lg.has-data{ background:var(--carb-soft); }
+  .mcal-workout .lg.is-hit{ background:var(--push); }
+  .mcal-workout .lg.is-planned{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--push); }
+  .mcal-workout .lg.is-missed{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+  .mcal-weeks{ margin-top:12px; border-top:1px solid var(--border); padding:8px 4px 0; }
+  .mcal-sub{ font-size:13px; font-weight:500; margin:4px 0 4px; }
+  .cw-row{ display:grid; grid-template-columns:64px 1fr auto; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border); }
+  .cw-row:nth-child(2){ border-top:none; }
+  .cw-date{ font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .cw-bar{ height:6px; border-radius:6px; background:var(--surface-2); overflow:hidden; }
+  .cw-bar span{ display:block; height:100%; border-radius:6px; background:var(--text-faint); }
+  .cw-bar span.is-good{ background:var(--protein); }
+  .cw-val{ display:flex; flex-direction:column; align-items:flex-end; text-align:right; min-width:0; }
+  .cw-val b{ font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cw-val small{ font-size:11px; color:var(--text-faint); white-space:nowrap; }
+  @media (min-width:700px){ .mc-val{ font-size:11px; } .mc-num{ font-size:14px; } }
+
+  /* ---------- Plan sekmesi ---------- */
+  .ag-cal{ background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:12px; margin-top:10px; }
+  .ag-cal-head{ display:flex; align-items:center; justify-content:space-between; }
+  .ag-cal-title{ font-size:16.5px; font-weight:600; }
+  .ag-cal-tools{ display:flex; justify-content:space-between; align-items:center; margin:6px 2px 10px; }
+  .ag-chip{ border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:999px; padding:5px 12px; font-size:12.5px; font-family:inherit; }
+  .ag-week{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; }
+  .ag-day{ border:none; background:var(--surface-2); border-radius:14px; padding:8px 0 7px; display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--text); font-family:inherit; min-width:0; }
+  .ag-wd{ font-size:11px; color:var(--text-faint); }
+  .ag-dn{ font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .ag-dots{ display:flex; gap:2px; height:6px; align-items:center; }
+  .ag-dots i{ width:5px; height:5px; border-radius:50%; background:var(--text-dim); display:block; }
+  .ag-dots i.is-done{ background:var(--protein); }
+  .ag-dots i.is-note{ background:var(--fat); }
+  .ag-day.is-today .ag-wd{ color:var(--text); font-weight:600; }
+  .ag-day.is-sel{ background:var(--ink); color:var(--on-ink); }
+  .ag-day.is-sel .ag-wd{ color:inherit; opacity:.7; }
+  .ag-day.is-sel .ag-dots i{ background:var(--on-ink); opacity:.8; }
+  .ag-day.is-sel .ag-dots i.is-done{ background:var(--protein); opacity:1; }
+  .ag-month{ gap:4px; }
+  .ag-mcell{ aspect-ratio:1; border:none; border-radius:12px; background:var(--surface-2); color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-family:inherit; padding:0; min-width:0; }
+  .ag-mcell.is-blank{ background:none; }
+  .ag-mcell .ag-dn{ font-size:14px; }
+  .ag-mcell.has-items{ background:var(--carb-soft); }
+  .ag-mcell.is-all-done{ background:var(--protein-soft); }
+  .ag-cnt{ font-size:10.5px; color:var(--text-dim); display:flex; height:12px; align-items:center; }
+  .ag-cnt svg{ width:12px; height:12px; color:var(--protein); }
+  .ag-mcell.is-today .ag-dn{ text-decoration:underline; text-underline-offset:3px; }
+  .ag-mcell.is-sel{ background:var(--ink); color:var(--on-ink); }
+  .ag-mcell.is-sel .ag-cnt{ color:inherit; }
+  .ag-day-card{ background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:16px; margin-top:12px; }
+  .ag-day-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .ag-day-title{ font-size:18px; font-weight:600; letter-spacing:-.01em; }
+  .ag-day-sub{ font-size:13px; color:var(--text-dim); margin-top:2px; }
+  .ag-prog{ width:40px; height:40px; flex:none; }
+  .ag-prog-t{ fill:none; stroke:var(--surface-2); stroke-width:4; }
+  .ag-prog-f{ fill:none; stroke:var(--protein); stroke-width:4; stroke-linecap:round; }
+  .ag-sum{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin:14px 0 12px; }
+  .ag-sum-item{ border:none; background:var(--surface-2); border-radius:12px; padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px; color:var(--text); font-family:inherit; border-top:3px solid var(--sc); min-width:0; }
+  .ag-sum-item span{ font-size:11.5px; color:var(--text-dim); }
+  .ag-sum-item b{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+  .ag-add{ display:flex; gap:8px; align-items:center; margin-top:12px; }
+  .ag-add input{ flex:1; min-width:0; padding:12px 14px; border-radius:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px; font-family:inherit; }
+  .ag-add input:focus{ outline:2px solid var(--ink); outline-offset:1px; }
+  .ag-add-btn{ width:46px; height:46px; border-radius:14px; border:none; background:var(--ink); color:var(--on-ink); display:flex; align-items:center; justify-content:center; flex:none; }
+  .ag-add-btn svg{ width:20px; height:20px; }
+  .ag-hint{ font-size:12px; color:var(--text-faint); margin:6px 2px 0; }
+  .ag-list{ margin-top:12px; }
+  .ag-item{ display:grid; grid-template-columns:44px 30px 1fr auto; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--border); }
+  .ag-item.is-note{ grid-template-columns:14px 1fr auto; }
+  .ag-time{ font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-dim); }
+  .ag-check{ width:26px; height:26px; border-radius:50%; border:1.8px solid var(--text-faint); background:transparent; display:flex; align-items:center; justify-content:center; color:transparent; padding:0; }
+  .ag-check svg{ width:14px; height:14px; }
+  .ag-item.is-done .ag-check{ background:var(--protein); border-color:var(--protein); color:#fff; }
+  .ag-text{ font-size:15px; line-height:1.35; min-width:0; overflow-wrap:anywhere; }
+  .ag-text small{ display:block; font-size:11.5px; color:var(--c-orange-deep, #DB7A3A); }
+  .ag-item.is-done .ag-text{ color:var(--text-faint); text-decoration:line-through; }
+  .ag-item.is-late .ag-time{ color:var(--c-orange-deep, #DB7A3A); }
+  .ag-now{ position:relative; height:18px; display:flex; align-items:center; }
+  .ag-now::before{ content:''; position:absolute; left:0; right:0; top:50%; border-top:1.5px solid var(--c-orange-deep, #DB7A3A); }
+  .ag-now span{ position:relative; background:var(--surface); color:var(--c-orange-deep, #DB7A3A); font-size:11px; font-weight:600; padding-right:6px; font-variant-numeric:tabular-nums; }
+  .ag-group{ font-size:12.5px; color:var(--text-faint); padding:12px 0 2px; }
+  .ag-note-dot{ width:8px; height:8px; border-radius:50%; background:var(--fat); }
+
+  .ag-item.is-routine .ag-check{ border-color:var(--rc); }
+  .ag-item.is-routine.is-done .ag-check{ background:var(--rc); border-color:var(--rc); color:var(--ink); }
+  .ag-rtag{ display:block; font-size:11.5px; color:var(--text-faint); margin-top:1px; text-decoration:none; }
+  .ag-tools{ display:flex; align-items:center; gap:2px; }
+  .ag-tool{ border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:999px; padding:4px 9px; font-size:12px; font-family:inherit; white-space:nowrap; }
+  .ag-foot{ display:flex; justify-content:flex-end; margin-top:12px; }
+  .ag-up .ag-list{ margin-top:6px; }
+  .ag-up-row{ display:grid; grid-template-columns:78px 1fr 16px; gap:8px; align-items:center; width:100%; border:none; border-top:1px solid var(--border); background:none; padding:11px 0; text-align:left; color:var(--text); font-family:inherit; font-size:14.5px; }
+  .ag-up-row:first-child{ border-top:none; }
+  .ag-up-when{ font-size:12.5px; color:var(--text-dim); }
+  .ag-up-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ag-up-text b{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .ag-up-row svg{ width:16px; height:16px; color:var(--text-faint); }
 </style>
 </head>
 <body>
@@ -5236,23 +5370,7 @@
   }
 
   function renderNutritionMonth(){
-    var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
-    var days = allDaysInMonth(y, m);
-    var html = renderNutritionSummary('month');
-
-    html += '<div class="section-title">Günlere Göre Dağılım</div>';
-    var withData = days.filter(function(d){ var x=dayNutritionTotals(keyForDate(d)); return x.cal>0; });
-    if (!withData.length){
-      html += '<div class="list"><div class="empty-state">Bu ay henüz beslenme kaydı yok. Bir güne dokunup ekleyebilirsin.</div></div>';
-    } else {
-      html += '<div class="list">' + withData.slice().reverse().slice(0,8).map(function(d){
-        var key = keyForDate(d);
-        var x = dayNutritionTotals(key);
-        return dayRowHtml(d, key, 'nutrition', x);
-      }).join('') + '</div>';
-    }
-    html += renderCalendarGrid('nutrition');
-    return html;
+    return renderNutritionSummary('month') + renderCalendarGrid('nutrition');
   }
 
   function macroStatCard(label, val, goal, colorVar, unit){
@@ -5354,29 +5472,94 @@
     return { hasData:s.done, colorVar: ti.colorVar, softVar: ti.softVar, isRest: s.type==='rest' };
   }
 
-  function renderCalendarGrid(kind){
+  /* ---------- Ay takvimi: tüm sekmelerde ortak, günün durumu hücrenin içinde ---------- */
+  function calCell(d, kind){
+    var key = keyForDate(d), s = state.settings, today = todayKey(), future = key > today;
+    var o = { cls:'', fill:0, val:'', style:'', aria:'' };
+    if (kind === 'nutrition'){
+      var t = dayNutritionTotals(key), pct = s.goalCalories ? t.cal / s.goalCalories : 0;
+      if (t.cal > 0){
+        o.fill = Math.min(pct, 1); o.val = t.cal >= 1000 ? (Math.round(t.cal / 100) / 10).toLocaleString('tr-TR') + 'k' : String(t.cal);
+        o.cls = pct > 1.1 ? ' is-over' : pct >= 0.9 ? ' is-hit' : ' has-data';
+        o.style = pct >= 0.9 && pct <= 1.1 ? '--cc:var(--protein);--cc-soft:var(--protein-soft)' : '--cc:var(--cal);--cc-soft:var(--cal-soft)';
+        o.aria = t.cal + ' kcal, hedefin yüzde ' + Math.round(pct * 100) + 'i';
+      } else { o.aria = future ? '' : 'kayıt yok'; o.style = '--cc:var(--cal);--cc-soft:var(--cal-soft)'; }
+    } else if (kind === 'cardio'){
+      var ct = dayCardioTotals(key), st = state.days[key] && state.days[key].steps, goal = Math.max(1, Math.round(s.cardioGoalMinPerWeek / 7));
+      if (ct.durationMin > 0){ o.fill = Math.min(ct.durationMin / goal, 1); o.val = ct.durationMin + ' dk'; o.cls = ct.durationMin >= goal ? ' is-hit' : ' has-data'; o.aria = ct.durationMin + ' dakika kardiyo'; }
+      else if (st){ o.fill = Math.min(st / (s.stepsGoalPerDay || 8000), 1); o.val = (Math.round(st / 100) / 10).toLocaleString('tr-TR') + 'k adım'; o.cls = ' has-data is-steps'; o.aria = st + ' adım'; }
+      else o.aria = future ? '' : 'kayıt yok';
+      o.style = '--cc:var(--carb);--cc-soft:var(--carb-soft)';
+    } else {
+      var w = dayWorkoutSummary(d), ti = typeInfo(w.type);
+      var shortL = ti.label.split(' ')[0];
+      o.style = '--cc:var(' + ti.colorVar + ');--cc-soft:var(' + ti.softVar + ')';
+      if (w.done && w.type === 'rest'){ o.cls = ' is-hit is-type'; o.style = '--cc:var(--ink);--cc-soft:var(--surface-2)'; o.val = 'Ekstra'; o.aria = 'plan dışı antrenman, ' + w.setCount + ' set'; }
+      else if (w.done){ o.cls = ' is-hit is-type'; o.fill = 1; o.val = shortL; o.aria = ti.label + ', yapıldı, ' + w.setCount + ' set'; }
+      else if (w.type === 'rest'){ o.cls = ' is-rest'; o.val = ''; o.aria = 'dinlenme'; }
+      else if (future || key === today){ o.cls = ' is-planned'; o.val = shortL; o.aria = ti.label + ', planlı'; }
+      else { o.cls = ' is-missed'; o.val = shortL; o.aria = ti.label + ', yapılmadı'; }
+    }
+    if (future) o.cls += ' is-future';
+    return o;
+  }
+  function calWeekSummary(days, kind){
+    var s = state.settings, today = todayKey();
+    var label = days[0].getDate() + (days[0].getMonth() !== days[days.length-1].getMonth() ? ' ' + MONTHS[days[0].getMonth()].slice(0,3) : '') + '–' + days[days.length-1].getDate() + ' ' + MONTHS[days[days.length-1].getMonth()].slice(0,3);
+    var val = '', sub = '', pct = 0, good = false;
+    if (kind === 'nutrition'){
+      var logged = days.filter(function(d){ return dayNutritionTotals(keyForDate(d)).cal > 0; });
+      var t = sumNutritionForDays(logged);
+      var avg = logged.length ? t.cal / logged.length : 0;
+      pct = s.goalCalories ? avg / s.goalCalories : 0; good = pct >= 0.9 && pct <= 1.1;
+      val = logged.length ? Math.round(avg).toLocaleString('tr-TR') + ' kcal/gün' : '—';
+      sub = logged.length ? logged.length + ' gün, P ' + Math.round(t.p / logged.length) + ' g/gün' : 'kayıt yok';
+    } else if (kind === 'cardio'){
+      var c = sumCardioForDays(days);
+      pct = s.cardioGoalMinPerWeek ? c.durationMin / s.cardioGoalMinPerWeek : 0; good = pct >= 1;
+      val = c.durationMin + ' / ' + s.cardioGoalMinPerWeek + ' dk'; sub = c.count + ' kayıt, ' + c.calories.toLocaleString('tr-TR') + ' kcal';
+    } else {
+      var done = 0, planned = 0, vol = 0;
+      days.forEach(function(d){ var w = dayWorkoutSummary(d); if (w.type !== 'rest') planned++; if (w.done){ done++; vol += w.volume; } });
+      pct = planned ? done / planned : (done ? 1 : 0); good = done >= planned && done > 0;
+      val = done + ' antrenman'; sub = planned + ' planlı' + (vol ? ', ' + vol.toLocaleString('tr-TR') + ' kg' : (keyForDate(days[0]) > today ? ', henüz başlamadı' : ''));
+    }
+    return '<div class="cw-row"><div class="cw-date">' + label + '</div>' +
+      '<div class="cw-bar"><span style="width:' + Math.round(Math.min(pct, 1) * 100) + '%"' + (good ? ' class="is-good"' : '') + '></span></div>' +
+      '<div class="cw-val"><b>' + val + '</b><small>' + sub + '</small></div></div>';
+  }
+  function renderMonthCalendar(kind){
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
-    var first = new Date(y, m, 1);
-    var lead = (first.getDay()===0) ? 6 : first.getDay()-1;
-    var n = daysInMonth(y, m);
-    var html = '<div class="section-title">Takvim</div><div class="cal-grid cal-weekday-row">' +
-      ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(function(w){ return '<div class="cal-weekday">' + w + '</div>'; }).join('') +
-    '</div><div class="cal-grid">';
-    for (var i=0;i<lead;i++) html += '<div class="cal-cell cal-cell-empty"></div>';
-    for (var day=1; day<=n; day++){
-      var d = new Date(y, m, day);
-      var key = keyForDate(d);
-      var isToday = key === todayKey();
-      var cs = calendarCellState(d, kind);
-      var bg = cs.hasData ? ('background:var(' + cs.softVar + ');color:var(' + cs.colorVar + ')') : (cs.isRest ? 'background:var(--rest-soft);color:var(--text-faint)' : '');
-      html += '<button type="button" class="cal-cell' + (isToday?' is-today':'') + '" style="' + bg + '" data-action="open-day" data-key="' + key + '">' +
-        '<span>' + day + '</span>' +
-        (cs.hasData ? '<span class="cal-dot" style="background:var(' + cs.colorVar + ')"></span>' : '') +
+    var first = new Date(y, m, 1), lead = first.getDay() === 0 ? 6 : first.getDay() - 1, n = daysInMonth(y, m);
+    var today = todayKey(), sel = keyForDate(ui.cursor);
+    var title = kind === 'nutrition' ? 'Kalori takvimi' : kind === 'cardio' ? 'Kardiyo takvimi' : 'Antrenman takvimi';
+    var html = '<section class="mcal mcal-' + kind + '">' +
+      '<div class="mcal-head"><button type="button" class="icon-btn mcal-nav" data-action="cal-month" data-dir="-1" aria-label="Önceki ay">' + icon('chevronL') + '</button>' +
+        '<div class="mcal-title"><b>' + MONTHS[m] + ' ' + y + '</b><span>' + title + '</span></div>' +
+        '<button type="button" class="icon-btn mcal-nav" data-action="cal-month" data-dir="1" aria-label="Sonraki ay">' + icon('chevronR') + '</button></div>' +
+      '<div class="mcal-grid mcal-wd">' + ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div>' +
+      '<div class="mcal-grid">';
+    for (var i = 0; i < lead; i++) html += '<span class="mc-cell is-blank"></span>';
+    for (var day = 1; day <= n; day++){
+      var d = new Date(y, m, day), key = keyForDate(d), c = calCell(d, kind);
+      html += '<button type="button" class="mc-cell' + c.cls + (key === today ? ' is-today' : '') + (key === sel && ui.period === 'day' ? ' is-sel' : '') + '" style="' + c.style + '" data-action="cal-select" data-key="' + key + '" aria-label="' + day + ' ' + MONTHS[m] + (c.aria ? ', ' + esc(c.aria) : '') + '">' +
+        '<span class="mc-num">' + day + '</span>' +
+        (kind === 'workout' && c.cls.indexOf('is-rest') >= 0 ? '<span class="mc-moon">' + icon('moon') + '</span>' : '<span class="mc-val">' + esc(c.val) + '</span>') +
+        (kind !== 'workout' ? '<span class="mc-meter"><i style="width:' + Math.round(c.fill * 100) + '%"></i></span>' : '') +
       '</button>';
     }
     html += '</div>';
-    return html;
+    // gösterge
+    var legend = kind === 'nutrition' ? [['is-hit','Hedefte (±%10)'],['has-data','Altında'],['is-over','Üstünde']]
+      : kind === 'cardio' ? [['is-hit','Günlük hedef tamam'],['has-data','Hareket var']]
+      : [['is-hit','Yapıldı'],['is-planned','Planlı'],['is-missed','Kaçırıldı']];
+    html += '<div class="mcal-legend">' + legend.map(function(l){ return '<span><i class="lg ' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '</div>';
+    // haftalar
+    html += '<div class="mcal-weeks"><div class="mcal-sub">Haftalar</div>' + getMonthWeeks(y, m).map(function(wk){ return calWeekSummary(wk.days, kind); }).join('') + '</div>';
+    return html + '</section>';
   }
+
+  function renderCalendarGrid(kind){ return renderMonthCalendar(kind); }
 
   function dayRowHtml(dateObj, key, kind, nutritionTotals){
     var wd = WEEKDAYS_SHORT[dateObj.getDay()];
@@ -5426,24 +5609,7 @@
   }
 
   function renderNutritionWeekList(){
-    var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
-    var weeks = getMonthWeeks(y, m);
-    var s = state.settings;
-    var html = renderNutritionSummary('week');
-    html += '<div class="section-title">Haftalara Göre</div><div class="list">';
-    weeks.forEach(function(wk){
-      var wt = sumNutritionForDays(wk.days);
-      var goalWeek = s.goalCalories * 7;
-      var pct = goalWeek>0 ? round((wt.cal/goalWeek)*100) : 0;
-      html += '<div class="week-total-row">' +
-        '<div><div class="week-total-label">' + wk.days.length + ' gün</div><div class="week-total-date">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + '</div></div>' +
-        '<div class="week-total-mid"></div>' +
-        '<div class="week-total-right"><div class="week-total-val">' + wt.cal.toLocaleString('tr-TR') + ' kcal</div><div class="week-total-sub ' + (pct<=100?'is-good':'is-bad') + '">%' + pct + ', hedef ' + goalWeek.toLocaleString('tr-TR') + '</div></div>' +
-      '</div>';
-    });
-    html += '</div>';
-    html += renderCalendarGrid('nutrition');
-    return html;
+    return renderNutritionSummary('week') + renderCalendarGrid('nutrition');
   }
 
   /* ---------- Antrenman içeriği ---------- */
@@ -5502,15 +5668,6 @@
     });
     html += '</div>';
 
-    html += '<div class="section-title">Son Antrenmanlar</div>';
-    var withData = days.filter(function(d){ return dayWorkoutSummary(d).done; });
-    if (!withData.length){
-      html += '<div class="list"><div class="empty-state">Bu ay henüz antrenman işlenmedi. Bir güne dokunup başlayabilirsin.</div></div>';
-    } else {
-      html += '<div class="list">' + withData.slice().reverse().slice(0,8).map(function(d){
-        return dayRowHtml(d, keyForDate(d), 'workout', null);
-      }).join('') + '</div>';
-    }
     html += renderCalendarGrid('workout');
     return html;
   }
@@ -5520,19 +5677,6 @@
     var weeks = getMonthWeeks(y, m);
     var html = renderWorkoutSummary('day');
     html += renderDayDetailWorkout(keyForDate(ui.cursor), ui.cursor);
-    html += '<div class="section-title">Gün Gün</div><div class="list">';
-    weeks.forEach(function(wk){
-      wk.days.forEach(function(d){ html += dayRowHtml(d, keyForDate(d), 'workout', null); });
-      var doneCount = 0, volume = 0;
-      wk.days.forEach(function(d){ var s = dayWorkoutSummary(d); if (s.done){ doneCount++; volume += s.volume; } });
-      var namesDL = exerciseNamesForDays(wk.days);
-      html += '<div class="week-total-row">' +
-        '<div><div class="week-total-label">Hafta Toplamı</div><div class="week-total-date">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + '</div></div>' +
-        '<div class="week-total-mid"></div>' +
-        '<div class="week-total-right"><div class="week-total-val">' + doneCount + ' antrenman</div><div class="week-total-sub is-good">' + volume.toLocaleString('tr-TR') + ' kg hacim</div></div>' +
-      '</div>' + exerciseChipsHtml(namesDL);
-    });
-    html += '</div>';
     html += renderCalendarGrid('workout');
     return html;
   }
@@ -5558,23 +5702,15 @@
     var html = renderWorkoutSummary('week');
     html += renderWeekPlanStrip();
     html += regionChipsHtml();
-    html += '<div class="section-title">Haftalara Göre</div><div class="list">';
     var selRegion = ui.selectedRegion;
-    weeks.forEach(function(wk){
-      var doneCount = 0, volume = 0;
-      wk.days.forEach(function(d){ var s = dayWorkoutSummary(d); if (s.done){ doneCount++; volume += s.volume; } });
-      var names = exerciseNamesForDays(wk.days);
-      html += '<div class="week-total-row">' +
-        '<div><div class="week-total-label">' + wk.days.length + ' gün</div><div class="week-total-date">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + '</div></div>' +
-        '<div class="week-total-mid"></div>' +
-        '<div class="week-total-right"><div class="week-total-val">' + doneCount + ' antrenman</div><div class="week-total-sub is-good">' + volume.toLocaleString('tr-TR') + ' kg hacim</div></div>' +
-      '</div>' + exerciseChipsHtml(names);
-      if (selRegion){
+    if (selRegion){
+      html += '<div class="list region-week-list">' + weeks.map(function(wk){
         var rs = regionWeekStats(selRegion, wk.days);
-        html += '<div class="region-stats-row">' + esc(selRegion) + ': <b>' + rs.days + ' gün</b>, <b>' + rs.sets + ' set</b></div>';
-      }
-    });
-    html += '</div>';
+        return '<div class="region-stats-row">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + ': ' + esc(selRegion) + ' <b>' + rs.days + ' gün</b>, <b>' + rs.sets + ' set</b></div>';
+      }).join('') + '</div>';
+    }
+    var monthNames = exerciseNamesForDays(allDaysInMonth(y, m));
+    if (monthNames.length) html += '<div class="section-title">Bu ay yaptığın hareketler</div>' + exerciseChipsHtml(monthNames);
     html += renderCalendarGrid('workout');
     return html;
   }
@@ -5611,15 +5747,6 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var days = allDaysInMonth(y, m);
     var html = renderCardioSummary('month');
-    html += '<div class="section-title">Son Kardiyolar</div>';
-    var withData = days.filter(function(d){ return dayCardioTotals(keyForDate(d)).durationMin > 0; });
-    if (!withData.length){
-      html += '<div class="list"><div class="empty-state">Bu ay henüz kardiyo işlenmedi. Bir güne dokunup başlayabilirsin.</div></div>';
-    } else {
-      html += '<div class="list">' + withData.slice().reverse().slice(0,8).map(function(d){
-        return dayRowHtml(d, keyForDate(d), 'cardio', null);
-      }).join('') + '</div>';
-    }
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -5629,19 +5756,6 @@
     var weeks = getMonthWeeks(y, m);
     var s = state.settings;
     var html = renderCardioSummary('day');
-    html += '<div class="section-title">Gün Gün</div><div class="list">';
-    weeks.forEach(function(wk){
-      wk.days.forEach(function(d){ html += dayRowHtml(d, keyForDate(d), 'cardio', null); });
-      var wt = sumCardioForDays(wk.days);
-      var goalWeek = s.cardioGoalMinPerWeek;
-      var pct = goalWeek>0 ? round((wt.durationMin/goalWeek)*100) : 0;
-      html += '<div class="week-total-row">' +
-        '<div><div class="week-total-label">Hafta Toplamı</div><div class="week-total-date">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + '</div></div>' +
-        '<div class="week-total-mid"></div>' +
-        '<div class="week-total-right"><div class="week-total-val">' + wt.durationMin + ' dk</div><div class="week-total-sub ' + (pct>=100?'is-good':'is-bad') + '">%' + pct + ', hedef ' + goalWeek + ' dk</div></div>' +
-      '</div>';
-    });
-    html += '</div>';
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -5651,18 +5765,6 @@
     var weeks = getMonthWeeks(y, m);
     var s = state.settings;
     var html = renderCardioSummary('week');
-    html += '<div class="section-title">Haftalara Göre</div><div class="list">';
-    weeks.forEach(function(wk){
-      var wt = sumCardioForDays(wk.days);
-      var goalWeek = s.cardioGoalMinPerWeek;
-      var pct = goalWeek>0 ? round((wt.durationMin/goalWeek)*100) : 0;
-      html += '<div class="week-total-row">' +
-        '<div><div class="week-total-label">' + wk.days.length + ' gün</div><div class="week-total-date">' + wk.weekStart.getDate() + ' ' + MONTHS[wk.weekStart.getMonth()].slice(0,3) + ' – ' + wk.weekEnd.getDate() + ' ' + MONTHS[wk.weekEnd.getMonth()].slice(0,3) + '</div></div>' +
-        '<div class="week-total-mid"></div>' +
-        '<div class="week-total-right"><div class="week-total-val">' + wt.durationMin + ' dk</div><div class="week-total-sub ' + (pct>=100?'is-good':'is-bad') + '">%' + pct + ', hedef ' + goalWeek + ' dk</div></div>' +
-      '</div>';
-    });
-    html += '</div>';
     html += renderCalendarGrid('cardio');
     return html;
   }
@@ -5915,81 +6017,143 @@
   }
 
   /* ---------- Ajanda (günlük plan + notlar) ---------- */
+  /* ---------- Plan sekmesi: hafta şeridi, ay görünümü, zaman çizelgesi ---------- */
+  function agendaSorted(d){
+    return (d.agenda || []).slice().sort(function(a, b){
+      if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+      if (a.time) return -1; if (b.time) return 1; return 0;
+    });
+  }
+  function agendaDots(key){
+    var d = state.days[key]; if (!d) return '';
+    var it = d.agenda || [], nt = (d.notes || []).length;
+    var dots = it.slice(0, 4).map(function(x){ return '<i class="' + (x.done ? 'is-done' : '') + '"></i>'; }).join('');
+    return dots + (nt ? '<i class="is-note"></i>' : '');
+  }
+  function renderAgendaWeek(key){
+    var sel = parseKey(key), days = weekDaysOf(sel), today = todayKey();
+    var m0 = days[0].getMonth(), m1 = days[6].getMonth();
+    var title = m0 === m1 ? MONTHS[m0] + ' ' + days[0].getFullYear() : MONTHS[m0].slice(0,3) + ' – ' + MONTHS[m1].slice(0,3) + ' ' + days[6].getFullYear();
+    var html = '<section class="ag-cal">' +
+      '<div class="ag-cal-head"><button type="button" class="icon-btn" data-action="agenda-week" data-dir="-1" aria-label="' + (ui.agendaMonth ? 'Önceki ay' : 'Önceki hafta') + '">' + icon('chevronL') + '</button>' +
+        '<div class="ag-cal-title">' + (ui.agendaMonth ? MONTHS[sel.getMonth()] + ' ' + sel.getFullYear() : title) + '</div>' +
+        '<button type="button" class="icon-btn" data-action="agenda-week" data-dir="1" aria-label="' + (ui.agendaMonth ? 'Sonraki ay' : 'Sonraki hafta') + '">' + icon('chevronR') + '</button></div>' +
+      '<div class="ag-cal-tools">' +
+        (key !== today ? '<button type="button" class="ag-chip" data-action="agenda-today">Bugüne dön</button>' : '<span></span>') +
+        '<button type="button" class="ag-chip" data-action="agenda-month-toggle" aria-pressed="' + !!ui.agendaMonth + '">' + (ui.agendaMonth ? 'Haftayı göster' : 'Ayı göster') + '</button></div>';
+    if (!ui.agendaMonth){
+      html += '<div class="ag-week">' + days.map(function(d){
+        var k = keyForDate(d);
+        return '<button type="button" class="ag-day' + (k === key ? ' is-sel' : '') + (k === today ? ' is-today' : '') + '" data-action="agenda-pick" data-key="' + k + '" aria-pressed="' + (k === key) + '" aria-label="' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + WEEKDAYS_FULL[d.getDay()] + '">' +
+          '<span class="ag-wd">' + WEEKDAYS_SHORT[d.getDay()] + '</span><span class="ag-dn">' + d.getDate() + '</span><span class="ag-dots">' + agendaDots(k) + '</span></button>';
+      }).join('') + '</div>';
+    } else {
+      var y = sel.getFullYear(), mo = sel.getMonth(), first = new Date(y, mo, 1), lead = first.getDay() === 0 ? 6 : first.getDay() - 1, n = daysInMonth(y, mo);
+      html += '<div class="mcal-grid mcal-wd">' + ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="mcal-grid ag-month">';
+      for (var i = 0; i < lead; i++) html += '<span class="ag-mcell is-blank"></span>';
+      for (var dd = 1; dd <= n; dd++){
+        var k2 = keyForDate(new Date(y, mo, dd)), dy = state.days[k2], cnt = dy ? (dy.agenda || []).length : 0, dn = dy ? (dy.agenda || []).filter(function(x){ return x.done; }).length : 0;
+        html += '<button type="button" class="ag-mcell' + (k2 === key ? ' is-sel' : '') + (k2 === today ? ' is-today' : '') + (cnt ? ' has-items' : '') + (cnt && dn === cnt ? ' is-all-done' : '') + '" data-action="agenda-pick" data-key="' + k2 + '" aria-label="' + dd + ' ' + MONTHS[mo] + (cnt ? ', ' + cnt + ' madde' : '') + '">' +
+          '<span class="ag-dn">' + dd + '</span>' + (cnt ? '<span class="ag-cnt">' + (dn === cnt ? icon('check') : cnt) + '</span>' : '<span class="ag-dots">' + agendaDots(k2) + '</span>') + '</button>';
+      }
+      html += '</div>';
+    }
+    return html + '</section>';
+  }
+  function agendaDaySummary(key){
+    var d = parseKey(key), w = dayWorkoutSummary(d), ti = typeInfo(w.type), nt = dayNutritionTotals(key), ct = dayCardioTotals(key), s = state.settings;
+    return '<div class="ag-sum">' +
+      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="workout" data-key="' + key + '" style="--sc:var(' + ti.colorVar + ')"><span>Antrenman</span><b>' + (w.type === 'rest' ? (w.done ? 'Ekstra' : 'Dinlenme') : ti.label) + (w.done ? ' ✓' : '') + '</b></button>' +
+      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="nutrition" data-key="' + key + '" style="--sc:var(--cal)"><span>Kalori</span><b>' + nt.cal.toLocaleString('tr-TR') + ' / ' + s.goalCalories.toLocaleString('tr-TR') + '</b></button>' +
+      '<button type="button" class="ag-sum-item" data-action="agenda-go" data-tab="cardio" data-key="' + key + '" style="--sc:var(--carb)"><span>Kardiyo</span><b>' + ct.durationMin + ' dk</b></button>' +
+    '</div>';
+  }
+  function parseAgendaInput(raw){
+    var text = raw.trim(), time = null, m;
+    if ((m = text.match(/(?:^|\s)(?:saat\s*)?([01]?\d|2[0-3])[:.]([0-5]\d)(?=\s|$)/i))){ time = ('0' + m[1]).slice(-2) + ':' + m[2]; text = (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).trim(); }
+    else if ((m = text.match(/(?:^|\s)saat\s*([01]?\d|2[0-3])(?=\s|$|'?(?:de|da|te|ta)\b)/i))){ time = ('0' + m[1]).slice(-2) + ':00'; text = (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).replace(/^\s*'?(de|da|te|ta)\b/i, '').trim(); }
+    text = text.replace(/\s{2,}/g, ' ').replace(/^[-,:]\s*/, '');
+    return { time: time, text: text };
+  }
+  function renderAgendaTimeline(key){
+    var d = dayOf(key), isToday = key === todayKey(), dateObj0 = parseKey(key), rDone = d.routineDone || [];
+    var gmap = {}; (state.routineGroups || []).forEach(function(g){ gmap[g.id] = g; });
+    var items = (d.agenda || []).concat((state.routines || []).filter(function(r){ return r.days.indexOf(dateObj0.getDay()) !== -1; }).map(function(r){
+      var g = gmap[r.group]; return { id:r.id, time:r.time, text:r.name, done: rDone.indexOf(r.id) !== -1, routine:true, group: g ? g.name : 'Rutin', color: g ? g.color : '--c-sand' };
+    }));
+    items = agendaSorted({ agenda: items });
+    var now = new Date(), nowT = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    var done = items.filter(function(x){ return x.done; }).length;
+    var dateObj = parseKey(key);
+    var r = 15, c = 2 * Math.PI * r, pct = items.length ? done / items.length : 0;
+    var html = '<section class="ag-day-card">' +
+      '<div class="ag-day-head"><div><div class="ag-day-title">' + WEEKDAYS_FULL[dateObj.getDay()] + ', ' + dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + '</div>' +
+        '<div class="ag-day-sub">' + (items.length ? done + ' / ' + items.length + ' tamamlandı' : (isToday ? 'Bugün için plan yok' : 'Bu gün için plan yok')) + '</div></div>' +
+        (items.length ? '<svg class="ag-prog" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + r + '" class="ag-prog-t"/><circle cx="18" cy="18" r="' + r + '" class="ag-prog-f" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>' : '') +
+      '</div>' + agendaDaySummary(key) +
+      '<div class="ag-add"><input id="ag-quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Örn. 14:00 market" aria-label="Plana madde ekle">' +
+        '<button type="button" class="ag-add-btn" data-action="add-agenda-item" data-key="' + key + '" aria-label="Ekle">' + icon('plus') + '</button></div>' +
+      '<p class="ag-hint" id="ag-hint">Saati yazının içine yazabilirsin: “09:30 spor salonu”, “saat 18 annemi ara”.</p>';
+    if (!items.length) return html + '<div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutin ekle</button></div></section>';
+    var timed = items.filter(function(x){ return x.time; }), loose = items.filter(function(x){ return !x.time; });
+    function row(it){
+      var late = isToday && it.time && !it.done && it.time < nowT;
+      var tools = it.routine ? '<span></span>' :
+        '<div class="ag-tools">' + (!it.done ? '<button type="button" class="ag-tool" data-action="agenda-postpone" data-key="' + key + '" data-id="' + it.id + '" aria-label="' + esc(it.text) + ' maddesini yarına ertele">Yarına</button>' : '') +
+        '<button type="button" class="del-btn" data-action="delete-agenda-item" data-key="' + key + '" data-id="' + it.id + '" aria-label="' + esc(it.text) + ' maddesini sil">' + icon('trash') + '</button></div>';
+      return '<div class="ag-item' + (it.done ? ' is-done' : '') + (late ? ' is-late' : '') + (it.routine ? ' is-routine' : '') + '"' + (it.routine ? ' style="--rc:var(' + it.color + ')"' : '') + '>' +
+        '<div class="ag-time">' + (it.time ? esc(it.time) : '') + '</div>' +
+        '<button type="button" class="ag-check" data-action="' + (it.routine ? 'toggle-routine' : 'toggle-agenda-item') + '" data-key="' + key + '" data-id="' + it.id + '" role="checkbox" aria-checked="' + !!it.done + '" aria-label="' + esc(it.text) + '">' + icon('check') + '</button>' +
+        '<div class="ag-text">' + esc(it.text) + (it.routine ? '<span class="ag-rtag">' + esc(it.group) + ' rutini</span>' : '') + (late ? '<small>Saati geçti</small>' : '') + '</div>' + tools + '</div>';
+    }
+    html += '<div class="ag-list">';
+    if (timed.length){
+      var nowPlaced = !isToday;
+      timed.forEach(function(it){
+        if (!nowPlaced && it.time > nowT){ html += '<div class="ag-now"><span>Şimdi ' + nowT + '</span></div>'; nowPlaced = true; }
+        html += row(it);
+      });
+      if (!nowPlaced) html += '<div class="ag-now"><span>Şimdi ' + nowT + '</span></div>';
+    }
+    if (loose.length) html += (timed.length ? '<div class="ag-group">Gün içinde</div>' : '') + loose.map(row).join('');
+    html += '</div><div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutinleri düzenle</button></div>';
+    return html + '</section>';
+  }
+  function renderAgendaUpcoming(key){
+    var base = parseKey(todayKey()), rows = [];
+    for (var i = 0; i < 21 && rows.length < 6; i++){
+      var dt = new Date(base); dt.setDate(base.getDate() + i);
+      var k = keyForDate(dt); if (k === key) continue;
+      var dy = state.days[k]; if (!dy) continue;
+      agendaSorted(dy).filter(function(x){ return !x.done; }).forEach(function(x){ if (rows.length < 6) rows.push({ k:k, d:dt, it:x, rel:i }); });
+    }
+    if (!rows.length) return '';
+    return '<section class="ag-day-card ag-up"><div class="ag-day-title">Sıradaki planlar</div><div class="ag-list">' + rows.map(function(r){
+      var when = r.rel === 0 ? 'Bugün' : r.rel === 1 ? 'Yarın' : r.d.getDate() + ' ' + MONTHS[r.d.getMonth()].slice(0,3) + ', ' + WEEKDAYS_SHORT[r.d.getDay()];
+      return '<button type="button" class="ag-up-row" data-action="agenda-pick" data-key="' + r.k + '"><span class="ag-up-when">' + when + '</span><span class="ag-up-text">' + (r.it.time ? '<b>' + esc(r.it.time) + '</b> ' : '') + esc(r.it.text) + '</span>' + icon('chevronR') + '</button>';
+    }).join('') + '</div></section>';
+  }
   function renderAgendaContent(){
     var key = ui.agendaKey || todayKey();
-    var dateObj = parseKey(key);
     var html = '<div class="tab-sub-row">' +
       [{key:'plan',label:'Plan'},{key:'notes',label:'Notlar'}].map(function(t){
         return '<button type="button" class="tab-sub-btn' + (ui.agendaSubTab===t.key?' is-active':'') + '" data-action="set-agenda-subtab" data-subtab="' + t.key + '">' + t.label + '</button>';
       }).join('') +
     '</div>';
-    html += renderAgendaDateNav(key, dateObj);
-    html += (ui.agendaSubTab === 'notes' ? renderNotesSection(key) : renderAgendaPlanSection(key));
+    html += renderAgendaWeek(key);
+    html += ui.agendaSubTab === 'notes' ? renderNotesSection(key) : renderAgendaTimeline(key) + renderAgendaUpcoming(key);
     return html;
   }
-
-  function renderAgendaDateNav(key, dateObj){
-    var isToday = key === todayKey();
-    var label = dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + ' ' + WEEKDAYS_FULL[dateObj.getDay()] + (isToday ? ', bugün' : '');
-    return '<div class="month-nav" style="padding:12px 0 2px">' +
-      '<button class="month-nav-btn" data-action="agenda-day-prev">' + icon('chevronL') + '</button>' +
-      '<div class="month-nav-label" style="font-size:16px">' + esc(label) + '</div>' +
-      '<button class="month-nav-btn" data-action="agenda-day-next">' + icon('chevronR') + '</button>' +
-    '</div>';
-  }
-
-  function renderAgendaPlanSection(key){
-    var d = dayOf(key);
-    var items = d.agenda.slice().sort(function(a,b){
-      if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
-      if (a.time && !b.time) return -1;
-      if (!a.time && b.time) return 1;
-      return 0;
-    });
-    var html = '<div class="section-title">Yapılacaklar</div>';
-    if (!items.length){
-      html += '<div class="empty-state">Bu gün için henüz madde yok.</div>';
-    } else {
-      html += '<div class="check-list">' + items.map(function(it){
-        return '<div class="check-row' + (it.done?' is-checked':'') + '" data-action="toggle-agenda-item" data-key="' + key + '" data-id="' + it.id + '">' +
-          '<span class="check-circle">' + icon('check') + '</span>' +
-          '<div class="check-row-main"><div class="check-row-name' + (it.done?' is-done-text':'') + '">' +
-          (it.time ? '<span class="num" style="color:var(--text-faint);margin-right:7px">' + esc(it.time) + '</span>' : '') +
-          esc(it.text) + '</div></div>' +
-          '<button class="del-btn" data-action="delete-agenda-item" data-key="' + key + '" data-id="' + it.id + '">' + icon('trash') + '</button>' +
-        '</div>';
-      }).join('') + '</div>';
-    }
-    html += '<div class="form" style="margin-top:14px">' +
-      '<div class="field-row cols-2">' +
-        '<div class="field"><label>Saat (ops.)</label><input id="ag-time" type="text" inputmode="numeric" placeholder="09:30" maxlength="5"></div>' +
-        '<div class="field"><label>Madde</label><input id="ag-text" type="text" placeholder="Örn. Market alışverişi"></div>' +
-      '</div>' +
-      '<button type="button" class="btn btn-primary btn-block" data-action="add-agenda-item" data-key="' + key + '">' + icon('plus') + ' Ekle</button>' +
-    '</div>';
-    return html;
-  }
-
   function renderNotesSection(key){
-    var d = dayOf(key);
-    var items = d.notes || [];
-    var html = '<div class="section-title">Notlar</div>';
-    if (!items.length){
-      html += '<div class="empty-state">Bu gün için henüz not yok.</div>';
-    } else {
-      html += '<div class="check-list">' + items.map(function(it){
-        return '<div class="note-row">' +
-          '<span class="note-bullet"></span>' +
-          '<div class="note-row-text">' + esc(it.text) + '</div>' +
-          '<button class="del-btn" data-action="delete-note-item" data-key="' + key + '" data-id="' + it.id + '">' + icon('trash') + '</button>' +
-        '</div>';
-      }).join('') + '</div>';
-    }
-    html += '<div class="form" style="margin-top:14px">' +
-      '<div class="field"><label>Yeni not</label><input id="note-text" type="text" placeholder="Örn. Otel rezervasyonu yap"></div>' +
-      '<button type="button" class="btn btn-primary btn-block" data-action="add-note-item" data-key="' + key + '">' + icon('plus') + ' Ekle</button>' +
-    '</div>';
-    return html;
+    var d = dayOf(key), items = d.notes || [], dateObj = parseKey(key);
+    var html = '<section class="ag-day-card"><div class="ag-day-head"><div><div class="ag-day-title">Notlar, ' + dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + '</div><div class="ag-day-sub">' + (items.length ? items.length + ' not' : 'Henüz not yok') + '</div></div></div>' +
+      '<div class="ag-add"><input id="note-text" type="text" autocomplete="off" enterkeyhint="done" placeholder="Not ekle: otel rezervasyonu yap" aria-label="Not ekle">' +
+      '<button type="button" class="ag-add-btn" data-action="add-note-item" data-key="' + key + '" aria-label="Ekle">' + icon('plus') + '</button></div>';
+    if (items.length) html += '<div class="ag-list">' + items.map(function(it){
+      return '<div class="ag-item is-note"><span class="ag-note-dot"></span><div class="ag-text">' + esc(it.text) + '</div>' +
+        '<button type="button" class="del-btn" data-action="delete-note-item" data-key="' + key + '" data-id="' + it.id + '" aria-label="Notu sil">' + icon('trash') + '</button></div>';
+    }).join('') + '</div>';
+    return html + '</section>';
   }
 
   /* ---------- ayarlar & plan modalları ---------- */
@@ -6381,6 +6545,12 @@
   /* ---------- olaylar ---------- */
   document.getElementById('root').addEventListener('click', onRootClick);
   document.getElementById('root').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text')){
+      e.preventDefault();
+      var enterBtn = document.querySelector(e.target.id === 'ag-quick' ? '[data-action="add-agenda-item"]' : '[data-action="add-note-item"]');
+      if (enterBtn) enterBtn.click();
+      return;
+    }
     if (e.target && e.target.id === 'ai-input' && e.key === 'Enter' && !e.shiftKey){
       e.preventDefault();
       if (!aiBusy) sendAiMessage(e.target.value);
@@ -6472,6 +6642,8 @@
         : new Date(ui.cursor.getFullYear(), ui.cursor.getMonth()+1, 1);
       renderAll(); return;
     }
+    if (action === 'cal-select'){ ui.cursor = parseKey(btn.getAttribute('data-key')); ui.period = 'day'; renderAll(); window.scrollTo({ top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    if (action === 'cal-month'){ var cmd = num(btn.getAttribute('data-dir'), 1); var cmn = new Date(ui.cursor.getFullYear(), ui.cursor.getMonth() + cmd, 1); var tdy = new Date(); ui.cursor = (cmn.getFullYear() === tdy.getFullYear() && cmn.getMonth() === tdy.getMonth()) ? tdy : cmn; renderAll(); return; }
     if (action === 'open-day'){ ui.dayDetailKind = ui.tab; ui.dayDetailKey = btn.getAttribute('data-key'); renderAll(); return; }
     if (action === 'close-day'){ ui.dayDetailKey = null; ui.dayDetailKind = null; ui.manualAddOpen = { nutrition:false, workout:false }; renderAll(); return; }
     if (action === 'toggle-manual-add'){
@@ -6699,12 +6871,11 @@
     }
     if (action === 'add-agenda-item'){
       var aaKey = btn.getAttribute('data-key');
-      var aaTimeEl = document.getElementById('ag-time'), aaTextEl = document.getElementById('ag-text');
-      var aaText = (aaTextEl && aaTextEl.value || '').trim();
-      if (!aaText){ if (aaTextEl) aaTextEl.focus(); return; }
-      var aaTime = (aaTimeEl && aaTimeEl.value || '').trim() || null;
-      dayOf(aaKey).agenda.push({ id:newId(), time:aaTime, text:aaText, done:false });
-      scheduleSave(); renderAll(); return;
+      var aaEl = document.getElementById('ag-quick');
+      var aaP = parseAgendaInput(aaEl ? aaEl.value : '');
+      if (!aaP.text){ if (aaEl) aaEl.focus(); return; }
+      dayOf(aaKey).agenda.push({ id:newId(), time:aaP.time, text:aaP.text, done:false });
+      scheduleSave(); renderAll(); var aaNew = document.getElementById('ag-quick'); if (aaNew) aaNew.focus(); return;
     }
     if (action === 'toggle-agenda-item'){
       var taKey = btn.getAttribute('data-key'), taId = btn.getAttribute('data-id');
@@ -6714,17 +6885,39 @@
     }
     if (action === 'delete-agenda-item'){
       var daKey = btn.getAttribute('data-key'), daId = btn.getAttribute('data-id');
-      var daDay = dayOf(daKey);
+      var daDay = dayOf(daKey), daSnap = daDay.agenda.slice();
+      var daIt = daDay.agenda.filter(function(x){ return x.id === daId; })[0];
       daDay.agenda = daDay.agenda.filter(function(x){ return x.id !== daId; });
-      scheduleSave(); renderAll(); return;
+      scheduleSave(); renderAll();
+      if (daIt) showUndoToast('“' + daIt.text + '” silindi', function(){ dayOf(daKey).agenda = daSnap; scheduleSave(); renderAll(); });
+      return;
     }
+    if (action === 'agenda-postpone'){
+      var apKey = btn.getAttribute('data-key'), apId = btn.getAttribute('data-id'), apDay = dayOf(apKey);
+      var apIt = apDay.agenda.filter(function(x){ return x.id === apId; })[0]; if (!apIt) return;
+      var apD = parseKey(apKey); apD.setDate(apD.getDate() + 1); var apTo = keyForDate(apD);
+      apDay.agenda = apDay.agenda.filter(function(x){ return x.id !== apId; }); dayOf(apTo).agenda.push(apIt);
+      scheduleSave(); renderAll();
+      showUndoToast('“' + apIt.text + '” yarına taşındı', function(){ dayOf(apTo).agenda = dayOf(apTo).agenda.filter(function(x){ return x.id !== apId; }); dayOf(apKey).agenda.push(apIt); scheduleSave(); renderAll(); });
+      return;
+    }
+    if (action === 'agenda-pick'){ ui.agendaKey = btn.getAttribute('data-key'); renderAll(); return; }
+    if (action === 'agenda-today'){ ui.agendaKey = todayKey(); renderAll(); return; }
+    if (action === 'agenda-month-toggle'){ ui.agendaMonth = !ui.agendaMonth; renderAll(); return; }
+    if (action === 'agenda-week'){
+      var awD = parseKey(ui.agendaKey || todayKey()), awDir = num(btn.getAttribute('data-dir'), 1);
+      if (ui.agendaMonth){ var awM = new Date(awD.getFullYear(), awD.getMonth() + awDir, 1); var awT = new Date(); awD = (awM.getMonth() === awT.getMonth() && awM.getFullYear() === awT.getFullYear()) ? awT : awM; }
+      else awD.setDate(awD.getDate() + awDir * 7);
+      ui.agendaKey = keyForDate(awD); renderAll(); return;
+    }
+    if (action === 'agenda-go'){ ui.tab = btn.getAttribute('data-tab'); ui.period = 'day'; ui.cursor = parseKey(btn.getAttribute('data-key')); renderAll(); window.scrollTo(0, 0); return; }
     if (action === 'add-note-item'){
       var anKey = btn.getAttribute('data-key');
       var anEl = document.getElementById('note-text');
       var anText = (anEl && anEl.value || '').trim();
       if (!anText){ if (anEl) anEl.focus(); return; }
       dayOf(anKey).notes.push({ id:newId(), text:anText });
-      scheduleSave(); renderAll(); return;
+      scheduleSave(); renderAll(); var anNew = document.getElementById('note-text'); if (anNew) anNew.focus(); return;
     }
     if (action === 'delete-note-item'){
       var dnKey = btn.getAttribute('data-key'), dnId = btn.getAttribute('data-id');
