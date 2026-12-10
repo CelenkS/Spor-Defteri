@@ -31,7 +31,7 @@
 
   /* ---------- header ---------- */
   .app-header{
-    position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+    position:sticky; top:0; z-index:20;
     background:var(--bg); padding:14px 16px 10px; display:flex; align-items:center; justify-content:space-between; gap:10px;
     border-bottom:1px solid var(--border);
   }
@@ -229,7 +229,7 @@
   .session-badge-left svg{ width:17px; height:17px; }
   .session-badge button{ border:none; background:var(--surface); color:var(--text-dim); border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; }
 
-  .rest-timer-bar{ position:sticky; top:calc(env(safe-area-inset-top,0px) + 54px); z-index:19; display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg, var(--accent), var(--accent2) 130%); color:#fff; border-radius:14px; padding:11px 14px; margin:8px 16px 0; box-shadow:0 6px 18px -6px rgba(255,138,46,.55), var(--shadow); transition:background .25s ease; }
+  .rest-timer-bar{ position:sticky; top:calc(env(safe-area-inset-top,0px) + 80px); z-index:19; display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg, var(--accent), var(--accent2) 130%); color:#fff; border-radius:14px; padding:11px 14px; margin:8px 16px 0; box-shadow:0 6px 18px -6px rgba(255,138,46,.55), var(--shadow); transition:background .25s ease; }
   .rest-timer-left{ display:flex; align-items:center; gap:9px; }
   .rest-timer-left svg{ width:18px; height:18px; }
   .rest-timer-label{ font-size:11px; opacity:.85; font-weight:700; letter-spacing:.02em; }
@@ -824,7 +824,7 @@
   /* --- iskelet --- */
   .app-shell{ max-width:560px; padding-bottom:110px; }
   .content{ padding:4px 16px 24px; }
-  .app-header{ background:color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:none; padding:14px 18px 10px; }
+  .app-header{ background:color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:none; padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px; }
   .app-title{ font-family:var(--font); font-weight:600; font-size:18px; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
   .app-title small{ font-family:var(--font); font-size:12.5px; color:var(--text-faint); font-weight:400; }
   .app-mark{ width:30px; height:30px; border-radius:50%; background:var(--surface); box-shadow:var(--shadow); display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; flex:none; }
@@ -1635,6 +1635,65 @@
   .cd-est b{ color:var(--text); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
   #cd-err:empty{ display:none; }
   #cd-err{ color:var(--c-orange-deep, #DB7A3A); }
+  /* ---------- Bugünün takibi ---------- */
+  .trk{ background:var(--surface); border-radius:24px; padding:10px; box-shadow:0 1px 2px rgba(29,28,26,.05); }
+  .trk-row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .trk-tile{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; border:0; border-radius:18px; background:transparent; color:var(--text); text-align:left; cursor:pointer; font:inherit; transition:background .2s ease; }
+  .trk-tile.is-open{ background:var(--surface-2, #ECEAE6); }
+  .trk-ring{ position:relative; width:48px; height:48px; display:grid; place-items:center; color:var(--tc); }
+  .trk-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .trk-rt{ fill:none; stroke:color-mix(in srgb, var(--tc) 18%, transparent); stroke-width:4.5; }
+  .trk-rf{ fill:none; stroke:var(--tc); stroke-width:4.5; stroke-linecap:round; transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+  .trk-ric{ display:flex; } .trk-ric svg{ width:20px; height:20px; position:static; transform:none; }
+  .trk-val{ font-size:22px; font-weight:600; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .trk-val small{ font-size:13px; font-weight:500; color:var(--text-dim); margin-left:2px; letter-spacing:0; }
+  .trk-lbl{ display:flex; flex-direction:column; font-size:13.5px; font-weight:500; line-height:1.25; }
+  .trk-lbl em{ font-style:normal; font-weight:400; font-size:12px; color:var(--text-faint); }
+  .trk-panel{ padding:14px 8px 6px; }
+  .trk-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .trk-head b{ display:block; font-size:17px; font-weight:600; letter-spacing:-.01em; }
+  .trk-head span{ display:block; font-size:13px; color:var(--text-dim); margin-top:2px; }
+  .trk-undo{ flex:none; border:0; border-radius:999px; padding:7px 12px; background:var(--surface-2, #ECEAE6); color:var(--text-dim); font:500 13px inherit; font-family:inherit; cursor:pointer; }
+  .trk-entry{ display:flex; gap:8px; }
+  .trk-entry input{ flex:1; min-width:0; height:46px; border:0; border-radius:14px; padding:0 14px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 16px inherit; font-family:inherit; }
+  .trk-entry input:focus{ outline:2px solid var(--ink, #1D1C1A); outline-offset:1px; }
+  .trk-entry .btn{ height:46px; border-radius:14px; padding:0 18px; }
+  .trk-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .trk-chip{ border:0; border-radius:999px; padding:8px 13px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 13.5px inherit; font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .trk-chip.is-active{ background:var(--ink, #1D1C1A); color:var(--bg); }
+  .trk-chip.is-ghost{ background:transparent; color:var(--text-dim); box-shadow:inset 0 0 0 1px var(--border); }
+  .trk-chip:active,.trk-glass:active,.trk-step button:active{ transform:scale(.94); }
+  .trk-glasses{ display:grid; grid-template-columns:repeat(auto-fill,minmax(30px,1fr)); gap:4px 2px; }
+  .trk-glass{ border:0; background:none; padding:2px 0; cursor:pointer; color:var(--carb); display:grid; place-items:center; }
+  .trk-glass svg{ width:24px; height:30px; }
+  .trk-glass .g-o{ fill:none; stroke:color-mix(in srgb, var(--carb) 45%, transparent); stroke-width:1.5; stroke-linejoin:round; }
+  .trk-glass .g-f{ fill:var(--carb); opacity:0; transform-origin:50% 100%; transform:scaleY(.2); transition:opacity .25s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+  .trk-glass.is-on .g-f{ opacity:.9; transform:none; }
+  .trk-glass.is-on .g-o{ stroke:var(--carb); }
+  .trk-step{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2, #ECEAE6); border-radius:18px; padding:8px; }
+  .trk-step button{ width:52px; height:52px; border:0; border-radius:14px; background:var(--surface); color:var(--text); font:400 26px inherit; font-family:inherit; cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.06); }
+  .trk-step div{ text-align:center; } .trk-step b{ display:block; font-size:32px; font-weight:600; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .trk-step small{ font-size:12.5px; color:var(--text-dim); }
+  .trk-bars{ position:relative; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; height:118px; margin-top:16px; padding-top:4px; }
+  .trk-goal{ position:absolute; left:0; right:0; border-top:1.5px dashed color-mix(in srgb, var(--tc) 55%, transparent); pointer-events:none; z-index:1; }
+  .trk-bar{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+  .trk-bv{ font-size:10.5px; color:var(--text-faint); height:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .trk-bt{ flex:1; width:100%; max-width:26px; display:flex; align-items:flex-end; border-radius:8px; background:color-mix(in srgb, var(--tc) 9%, transparent); overflow:hidden; }
+  .trk-bt i{ display:block; width:100%; border-radius:8px; background:color-mix(in srgb, var(--tc) 45%, transparent); }
+  .trk-bar.is-hit .trk-bt i{ background:color-mix(in srgb, var(--tc) 70%, transparent); }
+  .trk-bar.is-today .trk-bt i{ background:var(--tc); }
+  .trk-bar small{ font-size:11px; color:var(--text-faint); }
+  .trk-bar.is-today small,.trk-bar.is-today .trk-bv{ color:var(--text); font-weight:600; }
+  @media (max-width:360px){ .trk-val{ font-size:19px; } .trk-tile{ padding:10px 8px; } }
+  /* yemek arama: pencere boyu sabit, arama kutusu hep üstte (yazarken liste kaymaz) */
+  .food-modal{ height:88vh; height:88dvh; }
+  .food-modal .food-search{ position:sticky; top:-16px; z-index:3; background:var(--bg); padding:8px 0 8px; margin:-8px 0 0; }
+  .food-modal .food-results{ min-height:40vh; }
+  /* Plandan Seç: hareket görseli; iOS buton mavisini kapat */
+  .check-row{ color:var(--text); -webkit-text-fill-color:currentColor; }
+  .check-row .check-row-sub{ -webkit-text-fill-color:currentColor; }
+  .pe-thumb{ width:58px; height:46px; border-radius:12px; padding:3px; margin-right:2px; }
+  .check-row.is-checked .pe-thumb{ opacity:.55; }
 </style>
 </head>
 <body>
@@ -3017,7 +3076,7 @@
 
   function bindFoodInputs(){
     var q = document.getElementById('food-q');
-    if (q && !q._b){ q._b = 1; q.addEventListener('input', function(){ ui.food.q = q.value; var r = document.getElementById('food-results'); if (r) r.innerHTML = foodResultsHtml(); labelIconButtons && labelIconButtons(); }); }
+    if (q && !q._b){ q._b = 1; q.addEventListener('input', function(){ ui.food.q = q.value; var r = document.getElementById('food-results'); if (r) r.innerHTML = foodResultsHtml(); var fm = q.closest('.modal'), fs = q.closest('.food-search'); if (fm && fs && fm.scrollTop > fs.offsetTop - 16) fm.scrollTop = Math.max(0, fs.offsetTop - 16); labelIconButtons && labelIconButtons(); }); }
     var amt = document.getElementById('food-amt');
     if (amt && !amt._b){ amt._b = 1; amt.addEventListener('input', function(){ var v = num(amt.value, NaN); if (isFinite(v) && v >= 0){ ui.food.sel.amount = v; var l = document.getElementById('food-live'); if (l) l.innerHTML = foodLiveHtml(); Array.prototype.forEach.call(document.querySelectorAll('.food-portions .chip'), function(c){ c.classList.toggle('is-active', Math.abs(num(c.getAttribute('data-g')) - v) < 0.01); }); } }); }
     var rt = document.getElementById('rc-text');
@@ -4962,8 +5021,7 @@
     if (key !== todayKey()){
       html += '<p class="hint home-past-hint">Su, adım ve uyku kartları her zaman bugünü gösterir. Geçmiş bir günü düzeltmek için ilgili sekmeye git.</p>';
     }
-    html += '<h2 class="section-title">Bugünün takibi</h2>';
-    html += '<div class="tracker-grid"><div>' + renderStepsCard() + '</div><div>' + renderWaterCard() + '</div><div>' + renderSleepCard() + '</div></div>';
+    html += renderTrackers();
 
     var today = new Date();
     var scopeDays = [today];
@@ -5117,6 +5175,79 @@
         '</div>' +
       '</div>';
   }
+  /* ---------- Bugünün takibi: Adım · Su · Uyku (üç halka + açılır panel) ---------- */
+  function trkRing(pct, color, ic){
+    var r = 21, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+    return '<span class="trk-ring" style="--tc:var(' + color + ')"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + r + '" class="trk-rt"/>' +
+      '<circle cx="26" cy="26" r="' + r + '" class="trk-rf" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p / 100)).toFixed(1) + '"/></svg><span class="trk-ric">' + icon(ic) + '</span></span>';
+  }
+  function trkLast7(fn){
+    var out = [], t = new Date();
+    for (var i = 6; i >= 0; i--){ var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i); out.push({ d:d, v:fn(keyForDate(d)) }); }
+    return out;
+  }
+  function trkBars(list, goal, color, fmt){
+    var max = Math.max(goal || 0, Math.max.apply(null, list.map(function(x){ return x.v || 0; }))) || 1;
+    var gl = goal ? (goal / max * 100) : 0;
+    return '<div class="trk-bars" style="--tc:var(' + color + ')">' + (gl ? '<span class="trk-goal" style="bottom:calc(19px + (100% - 40px) * ' + (gl / 100).toFixed(3) + ')"></span>' : '') +
+      list.map(function(x, i){
+        var h = x.v ? Math.max(4, x.v / max * 100) : 0, today = i === list.length - 1;
+        return '<div class="trk-bar' + (today ? ' is-today' : '') + (goal && x.v >= goal ? ' is-hit' : '') + '"><span class="trk-bv">' + (x.v ? fmt(x.v) : '') + '</span>' +
+          '<span class="trk-bt"><i style="height:' + h.toFixed(1) + '%"></i></span><small>' + (today ? 'Bugün' : WEEKDAYS_SHORT[x.d.getDay()]) + '</small></div>';
+      }).join('') + '</div>';
+  }
+  function trkK(n){ return n >= 1000 ? (Math.round(n / 100) / 10).toLocaleString('tr-TR') + 'k' : String(n); }
+  function renderTrackers(){
+    var d = dayOf(todayKey()), s = state.settings;
+    var sg = s.stepsGoalPerDay || 8000, wg = s.waterGoalMl || 2500, lg = s.sleepGoalHours || 8;
+    var st = d.steps || 0, wa = d.water || 0, sl = d.sleepHours || 0;
+    var open = ui.trk || 'steps';
+    function tile(k, color, ic, label, val, unit, goalTxt, pct){
+      return '<button type="button" class="trk-tile' + (open === k ? ' is-open' : '') + '" data-action="trk-open" data-k="' + k + '" aria-expanded="' + (open === k) + '" id="home-' + k + '-anchor">' +
+        trkRing(pct, color, ic) +
+        '<span class="trk-val">' + val + (unit ? '<small>' + unit + '</small>' : '') + '</span>' +
+        '<span class="trk-lbl">' + label + '<em>' + goalTxt + '</em></span></button>';
+    }
+    var html = '<h2 class="section-title">Bugünün takibi</h2><div class="trk">' +
+      '<div class="trk-row">' +
+        tile('steps', '--steps', 'footprints', 'Adım', st ? st.toLocaleString('tr-TR') : '0', '', 'hedef ' + trkK(sg), sg ? st / sg * 100 : 0) +
+        tile('water', '--carb', 'droplet', 'Su', wa ? (Math.round(wa / 100) / 10).toLocaleString('tr-TR') : '0', 'L', 'hedef ' + (wg / 1000).toLocaleString('tr-TR') + ' L', wg ? wa / wg * 100 : 0) +
+        tile('sleep', '--sleep', 'moon', 'Uyku', sl ? sl.toLocaleString('tr-TR') : '–', sl ? 'sa' : '', 'hedef ' + lg + ' sa', lg ? sl / lg * 100 : 0) +
+      '</div><div class="trk-panel">';
+    if (open === 'steps'){
+      var kcal = st ? stepsCalories(st) : 0, km = stepsKm(st), left = Math.max(0, sg - st);
+      html += '<div class="trk-head"><div><b>' + (st ? st.toLocaleString('tr-TR') + ' adım' : 'Bugün henüz adım yok') + '</b><span>' +
+          (st ? '≈' + kcal + ' kcal · ' + km.toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km · ' : '') + (left ? left.toLocaleString('tr-TR') + ' adım kaldı' : 'Hedef tamam') + '</span></div></div>' +
+        '<div class="trk-entry"><input id="home-steps" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Toplam adım, örn. 8.000" value="' + (st || '') + '" aria-label="Bugünkü toplam adım">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="save-steps-home">Kaydet</button></div>' +
+        '<div class="trk-chips">' + [1000, 2000, 5000].map(function(n){ return '<button type="button" class="trk-chip" data-action="trk-steps-add" data-n="' + n + '">+' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
+          (st ? '<button type="button" class="trk-chip is-ghost" data-action="set-steps-quick" data-steps="0">Sıfırla</button>' : '') + '</div>' +
+        trkBars(trkLast7(function(k){ return (state.days[k] && state.days[k].steps) || 0; }), sg, '--steps', trkK);
+    } else if (open === 'water'){
+      var gl = 250, n = Math.max(4, Math.min(16, Math.round(wg / gl))), full = Math.floor(wa / gl);
+      html += '<div class="trk-head"><div><b>' + wa.toLocaleString('tr-TR') + ' ml</b><span>' + (wa >= wg ? 'Hedef tamam, aferin' : (wg - wa).toLocaleString('tr-TR') + ' ml kaldı · bir bardak 250 ml') + '</span></div>' +
+        (wa ? '<button type="button" class="trk-undo" data-action="add-water" data-ml="-250" aria-label="Bir bardak geri al">−250</button>' : '') + '</div>' +
+        '<div class="trk-glasses" role="group" aria-label="Bardaklar">';
+      for (var i = 0; i < n; i++){
+        var on = i < full, target = (i + 1) * gl === wa ? i * gl : (i + 1) * gl;
+        html += '<button type="button" class="trk-glass' + (on ? ' is-on' : '') + '" data-action="trk-water-set" data-ml="' + target + '" aria-label="' + (i + 1) + '. bardak"><svg viewBox="0 0 24 30" aria-hidden="true"><path class="g-f" d="M5.2 9h13.6l-1.5 17.2a2 2 0 0 1-2 1.8H8.7a2 2 0 0 1-2-1.8z"/><path class="g-o" d="M3.5 3h17l-2 23.2a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8z"/></svg></button>';
+      }
+      html += '</div><div class="trk-chips">' + [250, 500, 750].map(function(ml){ return '<button type="button" class="trk-chip" data-action="add-water" data-ml="' + ml + '">+' + ml + ' ml</button>'; }).join('') +
+          (wa ? '<button type="button" class="trk-chip is-ghost" data-action="reset-water">Sıfırla</button>' : '') + '</div>' +
+        trkBars(trkLast7(function(k){ return (state.days[k] && state.days[k].water) || 0; }), wg, '--carb', function(v){ return (Math.round(v / 100) / 10).toLocaleString('tr-TR'); });
+    } else {
+      var diff = sl - lg;
+      html += '<div class="trk-head"><div><b>' + (sl ? sl.toLocaleString('tr-TR') + ' saat uyudun' : 'Dün gece kaç saat uyudun?') + '</b><span>' +
+          (sl ? (diff >= 0 ? 'Hedefin üstünde, iyi dinlendin' : 'Hedefe ' + (-diff).toLocaleString('tr-TR') + ' saat eksik') : 'Saati ayarla ya da hızlı seç') + '</span></div></div>' +
+        '<div class="trk-step"><button type="button" data-action="trk-sleep-step" data-d="-0.5" aria-label="Yarım saat azalt">−</button>' +
+          '<div><b>' + (sl ? sl.toLocaleString('tr-TR') : '0') + '</b><small>saat</small></div>' +
+          '<button type="button" data-action="trk-sleep-step" data-d="0.5" aria-label="Yarım saat artır">+</button></div>' +
+        '<div class="trk-chips">' + [6, 7, 7.5, 8, 9].map(function(h){ return '<button type="button" class="trk-chip' + (sl === h ? ' is-active' : '') + '" data-action="set-sleep-quick" data-hours="' + h + '">' + h.toLocaleString('tr-TR') + ' sa</button>'; }).join('') + '</div>' +
+        trkBars(trkLast7(function(k){ return (state.days[k] && state.days[k].sleepHours) || 0; }), lg, '--sleep', function(v){ return v.toLocaleString('tr-TR'); });
+    }
+    return html + '</div></div>';
+  }
+
   function renderStepsCard(){
     var key = todayKey();
     var d = dayOf(key);
@@ -6120,6 +6251,7 @@
           if (swapped) subParts.unshift('Bugün yerine: ' + esc(swapped.name));
           return '<div class="plan-swap-row"><button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + currentType + '">' +
             '<span class="check-circle">' + icon('check') + '</span>' +
+            (function(){ var pi = exInfo(swapped ? swapped.name : pe.name); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb'); })() +
             '<div class="check-row-main"><div class="check-row-name">' + esc(pe.name) + '</div>' +
             (subParts.length ? '<div class="check-row-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
           '</button>' +
@@ -6769,9 +6901,9 @@
   /* ---------- olaylar ---------- */
   document.getElementById('root').addEventListener('click', onRootClick);
   document.getElementById('root').addEventListener('keydown', function(e){
-    if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text' || e.target.id === 'st-input')){
+    if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text' || e.target.id === 'st-input' || e.target.id === 'home-steps')){
       e.preventDefault();
-      var enterBtn = document.querySelector(e.target.id === 'ag-quick' ? '[data-action="add-agenda-item"]' : e.target.id === 'st-input' ? '[data-action="steps-save"]' : '[data-action="add-note-item"]');
+      var enterBtn = document.querySelector(e.target.id === 'ag-quick' ? '[data-action="add-agenda-item"]' : e.target.id === 'st-input' ? '[data-action="steps-save"]' : e.target.id === 'home-steps' ? '[data-action="save-steps-home"]' : '[data-action="add-note-item"]');
       if (enterBtn) enterBtn.click();
       return;
     }
@@ -6901,7 +7033,9 @@
       renderAll(); return;
     }
     if (action === 'scroll-to-section'){
-      var stsEl = document.getElementById(btn.getAttribute('data-target'));
+      var stsT = btn.getAttribute('data-target'), stsK = { 'home-steps-anchor':'steps', 'home-water-anchor':'water', 'home-sleep-anchor':'sleep' }[stsT];
+      if (stsK){ ui.trk = stsK; renderAll(); }
+      var stsEl = document.getElementById(stsT);
       if (stsEl && stsEl.scrollIntoView) stsEl.scrollIntoView({ behavior:'smooth', block:'center' });
       return;
     }
@@ -7164,9 +7298,19 @@
     if (action === 'steps-goal'){ state.settings.stepsGoalPerDay = num(btn.getAttribute('data-n'), 8000); scheduleSave(); renderAll(); return; }
     if (action === 'save-steps-home'){
       var hsEl = document.getElementById('home-steps');
-      var hsVal = num(hsEl ? hsEl.value : '', NaN);
+      var hsVal = num(hsEl ? String(hsEl.value).replace(/[.\s]/g, '') : '', NaN);
       dayOf(todayKey()).steps = (isFinite(hsVal) && hsVal > 0) ? Math.round(hsVal) : null;
       scheduleSave(); renderAll(); return;
+    }
+    if (action === 'trk-open'){ ui.trk = btn.getAttribute('data-k'); renderAll(); return; }
+    if (action === 'trk-steps-add'){
+      var taDay = dayOf(todayKey()); taDay.steps = (taDay.steps || 0) + num(btn.getAttribute('data-n'), 0);
+      scheduleSave(); renderAll(); return;
+    }
+    if (action === 'trk-water-set'){ dayOf(todayKey()).water = Math.max(0, num(btn.getAttribute('data-ml'), 0)); scheduleSave(); renderAll(); return; }
+    if (action === 'trk-sleep-step'){
+      var tsDay = dayOf(todayKey()), tsV = Math.round(((tsDay.sleepHours || 0) + num(btn.getAttribute('data-d'), 0)) * 2) / 2;
+      tsDay.sleepHours = tsV > 0 ? Math.min(16, tsV) : null; scheduleSave(); renderAll(); return;
     }
     if (action === 'set-steps-quick'){
       var sqVal = num(btn.getAttribute('data-steps'), 0);
