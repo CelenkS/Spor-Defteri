@@ -1834,6 +1834,41 @@
 
   .month-nav-btn{ flex:none; padding:0; }
   .month-nav-btn svg{ width:20px; height:20px; flex:none; display:block; }
+  /* antrenman planı düzenleyici */
+  .pe-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .pe-edit-link{ display:inline-flex; align-items:center; gap:6px; border:0; background:var(--surface); color:var(--text); font:600 13px sans-serif; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.06); text-transform:none; letter-spacing:0; }
+  .pe-edit-link svg{ width:14px; height:14px; flex:none; }
+  .pe-tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:4px; border-radius:14px; background:var(--surface-2,#ECEAE6); margin-bottom:12px; }
+  .pe-tab{ border:0; background:transparent; color:var(--text-dim); font:600 13.5px sans-serif; font-family:inherit; padding:9px 2px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .pe-tab span{ font-size:11.5px; font-weight:600; color:var(--text-faint); }
+  .pe-tab.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
+  .pe-list{ display:flex; flex-direction:column; gap:10px; }
+  .pe-ed{ background:var(--surface); border-radius:18px; padding:12px; box-shadow:0 1px 2px rgba(29,28,26,.05); }
+  .pe-ed-top{ display:flex; align-items:center; gap:10px; }
+  .pe-ed-img{ width:48px; height:40px; border-radius:10px; flex:none; }
+  .pe-ed-name{ flex:1; min-width:0; border:0; background:transparent; font:600 15px sans-serif; font-family:inherit; color:var(--text); padding:6px 4px; border-radius:8px; }
+  .pe-ed-name{ line-height:1.25; }
+  .pe-stp input::placeholder, .pe-rng input::placeholder, .pe-add-row input::placeholder{ font-size:15px; font-family:'Outfit',sans-serif; font-weight:500; color:var(--text-faint); }
+  .pe-rng span{ font-size:14px; }
+  .pe-ed-btns{ display:flex; gap:2px; flex:none; }
+  .pe-ib{ width:32px; height:32px; border:0; border-radius:50%; background:transparent; color:var(--text-dim); display:grid; place-items:center; cursor:pointer; padding:0; }
+  .pe-ib svg{ width:16px; height:16px; flex:none; }
+  .pe-ib[data-dir] svg{ transform:rotate(90deg); }
+  .pe-ib:disabled{ opacity:.3; }
+  .pe-ib.is-del{ color:var(--bad, #B3261E); }
+  .pe-ed-grid, .pe-add-row{ display:grid; grid-template-columns:1.15fr 1.15fr .8fr; gap:8px; margin-top:10px; }
+  .pe-f label{ display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin:0 0 4px 2px; }
+  .pe-stp, .pe-rng{ display:flex; align-items:center; height:42px; border-radius:12px; background:var(--surface-2,#ECEAE6); overflow:hidden; }
+  .pe-stp button{ width:34px; height:100%; border:0; background:transparent; color:var(--text); font-size:20px; cursor:pointer; flex:none; padding:0; }
+  .pe-stp input, .pe-rng input, .pe-add-row > .pe-f > input{ width:100%; min-width:0; border:0; background:transparent; text-align:center; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:21px; color:var(--text); padding:0; height:42px; }
+  .pe-add-row > .pe-f > input{ border-radius:12px; background:var(--surface-2,#ECEAE6); }
+  .pe-rng span{ color:var(--text-faint); flex:none; }
+  .pe-stp input:focus, .pe-rng input:focus, .pe-add-row input:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--text); }
+  .pe-add{ margin-top:14px; padding:14px; border-radius:18px; border:1.5px dashed var(--border); }
+  .pe-add-l{ font-size:13.5px; font-weight:600; margin-bottom:8px; }
+  .pe-add > input{ width:100%; height:44px; border-radius:12px; border:0; background:var(--surface-2,#ECEAE6); padding:0 12px; font:500 15px sans-serif; font-family:inherit; color:var(--text); }
+  .pe-add .btn{ margin-top:12px; }
+
 </style>
 </head>
 <body>
@@ -3438,6 +3473,7 @@
       swap:'<path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7Z" fill="currentColor"/>',
       search:'<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+      edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       undo:'<path d="M3 11h11a5 5 0 0 1 0 10h-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6 3 11l5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
     };
     return '<svg viewBox="0 0 24 24" class="' + (cls||'') + '" fill="none" aria-hidden="true" focusable="false">' + (paths[name]||'') + '</svg>';
@@ -6374,7 +6410,7 @@
       });
     }
     if (state.mealPlan.length){
-      html += '<div class="section-title">Plandan Seç</div><div class="check-list">' +
+      html += '<div class="section-title pe-head">Plandan Seç<button type="button" class="pe-edit-link" data-action="open-plan">' + icon('edit') + 'Planı düzenle</button></div><div class="check-list">' +
         state.mealPlan.map(function(mp){
           var isChecked = d.nutrition.some(function(n){ return n.sourcePlanId === mp.id || n.name.toLowerCase() === mp.label.toLowerCase(); });
           return '<button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-mealplan-check" data-key="' + key + '" data-id="' + mp.id + '">' +
@@ -6434,7 +6470,7 @@
     }
     var planItems = currentType === 'rest' ? [] : (state.exercisePlans[currentType] || []);
     if (planItems.length){
-      html += '<div class="section-title">Plandan Seç</div><div class="check-list">' +
+      html += '<div class="section-title pe-head">Plandan Seç<button type="button" class="pe-edit-link" data-action="open-plan">' + icon('edit') + 'Planı düzenle</button></div><div class="check-list">' +
         planItems.map(function(pe){
           var isChecked = d.exercises.some(function(ex){ return ex.sourcePlanId === pe.id || ex.name.toLowerCase() === pe.name.toLowerCase(); });
           var subParts = [];
@@ -6841,36 +6877,56 @@
   function renderPlanModal(){
     var order = [1,2,3,4,5,6,0];
     var html = '<div class="modal-overlay" data-action="close-plan"><div class="modal" data-action="modal-noop">' +
-      '<div class="modal-head"><div><div class="modal-title">Antrenman Planı</div><div class="modal-sub">Haftalık gün ataması ve hareket hedefleri</div></div><button class="icon-btn" data-action="close-plan">' + icon('close') + '</button></div>';
-    html += '<div class="section-title">Haftalık Gün Ataması</div>';
+      '<div class="modal-head"><div><div class="modal-title">Antrenman planı</div><div class="modal-sub">Hangi gün ne çalışacağın, hareketler, set ve tekrarlar</div></div><button class="icon-btn" data-action="close-plan">' + icon('close') + '</button></div>';
+    html += '<div class="section-title">Haftanın günleri</div>';
     order.forEach(function(dow){
       html += '<div class="plan-row"><div class="plan-day-label">' + WEEKDAYS_FULL[dow] + '</div>' +
         '<div class="type-select-row">' + WORKOUT_TYPES.map(function(t){
           return '<button type="button" class="type-pill' + (state.plan[dow]===t.key?' is-active':'') + '" style="background:var(' + t.softVar + ');color:var(' + t.colorVar + ')" data-action="set-plan-day" data-dow="' + dow + '" data-type="' + t.key + '">' + t.short + '</button>';
         }).join('') + '</div></div>';
     });
-    html += '<div class="section-title">Hareket Hedefleri</div>';
-    PLAN_TYPES.forEach(function(tkey){
-      var ti = typeInfo(tkey);
-      var items = state.exercisePlans[tkey] || [];
-      html += '<div style="margin-bottom:16px">' +
-        '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(' + ti.softVar + ');color:var(' + ti.colorVar + ');font-size:11.5px;font-weight:700;margin-bottom:8px">' + ti.label + '</div>';
-      if (items.length){
-        html += items.map(function(it){
-          var subParts = [];
-        if (it.sets && it.repMin && it.repMax) subParts.push(it.sets + '×' + it.repMin + '-' + it.repMax);
-        if (it.targetWeight) subParts.push('Hedef ' + it.targetWeight + ' kg');
-        return '<div class="plan-item-row"><div><div class="plan-item-name">' + esc(it.name) + '</div>' + (subParts.length ? '<div class="plan-item-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
-            '<button class="del-btn" data-action="delete-planned-exercise" data-type="' + tkey + '" data-planid="' + it.id + '">' + icon('trash') + '</button></div>';
-        }).join('');
-      }
-      html += '<div class="field-row cols-2" style="margin-top:8px">' +
-        '<input type="text" placeholder="Hareket adı" id="pe-name-' + tkey + '">' +
-        '<input type="text" inputmode="decimal" placeholder="Hedef kg" id="pe-weight-' + tkey + '">' +
-      '</div>' +
-      '<button type="button" class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" data-action="add-planned-exercise" data-type="' + tkey + '">' + icon('plus') + ' Hareket Ekle</button>' +
-      '</div>';
+    var pt = PLAN_TYPES.indexOf(ui.planType) >= 0 ? ui.planType : (PLAN_TYPES.indexOf(state.plan[new Date().getDay()]) >= 0 ? state.plan[new Date().getDay()] : 'push');
+    html += '<div class="section-title">Hareketler ve setler</div>' +
+      '<div class="pe-tabs" role="tablist">' + PLAN_TYPES.map(function(t){ var ti = typeInfo(t); return '<button type="button" role="tab" class="pe-tab' + (t === pt ? ' is-on' : '') + '" aria-selected="' + (t === pt) + '" data-action="plan-type" data-type="' + t + '">' + ti.label + '<span>' + (state.exercisePlans[t] || []).length + '</span></button>'; }).join('') + '</div>';
+    var items = state.exercisePlans[pt] || [];
+    html += '<div class="pe-list">';
+    if (!items.length) html += '<div class="empty-state">Bu günde henüz hareket yok. Aşağıdan ekle.</div>';
+    items.forEach(function(it, i){
+      var inf = exInfo(it.name);
+      var base = 'data-type="' + pt + '" data-planid="' + it.id + '"';
+      html += '<div class="pe-ed">' +
+        '<div class="pe-ed-top">' + exThumb(inf && inf.id, 'lib-ex-thumb pe-ed-img') +
+          '<div class="pe-ed-name">' + esc(it.name) + '</div>' +
+          '<span class="pe-ed-btns">' +
+            '<button type="button" class="pe-ib" data-action="pe-move" data-dir="-1" ' + base + (i === 0 ? ' disabled' : '') + ' aria-label="Yukarı taşı">' + icon('chevronL') + '</button>' +
+            '<button type="button" class="pe-ib" data-action="pe-move" data-dir="1" ' + base + (i === items.length - 1 ? ' disabled' : '') + ' aria-label="Aşağı taşı">' + icon('chevronR') + '</button>' +
+            '<button type="button" class="pe-ib is-del" data-action="delete-planned-exercise" ' + base + ' aria-label="' + esc(it.name) + ' hareketini plandan çıkar">' + icon('trash') + '</button>' +
+          '</span></div>' +
+        '<div class="pe-ed-grid">' +
+          '<div class="pe-f"><label>Set</label><div class="pe-stp">' +
+            '<button type="button" data-action="pe-step" data-field="sets" data-d="-1" ' + base + ' aria-label="Set azalt">−</button>' +
+            '<input type="text" inputmode="numeric" data-pe-field="sets" ' + base + ' value="' + (it.sets || '') + '" placeholder="0">' +
+            '<button type="button" data-action="pe-step" data-field="sets" data-d="1" ' + base + ' aria-label="Set artır">+</button></div></div>' +
+          '<div class="pe-f"><label>Tekrar</label><div class="pe-rng">' +
+            '<input type="text" inputmode="numeric" data-pe-field="repMin" ' + base + ' value="' + (it.repMin || '') + '" placeholder="8" aria-label="En az tekrar">' +
+            '<span>–</span>' +
+            '<input type="text" inputmode="numeric" data-pe-field="repMax" ' + base + ' value="' + (it.repMax || '') + '" placeholder="12" aria-label="En çok tekrar"></div></div>' +
+          '<div class="pe-f"><label>Hedef kg</label><div class="pe-rng">' +
+            '<input type="text" inputmode="decimal" data-pe-field="targetWeight" ' + base + ' value="' + (it.targetWeight || '') + '" placeholder="yok" aria-label="Hedef kilo"></div></div>' +
+        '</div></div>';
     });
+    html += '</div>';
+    html += '<datalist id="pe-catalog-dl">' + (window.EXERCISE_CATALOG || []).map(function(c){ return '<option value="' + esc(c.title) + '">' + esc(c.tr || '') + '</option>'; }).join('') + '</datalist>';
+    html += '<div class="pe-add">' +
+      '<div class="pe-add-l">' + esc(typeInfo(pt).label) + ' gününe hareket ekle</div>' +
+      '<input type="text" id="pe-name-' + pt + '" list="pe-catalog-dl" placeholder="Hareket ara ya da yaz" autocomplete="off">' +
+      '<div class="pe-add-row">' +
+        '<div class="pe-f"><label>Set</label><input type="text" inputmode="numeric" id="pe-sets-' + pt + '" value="3"></div>' +
+        '<div class="pe-f"><label>Tekrar</label><div class="pe-rng"><input type="text" inputmode="numeric" id="pe-rmin-' + pt + '" value="8"><span>–</span><input type="text" inputmode="numeric" id="pe-rmax-' + pt + '" value="12"></div></div>' +
+        '<div class="pe-f"><label>Hedef kg</label><input type="text" inputmode="decimal" id="pe-weight-' + pt + '" placeholder="yok"></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-block" data-action="add-planned-exercise" data-type="' + pt + '">' + icon('plus') + ' Plana ekle</button>' +
+    '</div>';
     html += '</div></div>';
     return html;
   }
@@ -7031,6 +7087,16 @@
     undoTimer = setTimeout(function(){ el.remove(); }, 6000);
   }
   document.addEventListener('input', function(e){
+    var pf = e.target && e.target.getAttribute && e.target.getAttribute('data-pe-field');
+    if (pf){
+      var pIt = (state.exercisePlans[e.target.getAttribute('data-type')] || []).filter(function(x){ return x.id === e.target.getAttribute('data-planid'); })[0];
+      if (!pIt) return;
+      var pv = e.target.value.trim();
+      if (pf === 'name'){ if (pv) pIt.name = pv; }
+      else if (pf === 'targetWeight'){ pIt.targetWeight = pv === '' ? null : num(pv, null); }
+      else { var pn = Math.round(num(pv, 0)); pIt[pf] = pn > 0 ? pn : null; }
+      scheduleSave(); return;
+    }
     if (!e.target || e.target.id !== 'exlib-search') return;
     ui.librarySearch = e.target.value;
     var box = document.getElementById('exlib-results');
@@ -7779,9 +7845,30 @@
       if (!peName){ peNameEl.focus(); return; }
       var peWeightVal = document.getElementById('pe-weight-' + peType).value;
       var peWeight = peWeightVal !== '' ? num(peWeightVal, null) : null;
+      function peIntVal(id){ var el = document.getElementById(id); var v = el ? Math.round(num(el.value, 0)) : 0; return v > 0 ? v : null; }
+      var peSets = peIntVal('pe-sets-' + peType), peRmin = peIntVal('pe-rmin-' + peType), peRmax = peIntVal('pe-rmax-' + peType);
+      if (peRmin && peRmax && peRmin > peRmax){ var peT = peRmin; peRmin = peRmax; peRmax = peT; }
       if (!state.exercisePlans[peType]) state.exercisePlans[peType] = [];
-      state.exercisePlans[peType].push({ id:newId(), name:peName, sets:null, repMin:null, repMax:null, targetWeight:peWeight });
+      state.exercisePlans[peType].push({ id:newId(), name:peName, sets:peSets, repMin:peRmin, repMax:peRmax, targetWeight:peWeight });
+      ui.planType = peType;
       scheduleSave(); renderAll(); return;
+    }
+    if (action === 'plan-type'){ ui.planType = btn.getAttribute('data-type'); renderAll(); return; }
+    if (action === 'pe-step' || action === 'pe-move'){
+      var psType = btn.getAttribute('data-type'), psId = btn.getAttribute('data-planid');
+      var psList = state.exercisePlans[psType] || [], psIdx = -1;
+      psList.forEach(function(x, i){ if (x.id === psId) psIdx = i; });
+      if (psIdx < 0) return;
+      if (action === 'pe-move'){
+        var psTo = psIdx + Number(btn.getAttribute('data-dir'));
+        if (psTo < 0 || psTo >= psList.length) return;
+        var psItem = psList.splice(psIdx, 1)[0]; psList.splice(psTo, 0, psItem);
+        scheduleSave(); renderAll(); return;
+      }
+      var psIt = psList[psIdx], psV = Math.max(1, Math.min(12, (num(psIt.sets, 0) || 0) + Number(btn.getAttribute('data-d'))));
+      psIt.sets = psV;
+      var psIn = btn.parentNode.querySelector('input'); if (psIn) psIn.value = psV;
+      scheduleSave(); return;
     }
     if (action === 'delete-planned-exercise'){
       var dpeType = btn.getAttribute('data-type'), dpeId = btn.getAttribute('data-planid');
