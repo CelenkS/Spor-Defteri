@@ -1493,7 +1493,9 @@
   .ag-prog-t{ fill:none; stroke:var(--surface-2); stroke-width:4; }
   .ag-prog-f{ fill:none; stroke:var(--protein); stroke-width:4; stroke-linecap:round; }
   .ag-sum{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin:14px 0 12px; }
-  .ag-sum-item{ border:none; background:var(--surface-2); border-radius:12px; padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px; color:var(--text); font-family:inherit; border-top:3px solid var(--sc); min-width:0; }
+  .ag-sum-item{ border:none; background:var(--surface-2); border-radius:12px; padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px; color:var(--text); font-family:inherit; min-width:0; }
+  .ag-sum-item span{ display:flex; align-items:center; gap:6px; }
+  .ag-sum-item span::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--sc); flex:none; }
   .ag-sum-item span{ font-size:11.5px; color:var(--text-dim); }
   .ag-sum-item b{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
   .ag-add{ display:flex; gap:8px; align-items:center; margin-top:12px; }
