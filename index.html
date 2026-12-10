@@ -1780,6 +1780,17 @@
   .bb-plate{ fill:color-mix(in srgb, var(--cat) 16%, var(--surface)); stroke:color-mix(in srgb, var(--cat) 45%, transparent); stroke-width:1; }
   .bb-fill{ fill:var(--cat); transition:height .5s ease, y .5s ease; }
   [data-theme="dark"] .bb-bar{ fill:#6E6961; } [data-theme="dark"] .bb-collar{ fill:#8F897F; }
+  /* sayılar: Barlow Condensed (SIL OFL 1.1, fonts/BarlowCondensed-OFL.txt) — tekrar, kilo, set, dinlenme */
+  @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:600; font-display:swap; src:url(fonts/barlow-condensed-600.woff2) format('woff2'); }
+  @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/barlow-condensed-700.woff2) format('woff2'); }
+  .wk-stp-row input{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:44px; line-height:1; letter-spacing:.005em; height:52px; }
+  .wk-stp label{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .wk-stp{ padding:12px 8px 10px; }
+  .wk-stp-unit{ display:block; margin-top:2px; font-size:12.5px; font-weight:500; color:var(--text-dim); }
+  .wk-set-v b{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:21px; letter-spacing:.01em; }
+  .wk-set-no{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:14px; }
+  .wk-note b{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:600; font-size:17px; letter-spacing:.01em; }
+  .rt2 .rt-val{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:32px; letter-spacing:.01em; line-height:1; }
 </style>
 </head>
 <body>
@@ -6444,11 +6455,11 @@
                 '<div class="wk-stp"><label for="reps-' + ex.id + '">Tekrar</label><div class="wk-stp-row">' +
                   '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="-1" data-min="0" aria-label="Tekrar azalt">−</button>' +
                   '<input type="text" inputmode="numeric" id="reps-' + ex.id + '" value="' + prefillReps + '">' +
-                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0" aria-label="Tekrar artır">+</button></div></div>' +
+                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0" aria-label="Tekrar artır">+</button></div><span class="wk-stp-unit">tekrar</span></div>' +
                 '<div class="wk-stp"><label for="weight-' + ex.id + '">Kilo</label><div class="wk-stp-row">' +
                   '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="-2.5" data-min="0" aria-label="Kilo azalt">−</button>' +
                   '<input type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + prefillWeight + '" placeholder="0">' +
-                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0" aria-label="Kilo artır">+</button></div></div>' +
+                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0" aria-label="Kilo artır">+</button></div><span class="wk-stp-unit">kg</span></div>' +
               '</div>' +
               '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>' + nextNo + '. seti kaydet</span></button>' +
               (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg)</button>' : '') +
