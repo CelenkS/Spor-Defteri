@@ -1869,6 +1869,9 @@
   .pe-add > input{ width:100%; height:44px; border-radius:12px; border:0; background:var(--surface-2,#ECEAE6); padding:0 12px; font:500 15px sans-serif; font-family:inherit; color:var(--text); }
   .pe-add .btn{ margin-top:12px; }
 
+  .hero-card.has-cta .hero-day-fig{ bottom:auto; height:150px; }
+  .hero-cta{ position:relative; z-index:1; margin-top:18px; }
+
 </style>
 </head>
 <body>
@@ -6091,12 +6094,16 @@
       var ti0 = typeInfo(s0.type);
       var fig0 = dayFigure(s0.type, 'hero-day-fig');
       var mt0 = s0.type !== 'rest' ? musclesText(s0.type) : 'Kaslar toparlanıyor';
-      return '<div class="hero-card' + (fig0 ? ' has-day-fig' : '') + '" style="--qc:var(' + ti0.colorVar + ')">' + fig0 +
+      var canStart = keyForDate(days[0]) === todayKey() && s0.type !== 'rest' && !workoutSessionStartedAt;
+      var nPlan0 = (state.exercisePlans[s0.type] || []).length;
+      var foot0 = s0.type === 'rest' ? '' : (s0.setCount ? s0.setCount + ' set, ' + s0.volume.toLocaleString('tr-TR') + ' kg' : nPlan0 + ' hareket planlı');
+      return '<div class="hero-card' + (fig0 ? ' has-day-fig' : '') + (canStart ? ' has-cta' : '') + '" style="--qc:var(' + ti0.colorVar + ')">' + fig0 +
         '<div class="hero-label">' + label + '</div>' +
         '<div class="hero-big hero-day-title">' + ti0.label + '</div>' +
         (mt0 ? '<div class="hero-day-muscles">' + esc(mt0) + '</div>' : '') +
         '<div class="hero-day-foot"><span class="hero-pill">' + (s0.type==='rest' ? 'Dinlenme' : (s0.done ? 'Tamamlandı' : 'Bekliyor')) + '</span>' +
-        (s0.type!=='rest' ? ('<span>' + s0.setCount + ' set, ' + s0.volume.toLocaleString('tr-TR') + ' kg</span>') : '') + '</div>' +
+        (foot0 ? '<span>' + foot0 + '</span>' : '') + '</div>' +
+        (canStart ? '<button type="button" class="quest-cta hero-cta" data-action="start-workout-session">' + icon('play') + ' Antrenmanı başlat</button>' : '') +
       '</div>';
     }
 
@@ -6136,7 +6143,7 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var weeks = getMonthWeeks(y, m);
     var html = renderWorkoutSummary('day');
-    html += renderDayDetailWorkout(keyForDate(ui.cursor), ui.cursor);
+    html += renderDayDetailWorkout(keyForDate(ui.cursor), ui.cursor, true);
     html += renderCalendarGrid('workout');
     return html;
   }
@@ -6410,7 +6417,7 @@
       });
     }
     if (state.mealPlan.length){
-      html += '<div class="section-title pe-head">Plandan Seç<button type="button" class="pe-edit-link" data-action="open-plan">' + icon('edit') + 'Planı düzenle</button></div><div class="check-list">' +
+      html += '<div class="section-title pe-head">Plandan Seç<button type="button" class="pe-edit-link" data-action="open-mealplan">' + icon('edit') + 'Planı düzenle</button></div><div class="check-list">' +
         state.mealPlan.map(function(mp){
           var isChecked = d.nutrition.some(function(n){ return n.sourcePlanId === mp.id || n.name.toLowerCase() === mp.label.toLowerCase(); });
           return '<button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-mealplan-check" data-key="' + key + '" data-id="' + mp.id + '">' +
@@ -6423,7 +6430,7 @@
     return html;
   }
 
-  function renderDayDetailWorkout(key, dateObj){
+  function renderDayDetailWorkout(key, dateObj, heroHasStart){
     var d = dayOf(key);
     var planType = state.plan[dateObj.getDay()] || 'rest';
     var currentType = d.workoutType || planType;
@@ -6434,7 +6441,7 @@
         sessionHtml = '<div class="session-badge" style="--qc:var(' + ti.colorVar + ');--qc-soft:var(' + ti.softVar + ')"><div class="session-badge-left">' + icon('play') +
           '<span>Antrenmanda <span class="num" id="session-elapsed">' + fmtElapsed(Math.max(0, Math.round((Date.now()-workoutSessionStartedAt)/1000))) + '</span></span></div>' +
           '<button type="button" data-action="end-workout-session">Bitir</button></div>';
-      } else {
+      } else if (!heroHasStart) {
         var qPlanItems = state.exercisePlans[currentType] || [];
         var qImgPath = TYPE_HERO_IMG[currentType];
         var qArtHtml = qImgPath
