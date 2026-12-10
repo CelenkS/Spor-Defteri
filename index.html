@@ -1061,14 +1061,16 @@
   /* ========== hareket sayfası ========== */
   .modal-tall{ max-height:92vh; }
   .ex-guide{ margin-bottom:6px; }
-  .ex-anim{ position:relative; margin:0; border-radius:var(--r-card); overflow:hidden; background:#1D1C1A; aspect-ratio:3 / 2; }
-  .ex-anim img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-  .ex-f1{ animation:ex-swap 2.6s ease-in-out infinite; }
+  .ex-anim{ position:relative; margin:0; border-radius:var(--r-card); overflow:hidden; background:#fff; aspect-ratio:4 / 3; box-shadow:var(--shadow); }
+  .ex-anim img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:14px 14px 22px; display:block; background:#fff; }
+  [data-theme="dark"] .ex-anim, [data-theme="dark"] .lib-ex-thumb{ filter:invert(.9) sepia(.08); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ex-anim, :root:not([data-theme="light"]) .lib-ex-thumb{ filter:invert(.9) sepia(.08); } }
+  .ex-f1{ animation:ex-swap 2.4s linear infinite; }
   .ex-anim.is-paused .ex-f1{ animation-play-state:paused; }
-  @keyframes ex-swap{ 0%, 32%{ opacity:0; } 48%, 82%{ opacity:1; } 100%{ opacity:0; } }
+  @keyframes ex-swap{ 0%, 46%{ opacity:0; } 50%, 96%{ opacity:1; } 100%{ opacity:0; } }
   .ex-anim-toggle{ position:absolute; right:10px; bottom:10px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(247,246,243,.92); color:#1D1C1A; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.25); }
   .ex-anim-toggle svg{ width:16px; height:16px; }
-  .ex-anim-note{ position:absolute; left:10px; bottom:10px; right:60px; font-size:12px; color:#F7F6F3; background:rgba(29,28,26,.62); padding:6px 10px; border-radius:12px; }
+  .ex-anim-note{ position:absolute; left:10px; top:10px; max-width:calc(100% - 20px); font-size:12px; color:#5E5A54; background:#F1EFEB; padding:5px 10px; border-radius:999px; }
   .ex-facts{ display:flex; gap:6px; margin:12px 0 2px; flex-wrap:wrap; }
   .ex-facts span{ font-size:13px; color:var(--text-dim); background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-ctrl); padding:6px 12px; }
   .ex-h{ font-size:16px; font-weight:600; margin:22px 2px 10px; }
@@ -1095,8 +1097,8 @@
   .ex-credit{ font-size:12px; color:var(--text-faint); margin:14px 2px 0; }
   .lib-ex-open{ display:flex; align-items:center; gap:12px; border:none; background:none; padding:0; text-align:left; color:inherit; cursor:pointer; font:inherit; }
   .lib-ex-open > span{ display:flex; flex-direction:column; min-width:0; }
-  .lib-ex-thumb{ width:64px; height:43px; object-fit:cover; border-radius:10px; flex:none; background:var(--surface-2); }
-  @media (prefers-reduced-motion: reduce){ .ex-f1{ animation:none; opacity:0; } .ex-anim:not(.is-paused) .ex-f1{ animation:ex-swap 2.6s ease-in-out infinite !important; animation-duration:2.6s !important; animation-iteration-count:infinite !important; } }
+  .lib-ex-thumb{ width:64px; height:48px; object-fit:contain; padding:3px; background:#fff !important; border-radius:10px; flex:none; background:var(--surface-2); }
+  @media (prefers-reduced-motion: reduce){ .ex-f1{ animation:none; opacity:0; } .ex-anim:not(.is-paused) .ex-f1{ animation:ex-swap 2.4s linear infinite !important; animation-duration:2.4s !important; animation-iteration-count:infinite !important; } }
 </style>
 </head>
 <body>
@@ -1488,7 +1490,7 @@
           var sub = lst.sessions ? (lst.sessions + ' seans, en iyi ' + lst.bestWeight + ' kg') : 'Henüz yapılmadı';
           return '<div class="check-row" style="cursor:default">' +
             '<button type="button" class="check-row-main lib-ex-open" data-action="open-exercise-history" data-name="' + esc(n) + '">' +
-              (guideFor(n) ? '<img class="lib-ex-thumb" src="exercises/' + guideFor(n).img + '-1.jpg" width="64" height="43" alt="" loading="lazy">' : '') +
+              (guideFor(n) ? '<img class="lib-ex-thumb" src="exercises/' + guideFor(n).img + '-1.svg" width="64" height="48" alt="" loading="lazy">' : '') +
               '<span><span class="check-row-name">' + esc(n) + '</span><span class="check-row-sub">' + esc(sub) + '</span></span></button>' +
             '<button type="button" class="btn btn-ghost btn-sm" data-action="add-library-exercise-today" data-name="' + esc(n) + '">' + icon('plus') + ' Bugüne Ekle</button>' +
           '</div>';
@@ -2601,12 +2603,12 @@
     var hlm = muscleHighlights(g);
     var html = '<div class="ex-guide">' +
       '<figure class="ex-anim' + (exAnimPaused ? ' is-paused' : '') + '">' +
-        '<img class="ex-f0" src="' + base + '-0.jpg" width="640" height="427" alt="' + esc(name) + ', başlangıç pozisyonu">' +
-        '<img class="ex-f1" src="' + base + '-1.jpg" width="640" height="427" alt="' + esc(name) + ', bitiş pozisyonu">' +
+        '<img class="ex-f0" src="' + base + '-0.svg" width="640" height="480" alt="' + esc(name) + ', başlangıç pozisyonu">' +
+        '<img class="ex-f1" src="' + base + '-1.svg" width="640" height="480" alt="' + esc(name) + ', bitiş pozisyonu">' +
         '<button type="button" class="ex-anim-toggle" data-action="toggle-ex-anim" aria-pressed="' + (!exAnimPaused) + '" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' +
-        (g.similar ? '<figcaption class="ex-anim-note">Görsel, makinedeki hareketin en yakın karşılığını gösteriyor.</figcaption>' : '') +
+        (g.similar ? '<figcaption class="ex-anim-note">Çizim, makinedeki hareketin en yakın karşılığı.</figcaption>' : '') +
       '</figure>' +
-      '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span><a class="ex-credit-link" href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Görsel: free-exercise-db</a></div>' +
+      '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span><a class="ex-credit-link" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Çizim: Everkinetic, CC BY-SA 4.0</a></div>' +
       '<h3 class="ex-h">Çalıştırdığı kaslar</h3>' +
       '<div class="ex-muscles">' +
         '<div class="ex-maps"><div>' + renderBodyMapSvg('front', null, hlm.front) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, hlm.back) + '<span>Arka</span></div></div>' +

@@ -1,11 +1,12 @@
 // Hareket rehberi: her hareketin görselleri, Türkçe anlatımı ve çalıştırdığı kaslar.
-// Görseller: free-exercise-db (github.com/yuhonas/free-exercise-db), Unlicense (kamu malı).
+// Görseller: Everkinetic (github.com/everkinetic/data, everkinetic.com, Greg Priday), CC BY-SA 4.0.
+// img: exercises/<img>-0.svg başlangıç, exercises/<img>-1.svg bitiş pozisyonu.
 // "similar: true" olanlarda görsel, makinedeki hareketin en yakın karşılığını gösterir.
 // regions: vücut haritasındaki bölgeler (Göğüs, Sırt, Omuz, Arka Omuz, Biceps, Triceps,
 // Bacak, Baldır, Karın, Trapez). p = birincil, s = ikincil.
 window.EXERCISE_GUIDE = {
   'Chest Press Machine': {
-    img: 'leverage-chest-press', equipment: 'Makine', level: 'Başlangıç',
+    img: '0066', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Göğüs'], secondary: ['Ön omuz', 'Triceps'],
     regions: { 'Göğüs':'p', 'Omuz':'s', 'Triceps':'s' },
     steps: [
@@ -20,7 +21,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Incline Chest Press Machine': {
-    img: 'leverage-incline-chest-press', equipment: 'Makine', level: 'Başlangıç',
+    img: '0043', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Üst göğüs'], secondary: ['Ön omuz', 'Triceps'],
     regions: { 'Göğüs':'p', 'Omuz':'s', 'Triceps':'s' },
     steps: [
@@ -35,7 +36,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Pec Deck': {
-    img: 'butterfly', equipment: 'Makine', level: 'Başlangıç',
+    img: '0056', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Göğüs'], secondary: ['Ön omuz'],
     regions: { 'Göğüs':'p', 'Omuz':'s' },
     steps: [
@@ -50,7 +51,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Machine Shoulder Press': {
-    img: 'machine-shoulder-military-press', equipment: 'Makine', level: 'Başlangıç',
+    img: '0004', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Omuz'], secondary: ['Triceps', 'Üst göğüs'],
     regions: { 'Omuz':'p', 'Triceps':'s', 'Göğüs':'s' },
     steps: [
@@ -65,7 +66,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Lateral Raise Machine': {
-    img: 'cable-seated-lateral-raise', similar: true, equipment: 'Makine / kablo', level: 'Başlangıç',
+    img: '0018', similar: true, equipment: 'Makine / kablo', level: 'Başlangıç',
     primary: ['Yan omuz'], secondary: ['Trapez', 'Orta sırt'],
     regions: { 'Omuz':'p', 'Trapez':'s' },
     steps: [
@@ -80,7 +81,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Rope Pushdown': {
-    img: 'triceps-pushdown-rope-attachment', equipment: 'Kablo', level: 'Başlangıç',
+    img: '0206', equipment: 'Kablo', level: 'Başlangıç',
     primary: ['Triceps'], secondary: [],
     regions: { 'Triceps':'p' },
     steps: [
@@ -95,7 +96,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Overhead Rope Extension': {
-    img: 'cable-rope-overhead-triceps-extension', equipment: 'Kablo', level: 'Orta',
+    img: '0201', similar: true, equipment: 'Kablo', level: 'Orta',
     primary: ['Triceps (uzun baş)'], secondary: [],
     regions: { 'Triceps':'p' },
     steps: [
@@ -110,7 +111,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Lat Pulldown': {
-    img: 'wide-grip-lat-pulldown', equipment: 'Kablo', level: 'Başlangıç',
+    img: '0096', similar: true, equipment: 'Kablo', level: 'Başlangıç',
     primary: ['Kanat (latissimus)'], secondary: ['Biceps', 'Orta sırt', 'Arka omuz'],
     regions: { 'Sırt':'p', 'Biceps':'s', 'Arka Omuz':'s' },
     steps: [
@@ -125,7 +126,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Seated Cable Row': {
-    img: 'seated-cable-rows', equipment: 'Kablo', level: 'Başlangıç',
+    img: '0025', equipment: 'Kablo', level: 'Başlangıç',
     primary: ['Orta sırt'], secondary: ['Kanat', 'Biceps', 'Arka omuz'],
     regions: { 'Sırt':'p', 'Biceps':'s', 'Arka Omuz':'s' },
     steps: [
@@ -140,7 +141,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Chest Supported Row Machine': {
-    img: 'lying-t-bar-row', similar: true, equipment: 'Makine', level: 'Orta',
+    img: '0029', similar: true, equipment: 'Makine', level: 'Orta',
     primary: ['Orta sırt'], secondary: ['Kanat', 'Biceps', 'Arka omuz'],
     regions: { 'Sırt':'p', 'Biceps':'s', 'Arka Omuz':'s' },
     steps: [
@@ -155,7 +156,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Reverse Pec Deck': {
-    img: 'reverse-machine-flyes', equipment: 'Makine', level: 'Başlangıç',
+    img: '0035', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Arka omuz'], secondary: ['Orta sırt', 'Trapez'],
     regions: { 'Arka Omuz':'p', 'Sırt':'s', 'Trapez':'s' },
     steps: [
@@ -170,7 +171,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Machine Shrug': {
-    img: 'leverage-shrug', equipment: 'Makine', level: 'Başlangıç',
+    img: '0041', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Trapez'], secondary: ['Ön kol'],
     regions: { 'Trapez':'p' },
     steps: [
@@ -185,7 +186,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Machine Preacher Curl': {
-    img: 'machine-preacher-curls', equipment: 'Makine', level: 'Başlangıç',
+    img: '0236', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Biceps'], secondary: ['Ön kol'],
     regions: { 'Biceps':'p' },
     steps: [
@@ -200,7 +201,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Rope Hammer Curl': {
-    img: 'cable-hammer-curls-rope-attachment', equipment: 'Kablo', level: 'Başlangıç',
+    img: '0216', equipment: 'Kablo', level: 'Başlangıç',
     primary: ['Biceps', 'Brakiyalis'], secondary: ['Ön kol'],
     regions: { 'Biceps':'p' },
     steps: [
@@ -215,7 +216,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Cable Curl': {
-    img: 'standing-biceps-cable-curl', equipment: 'Kablo', level: 'Başlangıç',
+    img: '0212', equipment: 'Kablo', level: 'Başlangıç',
     primary: ['Biceps'], secondary: ['Ön kol'],
     regions: { 'Biceps':'p' },
     steps: [
@@ -230,7 +231,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Leg Press': {
-    img: 'leg-press', equipment: 'Makine', level: 'Başlangıç',
+    img: '0127', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Ön bacak (quadriceps)'], secondary: ['Kalça', 'Arka bacak', 'Baldır'],
     regions: { 'Bacak':'p', 'Baldır':'s' },
     steps: [
@@ -245,7 +246,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Smith Machine Squat': {
-    img: 'smith-machine-squat', equipment: 'Smith makinesi', level: 'Orta',
+    img: '0124', equipment: 'Smith makinesi', level: 'Orta',
     primary: ['Ön bacak (quadriceps)'], secondary: ['Kalça', 'Arka bacak', 'Bel', 'Baldır'],
     regions: { 'Bacak':'p', 'Baldır':'s', 'Sırt':'s' },
     steps: [
@@ -260,7 +261,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Seated Leg Curl': {
-    img: 'seated-leg-curl', equipment: 'Makine', level: 'Başlangıç',
+    img: '0119', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Arka bacak (hamstring)'], secondary: ['Baldır'],
     regions: { 'Bacak':'p', 'Baldır':'s' },
     steps: [
@@ -275,7 +276,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Leg Extension': {
-    img: 'leg-extensions', equipment: 'Makine', level: 'Başlangıç',
+    img: '0142', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Ön bacak (quadriceps)'], secondary: [],
     regions: { 'Bacak':'p' },
     steps: [
@@ -290,7 +291,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Lunges (İyi olursa)': {
-    img: 'dumbbell-lunges', equipment: 'Dambıl ya da vücut ağırlığı', level: 'Orta',
+    img: '0115', equipment: 'Dambıl ya da vücut ağırlığı', level: 'Orta',
     primary: ['Ön bacak (quadriceps)'], secondary: ['Kalça', 'Arka bacak', 'Baldır'],
     regions: { 'Bacak':'p', 'Baldır':'s' },
     steps: [
@@ -305,7 +306,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Standing Calf Raise': {
-    img: 'standing-calf-raises', equipment: 'Makine', level: 'Başlangıç',
+    img: '0282', equipment: 'Makine', level: 'Başlangıç',
     primary: ['Baldır'], secondary: [],
     regions: { 'Baldır':'p' },
     steps: [
@@ -320,7 +321,7 @@ window.EXERCISE_GUIDE = {
     ]
   },
   'Crunch Machine': {
-    img: 'ab-crunch-machine', equipment: 'Makine', level: 'Başlangıç',
+    img: '0288', similar: true, equipment: 'Makine', level: 'Başlangıç',
     primary: ['Karın'], secondary: [],
     regions: { 'Karın':'p' },
     steps: [
