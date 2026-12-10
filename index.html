@@ -1169,6 +1169,70 @@
   .wpd-done{ position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%; background:var(--qc); color:#fff; display:flex; align-items:center; justify-content:center; }
   .wpd-done svg{ width:10px; height:10px; }
   @media (max-width:360px){ .quest-fig{ height:120px; } .quest-card-tag, .quest-card-title, .quest-muscles{ margin-right:104px; } .has-day-fig .hero-label, .has-day-fig .hero-day-title, .has-day-fig .hero-day-muscles{ margin-right:104px; } }
+
+  /* ---------- Vücut sekmesi ---------- */
+  .app-title{ gap:0; }
+  .tabbar .tab-btn{ min-width:0; font-size:10.5px; letter-spacing:-.01em; }
+  .tabbar .tab-btn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .body-hero{ padding:20px; }
+  .body-hero-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .body-hero .hero-label{ color:var(--text-dim); font-size:13px; }
+  .body-hero .hero-big{ font-size:44px; line-height:1.05; letter-spacing:-.03em; font-weight:600; margin-top:4px; }
+  .body-hero .hero-big span{ font-size:18px; font-weight:500; color:var(--text-dim); letter-spacing:0; }
+  .body-delta{ font-size:13px; color:var(--text-dim); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .body-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:16px; }
+  .body-stat{ background:var(--surface-2); border-radius:14px; padding:11px 12px; min-width:0; }
+  .body-stat-label{ font-size:12px; color:var(--text-dim); }
+  .body-stat-val{ font-size:20px; font-weight:600; margin-top:2px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .body-stat-sub{ font-size:11.5px; color:var(--text-faint); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .body-range{ margin:16px 0 12px; }
+  .body-charts{ display:grid; gap:12px; }
+  @media (min-width:760px){ .body-charts{ grid-template-columns:1fr 1fr; } .body-charts .chart-card:first-child{ grid-column:1 / -1; } }
+  .chart-card{ background:var(--surface); border-radius:var(--r-card, 18px); box-shadow:var(--shadow); padding:14px 14px 8px; }
+  .chart-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .chart-head h3{ margin:0; font-size:15px; font-weight:600; }
+  .chart-head span{ font-size:11.5px; color:var(--text-faint); text-align:right; }
+  .chart-empty{ margin:6px 0 10px; }
+  .bchart{ position:relative; touch-action:pan-y; }
+  .bchart svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .bc-grid{ stroke:var(--border); stroke-width:1; }
+  .bc-axis{ font-size:10px; fill:var(--text-faint); font-family:inherit; font-variant-numeric:tabular-nums; }
+  .bc-end{ font-size:11px; font-weight:600; fill:var(--text); font-family:inherit; font-variant-numeric:tabular-nums; }
+  .bc-line{ fill:none; stroke:var(--bc); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .bc-dot{ fill:var(--bc); stroke:var(--surface); stroke-width:1.5; }
+  .bc-dot.is-raw{ opacity:.35; stroke:none; }
+  .bc-goal{ stroke:var(--text-faint); stroke-width:1; stroke-dasharray:4 4; }
+  .bc-cross{ stroke:var(--text-faint); stroke-width:1; }
+  .bc-hot{ fill:var(--surface); stroke:var(--bc); stroke-width:2.5; }
+  .bc-tip{ position:absolute; top:-6px; transform:translate(-50%, -100%); background:var(--ink); color:var(--on-ink, #fff); border-radius:10px; padding:6px 10px; font-size:12px; white-space:nowrap; pointer-events:none; display:flex; flex-direction:column; align-items:center; z-index:2; box-shadow:0 6px 18px -8px rgba(0,0,0,.4); }
+  .bc-tip b{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .bc-tip span{ font-size:11px; opacity:.75; }
+  .insight-grid{ display:grid; gap:10px; }
+  @media (min-width:640px){ .insight-grid{ grid-template-columns:1fr 1fr; } }
+  .insight{ background:var(--surface); border-radius:var(--r-card, 18px); box-shadow:var(--shadow); padding:14px 16px; border-left:4px solid var(--border); }
+  .insight.is-good{ border-left-color:var(--c-green); }
+  .insight.is-warn{ border-left-color:var(--c-orange); }
+  .insight.is-info{ border-left-color:var(--c-blue); }
+  .insight-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .insight-title{ font-size:13px; color:var(--text-dim); }
+  .insight-val{ font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .insight p{ margin:6px 0 0; font-size:13px; line-height:1.45; color:var(--text); }
+  .insight.is-muted .insight-val{ color:var(--text-faint); }
+  .insight.is-muted p{ color:var(--text-dim); }
+  .body-table{ background:var(--surface); border-radius:var(--r-card, 18px); box-shadow:var(--shadow); padding:4px 6px; }
+  .bt-row{ display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr 72px; align-items:center; gap:6px; padding:6px 8px; font-size:13.5px; font-variant-numeric:tabular-nums; border-top:1px solid var(--border); }
+  .bt-row:first-child{ border-top:none; }
+  .bt-head{ font-size:11.5px; color:var(--text-faint); }
+  .bt-actions{ display:flex; justify-content:flex-end; gap:2px; }
+  .bt-actions .del-btn svg{ width:16px; height:16px; }
+  .body-goals{ margin-top:18px; background:var(--surface); border-radius:var(--r-card, 18px); box-shadow:var(--shadow); padding:4px 16px; }
+  .body-goals summary{ cursor:pointer; padding:12px 0; font-weight:600; font-size:15px; list-style:none; }
+  .body-goals summary::-webkit-details-marker{ display:none; }
+  .body-goals summary::after{ content:'+'; float:right; color:var(--text-faint); font-weight:400; }
+  .body-goals[open] summary::after{ content:'−'; }
+  .body-goals .form{ padding-bottom:14px; }
+  .body-empty{ padding:22px; }
+  .body-empty .hero-label{ color:var(--text-dim); }
 </style>
 </head>
 <body>
@@ -1849,6 +1913,261 @@
     }).join('') + '</div>';
   }
 
+  /* ---------- Vücut sekmesi: kilo, yağ, kas, analiz ---------- */
+  var BODY_RANGES = [ {key:30,label:'30 gün'}, {key:90,label:'3 ay'}, {key:365,label:'1 yıl'}, {key:0,label:'Tümü'} ];
+  function fmt1(n){ return (Math.round(n*10)/10).toLocaleString('tr-TR', { minimumFractionDigits:1, maximumFractionDigits:1 }); }
+  function signed1(n){ var r = Math.round(n*10)/10; return (r > 0 ? '+' : r < 0 ? '−' : '±') + fmt1(Math.abs(r)); }
+  function dateFromKey(k){ var p = k.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function daysBetween(a, b){ return Math.round((dateFromKey(b) - dateFromKey(a)) / 86400000); }
+  function bodyEntriesInRange(){
+    var log = sortedWeightLog();
+    var r = ui.bodyRange == null ? 90 : ui.bodyRange;
+    if (!r) return log;
+    var from = new Date(); from.setDate(from.getDate() - r);
+    var fk = keyForDate(from);
+    return log.filter(function(w){ return w.date >= fk; });
+  }
+  function hasVal(v){ return v !== null && v !== undefined && v !== '' && isFinite(Number(v)); }
+  function metricPoints(entries, field){
+    return entries.filter(function(w){ return hasVal(w[field]); }).map(function(w){ return { date:w.date, v:Number(w[field]) }; });
+  }
+  /* 7 günlük hareketli ortalama: tartıdaki günlük dalgalanmayı yumuşatır */
+  function movingAvg(points, days){
+    return points.map(function(p, i){
+      var sum = 0, n = 0;
+      for (var j = i; j >= 0 && daysBetween(points[j].date, p.date) < days; j--){ sum += points[j].v; n++; }
+      return { date:p.date, v:sum/n };
+    });
+  }
+  /* doğrusal eğim, birim/hafta */
+  function weeklySlope(points){
+    if (points.length < 3) return null;
+    var t0 = dateFromKey(points[0].date).getTime();
+    var xs = points.map(function(p){ return (dateFromKey(p.date).getTime() - t0) / 86400000; });
+    if (xs[xs.length-1] - xs[0] < 7) return null;
+    var n = xs.length, mx = 0, my = 0;
+    xs.forEach(function(x, i){ mx += x; my += points[i].v; }); mx /= n; my /= n;
+    var num_ = 0, den = 0;
+    xs.forEach(function(x, i){ num_ += (x-mx)*(points[i].v-my); den += (x-mx)*(x-mx); });
+    return den ? (num_/den) * 7 : null;
+  }
+  function recentPoints(field, days){
+    var from = new Date(); from.setDate(from.getDate() - days);
+    var fk = keyForDate(from);
+    return metricPoints(sortedWeightLog().filter(function(w){ return w.date >= fk; }), field);
+  }
+  function lineChart(o){
+    var pts = o.points;
+    var W = 340, H = 150, L = 34, R = 46, T = 12, B = 22;
+    if (!pts.length) return '';
+    var t = pts.map(function(p){ return dateFromKey(p.date).getTime(); });
+    var t0 = t[0], t1 = t[t.length-1]; if (t1 === t0){ t0 -= 86400000*3; t1 += 86400000*3; }
+    var vals = pts.map(function(p){ return p.v; }).concat(o.goal != null ? [o.goal] : []);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var pad = Math.max((hi - lo) * 0.15, o.minSpan || 1);
+    lo -= pad; hi += pad;
+    function X(ms){ return L + (ms - t0) / (t1 - t0) * (W - L - R); }
+    function Y(v){ return T + (hi - v) / (hi - lo) * (H - T - B); }
+    var grid = '';
+    [0, .5, 1].forEach(function(f){
+      var v = lo + (hi - lo) * f, y = Y(v);
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="bc-grid"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" class="bc-axis" text-anchor="end">' + (Math.round(v*10)/10).toLocaleString('tr-TR') + '</text>';
+    });
+    function dlabel(k){ var d = dateFromKey(k); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3); }
+    var xl = '<text x="' + L + '" y="' + (H - 5) + '" class="bc-axis">' + dlabel(pts[0].date) + '</text>' +
+      (pts.length > 1 ? '<text x="' + (W - R) + '" y="' + (H - 5) + '" class="bc-axis" text-anchor="end">' + dlabel(pts[pts.length-1].date) + '</text>' : '');
+    var goal = o.goal != null ? '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(o.goal).toFixed(1) + '" y2="' + Y(o.goal).toFixed(1) + '" class="bc-goal"/>' +
+      '<text x="' + (W - R + 6) + '" y="' + (Y(o.goal) + 4).toFixed(1) + '" class="bc-axis">Hedef</text>' : '';
+    var line = o.line && o.line.length > 1 ? '<path d="' + o.line.map(function(p, i){ return (i ? 'L' : 'M') + X(dateFromKey(p.date).getTime()).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join('') + '" class="bc-line"/>' : '';
+    var dots = pts.map(function(p, i){ return '<circle cx="' + X(t[i]).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (o.line ? 2.6 : 3.5) + '" class="bc-dot' + (o.line ? ' is-raw' : '') + '"/>'; }).join('');
+    var lastP = (o.line && o.line.length ? o.line : pts)[ (o.line && o.line.length ? o.line : pts).length - 1 ];
+    var endLabel = '<text x="' + (X(dateFromKey(lastP.date).getTime()) + 7).toFixed(1) + '" y="' + (Y(lastP.v) + 4).toFixed(1) + '" class="bc-end">' + fmt1(lastP.v) + '</text>';
+    var data = pts.map(function(p, i){ return [ +X(t[i]).toFixed(1), +Y(p.v).toFixed(1), dlabel(p.date), fmt1(p.v) + ' ' + o.unit, o.line ? fmt1(o.line[i].v) + ' ' + o.unit : '' ]; });
+    return '<div class="bchart" style="--bc:' + o.color + '" data-pts="' + esc(JSON.stringify(data)) + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">' + grid + goal + line + dots + endLabel +
+        '<line class="bc-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/><circle class="bc-hot" r="5" style="display:none"/>' +
+      '</svg><div class="bc-tip" style="display:none"></div></div>';
+  }
+  function bodyAnalysis(){
+    var s = state.settings, out = [];
+    var w28 = recentPoints('kg', 28);
+    var slope = weeklySlope(w28);
+    var latest = latestWeight();
+    if (slope != null){
+      var goalW = num(s.weeklyWeightGoalKg, 0);
+      var onTrack = goalW < 0 ? slope <= goalW * 0.5 : goalW > 0 ? slope >= goalW * 0.5 : Math.abs(slope) < 0.25;
+      out.push({ title:'Haftalık değişim', value:signed1(slope) + ' kg', tone: onTrack ? 'good' : 'warn',
+        text:'Son 4 haftanın eğilimi. Hedefin haftada ' + signed1(goalW) + ' kg. ' + (onTrack ? 'Hedefe uygun ilerliyorsun.' : (goalW < 0 && slope > goalW*0.5 ? 'Hedefin gerisindesin; kaloriyi biraz düşürmeyi ya da hareketi artırmayı dene.' : goalW > 0 ? 'Kilo alımı hedefin gerisinde; kaloriyi biraz artır.' : 'Hedefinden daha hızlı değişiyor.')) });
+    } else {
+      out.push({ title:'Haftalık değişim', value:'—', tone:'muted', text:'Eğilimi hesaplamak için son 4 haftada en az bir hafta arayla 3 tartı kaydı gerekiyor.' });
+    }
+    // tahmini günlük harcama (TDEE): ortalama alınan kalori - kilo değişiminin enerji karşılığı
+    var calDays = [], protSum = 0;
+    for (var i = 1; i <= 28; i++){ var d = new Date(); d.setDate(d.getDate() - i); var nt = dayNutritionTotals(keyForDate(d)); if (nt.cal > 500){ calDays.push(nt.cal); protSum += nt.p; } }
+    if (slope != null && calDays.length >= 10){
+      var avgCal = calDays.reduce(function(a,b){ return a+b; }, 0) / calDays.length;
+      var tdee = Math.round((avgCal - slope * 7700 / 7) / 10) * 10;
+      out.push({ title:'Tahmini günlük harcaman', value:tdee.toLocaleString('tr-TR') + ' kcal', tone:'info',
+        text:'Kaydettiğin ' + calDays.length + ' günün ortalaması ' + Math.round(avgCal).toLocaleString('tr-TR') + ' kcal ve kilo eğilimine göre. Kilonu korumak için yaklaşık bu kadar yemen gerekir.' });
+    } else {
+      out.push({ title:'Tahmini günlük harcaman', value:'—', tone:'muted', text:'Son 4 haftada en az 10 gün kalori kaydı ve kilo eğilimi olunca, kaç kalori yaktığını hesaplarım.' });
+    }
+    if (latest && calDays.length >= 5){
+      var gkg = (protSum / calDays.length) / latest.kg;
+      out.push({ title:'Protein', value:fmt1(gkg) + ' g/kg', tone: gkg >= 1.6 ? 'good' : 'warn',
+        text: gkg >= 1.6 ? 'Kas korumak ve geliştirmek için yeterli (1,6–2,2 g/kg aralığı).' : 'Kas için genelde kilo başına 1,6–2,2 g önerilir. Proteini artırmayı düşün.' });
+    }
+    // kompozisyon: yağ kütlesi ve yağsız kütle
+    var comp = sortedWeightLog().filter(function(w){ return hasVal(w.kg) && hasVal(w.fatPct); });
+    var rng = bodyEntriesInRange().filter(function(w){ return hasVal(w.kg) && hasVal(w.fatPct); });
+    if (rng.length >= 2){
+      var a = rng[0], b = rng[rng.length-1];
+      var fa = a.kg * a.fatPct / 100, fb = b.kg * b.fatPct / 100;
+      var df = fb - fa, dl = (b.kg - fb) - (a.kg - fa);
+      var msg = df < -0.3 && dl >= -0.3 ? 'Yağ kaybediyorsun ve yağsız kütleni koruyorsun. En iyi senaryo bu.'
+        : df < -0.3 && dl < -0.3 ? 'Yağla birlikte yağsız kütle de azalıyor. Proteini ve ağırlık antrenmanını aksatma.'
+        : df <= 0.3 && dl > 0.3 ? 'Yağ artmadan yağsız kütle artıyor: kas kazanıyorsun.'
+        : df > 0.3 && dl > 0.3 ? 'Yağ ve yağsız kütle birlikte artıyor. Kilo alma dönemindeysen normal, artış hızını izle.'
+        : df > 0.3 ? 'Yağ kütlen artıyor. Kalori dengesine göz at.'
+        : 'Vücut kompozisyonunda belirgin bir değişim yok.';
+      out.push({ title:'Vücut kompozisyonu', value:'Yağ ' + signed1(df) + ' kg', tone: df <= 0 && dl >= -0.3 ? 'good' : 'warn',
+        text:dlabelShort(a.date) + ' ile ' + dlabelShort(b.date) + ' arası: yağ kütlesi ' + signed1(df) + ' kg, yağsız kütle ' + signed1(dl) + ' kg. ' + msg });
+    } else if (!comp.length){
+      out.push({ title:'Vücut kompozisyonu', value:'—', tone:'muted', text:'Yağ oranını da girersen, kaybettiğin kilonun ne kadarının yağ ne kadarının kas olduğunu gösteririm.' });
+    }
+    // hedefe tahmini varış
+    var tw = num(s.targetWeightKg, 0);
+    if (tw && latest){
+      var diff = tw - latest.kg;
+      if (Math.abs(diff) < 0.3){
+        out.push({ title:'Hedef kilo', value:fmt1(tw) + ' kg', tone:'good', text:'Hedef kilona ulaştın. Şimdi korumaya odaklan.' });
+      } else if (slope != null && slope !== 0 && (diff / slope) > 0){
+        var weeks = diff / slope, eta = new Date(); eta.setDate(eta.getDate() + Math.round(weeks * 7));
+        out.push({ title:'Hedef kilo', value:fmt1(tw) + ' kg', tone:'info', text:'Bu hızla yaklaşık ' + Math.ceil(weeks) + ' hafta sonra, ' + eta.getDate() + ' ' + MONTHS[eta.getMonth()] + ' civarı ulaşırsın. Kalan: ' + fmt1(Math.abs(diff)) + ' kg.' });
+      } else {
+        out.push({ title:'Hedef kilo', value:fmt1(tw) + ' kg', tone:'warn', text:'Kalan ' + fmt1(Math.abs(diff)) + ' kg. Şu anki eğilim hedefe doğru değil' + (slope == null ? ' ya da henüz hesaplanamıyor' : '') + '.' });
+      }
+    }
+    // antrenman düzeni
+    var wk = 0; for (var j = 0; j < 28; j++){ var dd = new Date(); dd.setDate(dd.getDate() - j); if (dayWorkoutSummary(dd).done) wk++; }
+    out.push({ title:'Antrenman düzeni', value:fmt1(wk / 4) + ' gün/hafta', tone: wk/4 >= num(s.workoutGoalPerWeek, 4) * 0.75 ? 'good' : 'warn',
+      text:'Son 4 haftada ' + wk + ' antrenman. Hedefin haftada ' + s.workoutGoalPerWeek + ' gün.' });
+    return out;
+  }
+  function dlabelShort(k){ var d = dateFromKey(k); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3); }
+  function renderBodyContent(){
+    var s = state.settings;
+    var log = sortedWeightLog();
+    var latest = log.length ? log[log.length-1] : null;
+    var html = '';
+    if (!latest){
+      return '<div class="hero-card body-empty"><div class="hero-label">Vücut takibi</div><div class="hero-big" style="font-size:26px">İlk ölçümünü gir</div>' +
+        '<p class="hint" style="margin:8px 0 14px">Kilo, yağ oranı ve kas kütleni girdikçe değişimi grafikte görür, kilonun ne kadarının yağ ne kadarının kas olduğunu analiz edersin. Akıllı tartın varsa değerleri oradan girebilirsin.</p>' +
+        '<button type="button" class="btn btn-primary btn-block" data-action="open-weight-modal">' + icon('plus') + ' Ölçüm gir</button></div>' + renderBodyGoals();
+    }
+    var lastWith = function(f){ for (var i = log.length-1; i >= 0; i--) if (hasVal(log[i][f])) return log[i]; return null; };
+    var fatE = lastWith('fatPct'), musE = lastWith('muscleKg');
+    var w30 = weightNDaysAgo(30), d30 = w30 && w30.date !== latest.date ? latest.kg - w30.kg : null;
+    var h = num(s.heightCm, 0) / 100;
+    // özet
+    html += '<div class="hero-card body-hero">' +
+      '<div class="body-hero-top"><div><div class="hero-label">Güncel kilo, ' + esc(dlabelShort(latest.date)) + '</div>' +
+      '<div class="hero-big">' + fmt1(latest.kg) + '<span> kg</span></div>' +
+      (d30 != null ? '<div class="body-delta">' + signed1(d30) + ' kg, son 30 gün</div>' : '') + '</div>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="open-weight-modal">' + icon('plus') + ' Ölçüm gir</button></div>' +
+      '<div class="body-stats">' +
+        bodyStat('Yağ oranı', fatE ? '%' + fmt1(fatE.fatPct) : '—', fatE ? 'Yağ ' + fmt1(fatE.kg * fatE.fatPct / 100) + ' kg' : 'Girilmedi') +
+        bodyStat('Kas kütlesi', musE ? fmt1(musE.muscleKg) + ' kg' : '—', musE ? '%' + fmt1(musE.muscleKg / musE.kg * 100) + ' oranında' : 'Girilmedi') +
+        bodyStat('Yağsız kütle', fatE ? fmt1(fatE.kg * (1 - fatE.fatPct / 100)) + ' kg' : '—', fatE && h ? 'FFMI ' + fmt1(fatE.kg * (1 - fatE.fatPct / 100) / (h*h)) : 'Yağ oranıyla hesaplanır') +
+        bodyStat('VKİ', h ? fmt1(latest.kg / (h*h)) : '—', h ? bmiLabel(latest.kg / (h*h)) : 'Boyunu gir') +
+      '</div></div>';
+    // aralık seçici
+    var r = ui.bodyRange == null ? 90 : ui.bodyRange;
+    html += '<div class="period-toggle body-range" role="tablist">' + BODY_RANGES.map(function(x){
+      return '<button type="button" role="tab" aria-selected="' + (r===x.key) + '" class="period-btn' + (r===x.key?' is-active':'') + '" data-action="set-body-range" data-range="' + x.key + '">' + x.label + '</button>';
+    }).join('') + '</div>';
+    var ent = bodyEntriesInRange();
+    var kgP = metricPoints(ent, 'kg'), fatP = metricPoints(ent, 'fatPct'), musP = metricPoints(ent, 'muscleKg');
+    html += '<div class="body-charts">';
+    html += '<section class="chart-card"><div class="chart-head"><h3>Kilo</h3><span>' + (kgP.length > 1 ? 'Noktalar tartı, çizgi 7 günlük ortalama' : 'Grafik için birkaç kayıt daha gir') + '</span></div>' +
+      (kgP.length ? lineChart({ points:kgP, line:kgP.length > 2 ? movingAvg(kgP, 7) : null, unit:'kg', color:'var(--ink, #1D1C1A)', goal: num(s.targetWeightKg,0) || null, label:'Kilo grafiği', minSpan:1 }) : '') + '</section>';
+    html += '<section class="chart-card"><div class="chart-head"><h3>Yağ oranı</h3><span>%' + '</span></div>' +
+      (fatP.length ? lineChart({ points:fatP, unit:'%', color:'var(--c-orange)', goal: num(s.targetFatPct,0) || null, label:'Yağ oranı grafiği', minSpan:0.5 }) : '<p class="hint chart-empty">Yağ oranını girdiğinde burada görünür.</p>') + '</section>';
+    html += '<section class="chart-card"><div class="chart-head"><h3>Kas kütlesi</h3><span>kg</span></div>' +
+      (musP.length ? lineChart({ points:musP, unit:'kg', color:'var(--c-blue)', label:'Kas kütlesi grafiği', minSpan:0.5 }) : '<p class="hint chart-empty">Kas kütleni girdiğinde burada görünür.</p>') + '</section>';
+    html += '</div>';
+    // analiz
+    html += '<div class="section-title">Analiz</div><div class="insight-grid">' + bodyAnalysis().map(function(a){
+      return '<div class="insight is-' + a.tone + '"><div class="insight-top"><span class="insight-title">' + esc(a.title) + '</span><span class="insight-val">' + esc(a.value) + '</span></div><p>' + esc(a.text) + '</p></div>';
+    }).join('') + '</div>';
+    // ölçüler ve fotoğraflar
+    html += '<div class="section-title">Ölçüler ve fotoğraflar</div>' + renderMeasureCard();
+    // kayıtlar (tablo görünümü)
+    var rows = log.slice().reverse().slice(0, ui.bodyShowAll ? 999 : 8);
+    html += '<div class="section-title">Kayıtlar</div><div class="body-table" role="table" aria-label="Vücut ölçüm kayıtları">' +
+      '<div class="bt-row bt-head" role="row"><span role="columnheader">Tarih</span><span role="columnheader">Kilo</span><span role="columnheader">Yağ</span><span role="columnheader">Kas</span><span></span></div>' +
+      rows.map(function(w){
+        return '<div class="bt-row" role="row"><span role="cell">' + esc(dlabelShort(w.date)) + ' ' + w.date.slice(0,4) + '</span><span role="cell">' + fmt1(w.kg) + '</span><span role="cell">' + (hasVal(w.fatPct) ? '%' + fmt1(w.fatPct) : '—') + '</span><span role="cell">' + (hasVal(w.muscleKg) ? fmt1(w.muscleKg) : '—') + '</span>' +
+          '<span class="bt-actions"><button type="button" class="del-btn" data-action="edit-body-entry" data-id="' + w.id + '" aria-label="' + esc(w.date) + ' kaydını düzenle">' + icon('note') + '</button><button type="button" class="del-btn" data-action="delete-weight-entry" data-id="' + w.id + '" aria-label="' + esc(w.date) + ' kaydını sil">' + icon('trash') + '</button></span></div>';
+      }).join('') + '</div>' +
+      (log.length > 8 && !ui.bodyShowAll ? '<button type="button" class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" data-action="body-show-all">Tüm kayıtlar (' + log.length + ')</button>' : '');
+    html += renderBodyGoals();
+    return html;
+  }
+  function bmiLabel(b){ return b < 18.5 ? 'Zayıf aralık' : b < 25 ? 'Normal aralık' : b < 30 ? 'Fazla kilolu aralık' : 'Obez aralık'; }
+  function bodyStat(label, val, sub){ return '<div class="body-stat"><div class="body-stat-label">' + label + '</div><div class="body-stat-val">' + val + '</div><div class="body-stat-sub">' + esc(sub) + '</div></div>'; }
+  function renderBodyGoals(){
+    var s = state.settings;
+    return '<details class="body-goals"' + (!num(s.heightCm,0) ? ' open' : '') + '><summary>Boy ve hedefler</summary><div class="form">' +
+      '<div class="field-row cols-2"><div class="field"><label for="bg-height">Boy (cm)</label><input id="bg-height" type="text" inputmode="numeric" value="' + (s.heightCm||'') + '" placeholder="178"></div>' +
+      '<div class="field"><label for="bg-target">Hedef kilo (kg)</label><input id="bg-target" type="text" inputmode="decimal" value="' + (s.targetWeightKg||'') + '" placeholder="75"></div></div>' +
+      '<div class="field-row cols-2"><div class="field"><label for="bg-fat">Hedef yağ oranı (%)</label><input id="bg-fat" type="text" inputmode="decimal" value="' + (s.targetFatPct||'') + '" placeholder="15"></div>' +
+      '<div class="field"><label for="bg-weekly">Haftalık hedef (kg)</label><input id="bg-weekly" type="text" inputmode="decimal" value="' + (s.weeklyWeightGoalKg!=null ? s.weeklyWeightGoalKg : '') + '" placeholder="-0,5"></div></div>' +
+      '<button type="button" class="btn btn-primary btn-block" data-action="save-body-goals">Hedefleri kaydet</button></div></details>';
+  }
+  function renderBodyEntryModal(){
+    var editing = ui.bodyEditId ? state.weightLog.filter(function(w){ return w.id === ui.bodyEditId; })[0] : null;
+    var e = editing || {};
+    var log = sortedWeightLog();
+    var prev = log.length ? log[log.length-1] : {};
+    function v(x){ return hasVal(x) ? String(x).replace('.', ',') : ''; }
+    return '<div class="modal-overlay" data-action="close-weight-modal"><div class="modal" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="be-title">' +
+      '<div class="modal-head"><div><div class="modal-title" id="be-title">' + (editing ? 'Ölçümü düzenle' : 'Ölçüm gir') + '</div><div class="modal-sub">Yalnızca kilo zorunlu. Akıllı tartıdaki değerleri girebilirsin.</div></div>' +
+      '<button class="icon-btn" data-action="close-weight-modal" aria-label="Kapat">' + icon('close') + '</button></div>' +
+      '<div class="form">' +
+        '<div class="field-row cols-2"><div class="field"><label for="wl-date">Tarih</label><input id="wl-date" type="date" value="' + (e.date || todayKey()) + '"></div>' +
+        '<div class="field"><label for="wl-kg">Kilo (kg)</label><input id="wl-kg" type="text" inputmode="decimal" value="' + v(e.kg) + '" placeholder="' + (hasVal(prev.kg) ? v(prev.kg) : '80,0') + '"></div></div>' +
+        '<div class="field-row cols-2"><div class="field"><label for="wl-fat">Yağ oranı (%)</label><input id="wl-fat" type="text" inputmode="decimal" value="' + v(e.fatPct) + '" placeholder="' + (hasVal(prev.fatPct) ? v(prev.fatPct) : '18,0') + '"></div>' +
+        '<div class="field"><label for="wl-mus">Kas kütlesi (kg)</label><input id="wl-mus" type="text" inputmode="decimal" value="' + v(e.muscleKg) + '" placeholder="' + (hasVal(prev.muscleKg) ? v(prev.muscleKg) : '35,0') + '"></div></div>' +
+        '<div class="field-row cols-2"><div class="field"><label for="wl-water">Su oranı (%)</label><input id="wl-water" type="text" inputmode="decimal" value="' + v(e.waterPct) + '" placeholder="isteğe bağlı"></div>' +
+        '<div class="field"><label for="wl-visc">İç yağlanma</label><input id="wl-visc" type="text" inputmode="decimal" value="' + v(e.visceral) + '" placeholder="isteğe bağlı"></div></div>' +
+        '<p class="hint" id="wl-error" role="alert" style="margin:0"></p>' +
+        '<button type="button" class="btn btn-primary btn-block" data-action="save-weight-entry">' + (editing ? 'Değişiklikleri kaydet' : 'Ölçümü kaydet') + '</button>' +
+      '</div></div></div>';
+  }
+  /* grafik ipucu: dokununca / üzerine gelince en yakın ölçüm */
+  function bindChartHover(){
+    Array.prototype.forEach.call(document.querySelectorAll('.bchart'), function(el){
+      var data; try { data = JSON.parse(el.getAttribute('data-pts')); } catch(e){ return; }
+      var svg = el.querySelector('svg'), cross = el.querySelector('.bc-cross'), hot = el.querySelector('.bc-hot'), tip = el.querySelector('.bc-tip');
+      function show(ev){
+        var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 340;
+        var best = data[0]; data.forEach(function(d){ if (Math.abs(d[0]-x) < Math.abs(best[0]-x)) best = d; });
+        cross.setAttribute('x1', best[0]); cross.setAttribute('x2', best[0]); cross.style.display = '';
+        hot.setAttribute('cx', best[0]); hot.setAttribute('cy', best[1]); hot.style.display = '';
+        tip.innerHTML = '<b>' + esc(best[3]) + '</b><span>' + esc(best[2]) + (best[4] ? ', ortalama ' + esc(best[4]) : '') + '</span>';
+        tip.style.display = '';
+        var px = best[0] / 340 * r.width;
+        tip.style.left = Math.min(Math.max(px, 70), r.width - 70) + 'px';
+      }
+      function hide(){ cross.style.display = 'none'; hot.style.display = 'none'; tip.style.display = 'none'; }
+      svg.addEventListener('pointermove', show);
+      svg.addEventListener('pointerdown', show);
+      svg.addEventListener('pointerleave', hide);
+    });
+  }
+
   /* ---------- yardımcılar ---------- */
   function pad(n){ return n<10 ? '0'+n : ''+n; }
   function num(v, d){ var n = parseFloat(String(v==null?'':v).trim().replace(',', '.')); return isFinite(n) ? n : (d===undefined?0:d); }
@@ -1925,6 +2244,7 @@
       clipboard:'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M6 6h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
       footprints:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M4 13h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
       flame:'<path d="M8.5 14.5c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5c0-1.2-.5-2-1-3-1-2-.2-3.7 1.5-5.5.4 2 1.7 4 3.4 5.5 1.7 1.5 2.6 3.2 2.6 5 0 3.6-3.1 6.5-7 6.5s-7-2.9-7-6.5c0-1 .3-2 .8-2.7" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 9a5.5 5.5 0 0 1 8 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12 10.5l1.6-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
       pulse:'<path d="M2 12h4l2-7 4 14 3-9 2 4h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       home:'<path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       check:'<path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -3255,8 +3575,8 @@
   /* ---------- render: iskelet ---------- */
   function renderAll(){
     var root = document.getElementById('root');
-    var content = ui.tab==='home' ? renderHomeContent() : ui.tab==='nutrition' ? renderNutritionContent() : ui.tab==='workout' ? renderWorkoutContent() : ui.tab==='agenda' ? renderAgendaContent() : renderCardioContent();
-    var hideTopNav = (ui.tab === 'home' || ui.tab === 'agenda');
+    var content = ui.tab==='home' ? renderHomeContent() : ui.tab==='nutrition' ? renderNutritionContent() : ui.tab==='workout' ? renderWorkoutContent() : ui.tab==='agenda' ? renderAgendaContent() : ui.tab==='body' ? renderBodyContent() : renderCardioContent();
+    var hideTopNav = (ui.tab === 'home' || ui.tab === 'agenda' || ui.tab === 'body');
     var modalScroll = {};
     Array.prototype.forEach.call(root.querySelectorAll('.modal'), function(m){
       var t = m.querySelector('.modal-title');
@@ -3294,16 +3614,17 @@
     labelIconButtons();
     saveUiState();
     if (aiOpen) scrollAiThreadToBottom();
+    bindChartHover();
   }
 
-  var TAB_LABELS = { home:'Bugün', nutrition:'Beslenme', workout:'Antrenman', cardio:'Kardiyo', agenda:'Plan' };
+  var TAB_LABELS = { home:'Bugün', nutrition:'Beslenme', workout:'Antrenman', cardio:'Kardiyo', body:'Vücut', agenda:'Plan' };
 
   function renderHeader(){
     var planBtn = '';
     if (ui.tab === 'workout') planBtn = '<button class="icon-btn" data-action="open-plan">' + icon('clipboard') + '</button>';
     if (ui.tab === 'nutrition') planBtn = '<button class="icon-btn" data-action="open-mealplan">' + icon('clipboard') + '</button>';
     return '<div class="app-header">' +
-      '<div class="app-title"><span class="app-mark" aria-hidden="true"><i style="width:10px;background:var(--c-orange)"></i><i style="width:14px;background:var(--c-pink)"></i><i style="width:18px;background:var(--c-green)"></i></span><span>Spor Defteri<small>' + TAB_LABELS[ui.tab] + '</small></span></div>' +
+      '<div class="app-title"><span>Spor Defteri<small>' + TAB_LABELS[ui.tab] + '</small></span></div>' +
       '<div style="text-align:right">' +
         '<div class="header-actions">' +
           planBtn +
@@ -5026,27 +5347,7 @@
   }
 
   function renderWeightModal(){
-    var log = sortedWeightLog().slice().reverse();
-    var html = '<div class="modal-overlay" data-action="close-weight-modal"><div class="modal" data-action="modal-noop">' +
-      '<div class="modal-head"><div class="modal-title">Kilo Gir</div><button class="icon-btn" data-action="close-weight-modal">' + icon('close') + '</button></div>' +
-      '<div class="form">' +
-        '<div class="field-row cols-2">' +
-          '<div class="field"><label>Tarih</label><input id="wl-date" type="date" value="' + todayKey() + '"></div>' +
-          '<div class="field"><label>Kilo (kg)</label><input id="wl-kg" type="text" inputmode="decimal" step="0.1" placeholder="0"></div>' +
-        '</div>' +
-        '<button type="button" class="btn btn-primary btn-block" data-action="save-weight-entry">' + icon('plus') + ' Kaydet</button>' +
-      '</div>';
-    html += '<div class="section-title">Geçmiş Kayıtlar</div>';
-    if (!log.length){
-      html += '<div class="empty-state">Henüz kilo kaydı yok.</div>';
-    } else {
-      html += log.map(function(w){
-        return '<div class="entry-row"><div class="entry-main"><div class="entry-name">' + w.kg + ' kg</div><div class="entry-sub">' + w.date + '</div></div>' +
-          '<button class="del-btn" data-action="delete-weight-entry" data-id="' + w.id + '">' + icon('trash') + '</button></div>';
-      }).join('');
-    }
-    html += '</div></div>';
-    return html;
+    return renderBodyEntryModal();
   }
 
   function renderMeasureModal(){
@@ -5135,6 +5436,7 @@
       '<button class="tab-btn' + (ui.tab==='nutrition'?' is-active':'') + '" data-action="set-tab" data-tab="nutrition">' + icon('food') + '<span>Beslenme</span></button>' +
       '<button class="tab-btn' + (ui.tab==='workout'?' is-active':'') + '" data-action="set-tab" data-tab="workout">' + icon('dumbbell') + '<span>Antrenman</span></button>' +
       '<button class="tab-btn' + (ui.tab==='cardio'?' is-active':'') + '" data-action="set-tab" data-tab="cardio">' + icon('pulse') + '<span>Kardiyo</span></button>' +
+      '<button class="tab-btn' + (ui.tab==='body'?' is-active':'') + '" data-action="set-tab" data-tab="body">' + icon('scale') + '<span>Vücut</span></button>' +
       '<button class="tab-btn' + (ui.tab==='agenda'?' is-active':'') + '" data-action="set-tab" data-tab="agenda">' + icon('calendarDay') + '<span>Plan</span></button>' +
     '</div>';
   }
@@ -5769,7 +6071,7 @@
     if (action === 'open-mealplan'){ ui.mealPlanOpen = true; renderAll(); return; }
     if (action === 'close-mealplan'){ ui.mealPlanOpen = false; renderAll(); return; }
     if (action === 'open-weight-modal'){ ui.weightModalOpen = true; renderAll(); return; }
-    if (action === 'close-weight-modal'){ ui.weightModalOpen = false; renderAll(); return; }
+    if (action === 'close-weight-modal'){ ui.weightModalOpen = false; ui.bodyEditId = null; renderAll(); return; }
 
     if (action === 'toggle-mealplan-check'){
       var mfkey = btn.getAttribute('data-key'), mfid = btn.getAttribute('data-id');
@@ -5836,19 +6138,47 @@
     }
 
     if (action === 'save-weight-entry'){
-      var wlDateEl = document.getElementById('wl-date');
-      var wlDate = wlDateEl.value;
-      var wlKg = num(document.getElementById('wl-kg').value, NaN);
-      if (!wlDate || !isFinite(wlKg) || wlKg <= 0){ return; }
-      var existing = state.weightLog.filter(function(w){ return w.date === wlDate; })[0];
-      if (existing) existing.kg = wlKg;
-      else state.weightLog.push({ id:newId(), date:wlDate, kg:wlKg });
+      var wlDate = document.getElementById('wl-date').value;
+      var wlErr = document.getElementById('wl-error');
+      function wlNum(id){ var el = document.getElementById(id); var raw = el ? el.value.trim() : ''; return raw === '' ? null : num(raw, NaN); }
+      var wlKg = wlNum('wl-kg'), wlFat = wlNum('wl-fat'), wlMus = wlNum('wl-mus'), wlWater = wlNum('wl-water'), wlVisc = wlNum('wl-visc');
+      var wlMsg = !wlDate ? 'Tarih seç.' : (wlKg == null || !isFinite(wlKg) || wlKg < 25 || wlKg > 350) ? 'Kiloyu 25 ile 350 arasında gir, örneğin 78,4.' :
+        (wlFat != null && !(wlFat >= 2 && wlFat <= 70)) ? 'Yağ oranı 2 ile 70 arasında olmalı.' :
+        (wlMus != null && !(wlMus > 5 && wlMus < wlKg)) ? 'Kas kütlesi kilodan küçük olmalı.' :
+        (wlWater != null && !(wlWater >= 20 && wlWater <= 80)) ? 'Su oranı 20 ile 80 arasında olmalı.' :
+        (wlVisc != null && !(wlVisc >= 1 && wlVisc <= 60)) ? 'İç yağlanma 1 ile 60 arasında olmalı.' : '';
+      if (wlMsg){ if (wlErr){ wlErr.textContent = wlMsg; wlErr.style.color = 'var(--c-orange-deep)'; } return; }
+      var target = ui.bodyEditId ? state.weightLog.filter(function(w){ return w.id === ui.bodyEditId; })[0] : null;
+      var sameDay = state.weightLog.filter(function(w){ return w.date === wlDate && (!target || w.id !== target.id); })[0];
+      if (!target && sameDay) target = sameDay;
+      else if (target && sameDay) state.weightLog = state.weightLog.filter(function(w){ return w !== sameDay; });
+      if (!target){ target = { id:newId(), date:wlDate }; state.weightLog.push(target); }
+      target.date = wlDate; target.kg = wlKg;
+      [['fatPct', wlFat], ['muscleKg', wlMus], ['waterPct', wlWater], ['visceral', wlVisc]].forEach(function(p){ if (p[1] == null) delete target[p[0]]; else target[p[0]] = p[1]; });
+      ui.weightModalOpen = false; ui.bodyEditId = null;
+      scheduleSave(); renderAll(); return;
+    }
+    if (action === 'edit-body-entry'){ ui.bodyEditId = btn.getAttribute('data-id'); ui.weightModalOpen = true; renderAll(); return; }
+    if (action === 'set-body-range'){ ui.bodyRange = num(btn.getAttribute('data-range'), 90); renderAll(); return; }
+    if (action === 'body-show-all'){ ui.bodyShowAll = true; renderAll(); return; }
+    if (action === 'save-body-goals'){
+      var bgS = state.settings;
+      function bgv(id){ var raw = document.getElementById(id).value.trim(); return raw === '' ? null : num(raw, null); }
+      var bh = bgv('bg-height'), bt = bgv('bg-target'), bf = bgv('bg-fat'), bw = bgv('bg-weekly');
+      bgS.heightCm = bh && bh > 100 && bh < 250 ? bh : null;
+      bgS.targetWeightKg = bt && bt > 25 && bt < 350 ? bt : null;
+      bgS.targetFatPct = bf && bf > 2 && bf < 70 ? bf : null;
+      if (bw != null && Math.abs(bw) <= 2) bgS.weeklyWeightGoalKg = bw;
       scheduleSave(); renderAll(); return;
     }
     if (action === 'delete-weight-entry'){
       var dwid = btn.getAttribute('data-id');
+      var dwSnap = state.weightLog.slice();
+      var dwE = state.weightLog.filter(function(w){ return w.id === dwid; })[0];
       state.weightLog = state.weightLog.filter(function(w){ return w.id !== dwid; });
-      scheduleSave(); renderAll(); return;
+      scheduleSave(); renderAll();
+      if (dwE) showUndoToast(dlabelShort(dwE.date) + ' ölçümü silindi', function(){ state.weightLog = dwSnap; scheduleSave(); renderAll(); });
+      return;
     }
 
     if (action === 'open-measure-modal'){ ui.measureModalOpen = true; renderAll(); return; }
