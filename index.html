@@ -1771,6 +1771,15 @@
   .rt2.is-overtime .rt-fg{ stroke:#fff; } .rt2.is-overtime .rt-bg{ stroke:rgba(255,255,255,.25); }
   @keyframes rtPulse{ 50%{ background:#A8332D; } }
   @media (prefers-reduced-motion: reduce){ .rest-timer-bar.rt2.is-overtime, .wk-dots i.is-now{ animation:none; } }
+  /* halter barı (günün özeti) */
+  .day-bar{ width:124px; filter:none; padding-top:6px; align-self:flex-start; }
+  .tab-home .day-bar{ width:132px; }
+  .day-bar svg{ width:100%; height:auto; display:block; overflow:hidden; }
+  .bb-bar{ fill:#BDB7AE; } .bb-collar{ fill:#8F897F; } .bb-knurl{ stroke:#A59F95; stroke-width:.8; }
+  .bb-shadow{ fill:rgba(40,34,28,.08); }
+  .bb-plate{ fill:color-mix(in srgb, var(--cat) 16%, var(--surface)); stroke:color-mix(in srgb, var(--cat) 45%, transparent); stroke-width:1; }
+  .bb-fill{ fill:var(--cat); transition:height .5s ease, y .5s ease; }
+  [data-theme="dark"] .bb-bar{ fill:#6E6961; } [data-theme="dark"] .bb-collar{ fill:#8F897F; }
 </style>
 </head>
 <body>
@@ -4971,13 +4980,24 @@
   }
 
   /* yığın: her kategori bir hap; altta en geniş, yukarı doğru daralıyor. Dolu kısım = tamamlanan oran. */
+  /* Günün özeti görseli: halter barı; her kategori bir plaka, tamamlandıkça kendi rengiyle dolar */
   function renderDayStack(cats){
-    var shown = cats.slice(0, 5);
-    var n = shown.length;
-    return '<div class="day-stack" aria-hidden="true">' + shown.slice().reverse().map(function(c, i){
-      var w = 58 + Math.round(((i + (5 - n)) / 4) * 42);
-      return '<span class="day-stack-stone" style="--w:' + w + '%;--cat:var(' + c.color + ')"><i style="width:' + c.pct + '%"></i></span>';
-    }).join('') + '</div>';
+    var shown = cats.slice(0, 5), H = [72, 62, 52, 44, 36], W = 10, G = 2.5, cy = 50;
+    var plates = '';
+    shown.forEach(function(c, i){
+      var h = H[i], pct = Math.max(0, Math.min(100, c.pct || 0)), fh = h * pct / 100;
+      [-1, 1].forEach(function(side){
+        var x = side < 0 ? (58 - (i + 1) * (W + G)) : (102 + i * (W + G) + G);
+        plates += '<g style="--cat:var(' + c.color + ')"><rect class="bb-plate" x="' + x + '" y="' + (cy - h / 2) + '" width="' + W + '" height="' + h + '" rx="3"/>' +
+          (fh > 0 ? '<rect class="bb-fill" x="' + x + '" y="' + (cy + h / 2 - fh).toFixed(1) + '" width="' + W + '" height="' + fh.toFixed(1) + '" rx="3"/>' : '') + '</g>';
+      });
+    });
+    return '<div class="day-stack day-bar" aria-hidden="true"><svg viewBox="-8 4 176 90">' +
+      '<ellipse cx="80" cy="89" rx="70" ry="3.5" class="bb-shadow"/>' +
+      '<rect x="-7" y="47" width="174" height="6" rx="3" class="bb-bar"/>' +
+      '<rect x="58" y="44" width="4" height="12" rx="1.5" class="bb-collar"/><rect x="98" y="44" width="4" height="12" rx="1.5" class="bb-collar"/>' +
+      '<path d="M66 47v6M70 47v6M74 47v6M78 47v6M82 47v6M86 47v6M90 47v6M94 47v6" class="bb-knurl"/>' +
+      plates + '</svg></div>';
   }
 
   function renderDayHero(key, comp){
