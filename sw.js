@@ -2,7 +2,7 @@
 // v2: aynı origin dosyalar için "önce ağ, olmazsa önbellek" (network-first) —
 // böylece her deploy sonrası site her zaman en güncel halini gösterir,
 // sadece internet yokken önbellekteki son bilinen haline düşer.
-var CACHE_NAME = 'spor-defteri-v6';
+var CACHE_NAME = 'spor-defteri-v7';
 var APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ var APP_SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './exercise-guide.js',
-  './body-map.js'
+  './body-map.js',
+  './exercise-catalog.js'
 ];
 
 self.addEventListener('install', function(event){

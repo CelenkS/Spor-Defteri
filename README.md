@@ -239,3 +239,11 @@ devam eder (üstte "Bu cihazda" yazar).
 ## Hareket sayfaları
 
 Antrenmanda ya da kütüphanede bir hareketin adına dokununca o hareketin sayfası açılır. Sayfada başlangıç ve bitiş pozisyonu arasında GIF gibi dönen hareket çizimi, çalıştırdığı kaslar (ön ve arka vücut haritası), adım adım anlatım, dikkat edilecekler ve o hareketteki geçmişin yer alır. Hareket çizimleri [Everkinetic](https://github.com/everkinetic/data) projesinden alındı (everkinetic.com, Greg Priday; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). `exercises/` klasöründeki SVG dosyaları aynı lisansla paylaşılır; `-0` başlangıç, `-1` bitiş pozisyonudur. Anlatımlar `exercise-guide.js` dosyasındadır. Kas haritası çizimleri [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) projesinden alındı (MIT lisansı, © 2022 ELABBASSI Hicham) ve `body-map.js` dosyasındadır.
+
+## Egzersizler ve hareket değiştirme
+
+Antrenman sekmesindeki **Egzersizler** düğmesi 267 hareketlik kataloğu açar. Hareketler Göğüs, Sırt, Omuz, Kol, Bacak ve Karın olarak ayrılmıştır; alt kas grubuna ve ekipmana göre süzülebilir ya da aranabilir. Her hareketin çizimi, Türkçe anlatımı, çalıştırdığı kaslar ve ipuçları vardır.
+
+Programdaki bir hareketin yanındaki **Değiştir** düğmesi, makine doluysa ya da bozuksa aynı kası çalıştıran alternatifleri listeler. Ekipmana göre süzüp birini seçince o gün programdaki hareketin yerine o yapılır; plan değişmez.
+
+Katalog `exercise-catalog.js` dosyasındadır. Çizimler ve özgün İngilizce metinler Everkinetic'ten (CC BY-SA 4.0) alındı; Türkçe çeviri ve sınıflandırma bu projede yapıldı ve aynı lisansla paylaşılır.

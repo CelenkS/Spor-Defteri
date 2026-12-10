@@ -1099,6 +1099,45 @@
   .lib-ex-open > span{ display:flex; flex-direction:column; min-width:0; }
   .lib-ex-thumb{ width:64px; height:48px; object-fit:contain; padding:3px; background:#fff !important; border-radius:10px; flex:none; background:var(--surface-2); }
   @media (prefers-reduced-motion: reduce){ .ex-f1{ animation:none; opacity:0; } .ex-anim:not(.is-paused) .ex-f1{ animation:ex-swap 2.4s linear infinite !important; animation-duration:2.4s !important; animation-iteration-count:infinite !important; } }
+
+  /* ---------- egzersizler ve alternatifler ---------- */
+  .exlib .modal-head{ margin-bottom:12px; }
+  .exlib-search{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:999px; padding:0 16px; height:46px; box-shadow:var(--shadow); color:var(--text-faint); margin-bottom:14px; }
+  .exlib-search svg{ width:18px; height:18px; flex:none; }
+  .exlib-search input{ border:none; background:none; outline:none; font:inherit; font-size:15px; color:var(--text); width:100%; height:100%; padding:0; }
+  .exlib-search:focus-within{ outline:2px solid var(--ink, #1D1C1A); outline-offset:2px; }
+  .exlib-filters.is-dim{ opacity:.35; pointer-events:none; }
+  .exlib-groups{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+  .exlib-group{ display:flex; justify-content:space-between; align-items:center; gap:6px; border:none; border-radius:14px; background:var(--surface); color:var(--text); font:inherit; font-size:14px; font-weight:600; padding:11px 12px; cursor:pointer; }
+  .exlib-group span{ font-size:12px; font-weight:500; color:var(--text-faint); }
+  .exlib-group.is-active{ background:var(--ink, #1D1C1A); color:var(--surface); }
+  .exlib-group.is-active span{ color:inherit; opacity:.7; }
+  .exlib-maps{ display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--surface); border-radius:var(--r-card); padding:10px 8px 6px; margin-bottom:10px; }
+  .exlib-maps .bodymap-wrap{ padding:0; }
+  .exlib-maps .bodymap-svg{ width:100%; max-width:120px; height:auto; aspect-ratio:1/2; }
+  .exlib-chips{ padding:2px 2px 8px; }
+  .exlib-chips.is-equip .quick-add-chip{ font-size:13px; }
+  .exlib-count{ font-size:13px; color:var(--text-faint); margin:8px 2px 8px; }
+  .exlib-list{ background:var(--surface); border-radius:var(--r-card); overflow:hidden; box-shadow:var(--shadow); }
+  .exlib-row{ display:flex; align-items:center; gap:8px; padding:8px 10px 8px 8px; }
+  .exlib-row + .exlib-row{ border-top:1px solid var(--border); }
+  .exlib-open{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; border:none; background:none; padding:0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
+  .exlib-text{ display:flex; flex-direction:column; min-width:0; gap:2px; }
+  .exlib-name{ font-weight:600; font-size:15px; line-height:1.25; }
+  .exlib-meta{ font-size:12.5px; color:var(--text-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .exlib-add{ width:38px; height:38px; flex:none; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .exlib-add svg{ width:16px; height:16px; }
+  .lib-ex-thumb.is-empty{ display:inline-block; }
+  .exlib .ex-h{ margin-top:18px; }
+  .alt-pick{ flex:none; }
+  .plan-swap-row{ display:flex; align-items:stretch; }
+  .plan-swap-row + .plan-swap-row{ border-top:1px solid var(--border); }
+  .plan-swap-row > .check-row{ flex:1; min-width:0; border:none !important; }
+  .plan-swap{ flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:none; background:none; color:var(--text-faint); font:inherit; font-size:11.5px; padding:0 14px; cursor:pointer; border-left:1px solid var(--border); }
+  .plan-swap svg{ width:18px; height:18px; }
+  .undo-toast button{ white-space:nowrap; }
+  .plan-swap:hover{ color:var(--text); }
+  .swap-note{ display:inline-block; margin-left:6px; font-size:11.5px; color:var(--text-faint); background:var(--surface-2); border-radius:999px; padding:2px 8px; }
 </style>
 </head>
 <body>
@@ -1111,6 +1150,7 @@
 <script src="ai-config.js"></script>
 <script src="exercise-guide.js"></script>
 <script src="body-map.js"></script>
+<script src="exercise-catalog.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -1410,7 +1450,10 @@
   var REGION_LIST = ['Göğüs','Sırt','Omuz','Arka Omuz','Biceps','Triceps','Bacak','Baldır','Karın','Trapez'];
   function regionForExercise(name){
     if (!name) return null;
-    return EXERCISE_REGIONS[name.toLowerCase()] || null;
+    var r = EXERCISE_REGIONS[name.toLowerCase()];
+    if (r) return r;
+    var c = (typeof catalogFor === 'function') ? catalogFor(name) : null;
+    return c ? (SUB_TO_REGION[c.sub] || null) : null;
   }
   function regionWeekStats(region, days){
     var daySet = {}, setCount = 0;
@@ -1461,52 +1504,154 @@
     hist.forEach(function(h){ h.sets.forEach(function(s){ if (num(s.weight) > bestWeight) bestWeight = num(s.weight); }); });
     return { sessions: sessions, bestWeight: bestWeight };
   }
-  function renderLibraryModal(){
-    var view = ui.libraryView;
-    var regions = view === 'front' ? FRONT_REGIONS : BACK_REGIONS;
-    var sel = ui.libraryRegion;
-    var html = '<div class="modal-overlay" data-action="close-library"><div class="modal" data-action="modal-noop">' +
-      '<div class="modal-head"><div><div class="modal-title">Hareket Kütüphanesi</div><div class="modal-sub">Bölgeye dokun, hareketleri gör</div></div>' +
-      '<button class="icon-btn" data-action="close-library">' + icon('close') + '</button></div>' +
-      '<div class="period-toggle" style="margin-bottom:12px">' +
-        [{key:'front',label:'Ön'},{key:'back',label:'Arka'}].map(function(v){
-          return '<button type="button" class="period-btn' + (view===v.key?' is-active':'') + '" data-action="set-library-view" data-view="' + v.key + '">' + v.label + '</button>';
-        }).join('') +
-      '</div>' +
-      renderBodyMapSvg(view, sel) +
-      '<div class="quick-add-row" style="padding:10px 2px 4px">' + regions.map(function(r){
-        var st = regionAllTimeStats(r);
-        return '<button type="button" class="quick-add-chip' + (sel===r?' is-active':'') + '" data-action="select-library-region" data-region="' + esc(r) + '">' + esc(r) + (st.exerciseCount ? ', ' + st.sets : '') + '</button>';
-      }).join('') + '</div>';
-    if (sel){
-      var names = REGION_EXERCISES[sel] || [];
-      var allTime = regionAllTimeStats(sel);
-      html += '<div class="section-title">' + esc(sel) + (allTime.sets ? (', ' + allTime.sets + ' set, en iyi ' + allTime.bestWeight + ' kg') : '') + '</div>';
-      if (!names.length){
-        html += '<div class="empty-state">Bu bölge için tanımlı hareket yok.</div>';
-      } else {
-        html += '<div class="check-list">' + names.map(function(n){
-          var lst = exerciseLifetimeStats(n);
-          var sub = lst.sessions ? (lst.sessions + ' seans, en iyi ' + lst.bestWeight + ' kg') : 'Henüz yapılmadı';
-          return '<div class="check-row" style="cursor:default">' +
-            '<button type="button" class="check-row-main lib-ex-open" data-action="open-exercise-history" data-name="' + esc(n) + '">' +
-              (guideFor(n) ? '<img class="lib-ex-thumb" src="exercises/' + guideFor(n).img + '-1.svg" width="64" height="48" alt="" loading="lazy">' : '') +
-              '<span><span class="check-row-name">' + esc(n) + '</span><span class="check-row-sub">' + esc(sub) + '</span></span></button>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-action="add-library-exercise-today" data-name="' + esc(n) + '">' + icon('plus') + ' Bugüne Ekle</button>' +
-          '</div>';
-        }).join('') + '</div>';
+  /* ---------- egzersiz kataloğu (exercise-catalog.js, Everkinetic CC BY-SA 4.0) ---------- */
+  var EX_GROUPS = [
+    { key:'Göğüs', subs:['Göğüs'] },
+    { key:'Sırt', subs:['Kanat','Orta sırt','Bel','Trapez'] },
+    { key:'Omuz', subs:['Ön omuz','Yan omuz','Arka omuz'] },
+    { key:'Kol', subs:['Biceps','Triceps','Ön kol'] },
+    { key:'Bacak', subs:['Ön bacak','Arka bacak','Kalça','Baldır'] },
+    { key:'Karın', subs:['Karın'] }
+  ];
+  var EX_EQUIP_FILTERS = ['Dambıl','Halter','Kablo','Makine','Smith makinesi','Vücut ağırlığı'];
+  /* eski bölge istatistikleri için alt grup -> bölge */
+  var SUB_TO_REGION = { 'Göğüs':'Göğüs', 'Kanat':'Sırt', 'Orta sırt':'Sırt', 'Bel':'Sırt', 'Trapez':'Trapez', 'Ön omuz':'Omuz', 'Yan omuz':'Omuz', 'Arka omuz':'Arka Omuz', 'Biceps':'Biceps', 'Ön kol':'Biceps', 'Triceps':'Triceps', 'Ön bacak':'Bacak', 'Arka bacak':'Bacak', 'Kalça':'Bacak', 'Baldır':'Baldır', 'Karın':'Karın' };
+  var CATALOG = window.EXERCISE_CATALOG || [];
+  var CATALOG_BY_ID = {}, CATALOG_BY_TITLE = {};
+  CATALOG.forEach(function(c){ CATALOG_BY_ID[c.id] = c; CATALOG_BY_TITLE[c.title.toLowerCase()] = c; });
+  function catalogFor(name){ return CATALOG_BY_TITLE[String(name||'').toLowerCase()] || null; }
+  /* bir hareketin katalog bilgisi: önce elle yazılmış rehber, sonra katalog */
+  function exInfo(name){
+    var g = curatedGuideFor(name);
+    if (g){
+      var base = CATALOG_BY_ID[g.img] || {};
+      return { id:g.img, title:name, tr:base.tr || '', group:base.group || null, sub:base.sub || null, type:base.type, equipment:g.equipment, level:g.level };
+    }
+    return catalogFor(name);
+  }
+  function exThumb(id, cls){
+    return id ? '<img class="' + (cls||'lib-ex-thumb') + '" src="exercises/' + id + '-1.svg" width="64" height="48" alt="" loading="lazy" decoding="async">' : '<span class="' + (cls||'lib-ex-thumb') + ' is-empty"></span>';
+  }
+  function libraryMatches(){
+    var q = String(ui.librarySearch||'').trim().toLocaleLowerCase('tr');
+    return CATALOG.filter(function(c){
+      if (q){
+        return (c.title + ' ' + c.tr + ' ' + c.sub + ' ' + c.equipment).toLocaleLowerCase('tr').indexOf(q) >= 0;
       }
+      if (c.group !== ui.libraryGroup) return false;
+      if (ui.librarySub && c.sub !== ui.librarySub) return false;
+      if (ui.libraryEquip && c.equipment !== ui.libraryEquip) return false;
+      return true;
+    });
+  }
+  function renderLibraryList(){
+    var items = libraryMatches();
+    if (!items.length) return '<div class="empty-state">Bu filtrelerle hareket yok. Bir filtreyi kaldırmayı dene.</div>';
+    return '<div class="exlib-count">' + items.length + ' hareket</div><div class="exlib-list">' + items.map(function(c){
+      var st = exerciseLifetimeStats(c.title);
+      var meta = c.tr + ', ' + c.equipment + (st.sessions ? ', ' + st.sessions + ' seans' : '');
+      return '<div class="exlib-row">' +
+        '<button type="button" class="exlib-open" data-action="open-exercise-history" data-name="' + esc(c.title) + '">' +
+          exThumb(c.id) +
+          '<span class="exlib-text"><span class="exlib-name">' + esc(c.title) + '</span><span class="exlib-meta">' + esc(meta) + '</span></span>' +
+        '</button>' +
+        '<button type="button" class="exlib-add" data-action="add-library-exercise-today" data-name="' + esc(c.title) + '" aria-label="' + esc(c.title) + ', bugüne ekle">' + icon('plus') + '</button>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  function renderLibraryModal(){
+    var grp = EX_GROUPS.filter(function(g){ return g.key === ui.libraryGroup; })[0] || EX_GROUPS[0];
+    ui.libraryGroup = grp.key;
+    var searching = !!String(ui.librarySearch||'').trim();
+    var html = '<div class="modal-overlay" data-action="close-library"><div class="modal modal-tall exlib" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="exlib-title">' +
+      '<div class="modal-head"><div><div class="modal-title" id="exlib-title">Egzersizler</div><div class="modal-sub">' + CATALOG.length + ' hareket, çizim ve anlatımıyla</div></div>' +
+      '<button class="icon-btn" data-action="close-library" aria-label="Kapat">' + icon('close') + '</button></div>' +
+      '<label class="exlib-search">' + icon('search') + '<input type="search" id="exlib-search" placeholder="Hareket ara: squat, dambıl, göğüs…" value="' + esc(ui.librarySearch||'') + '" autocomplete="off" aria-label="Hareket ara"></label>' +
+      '<div class="exlib-filters' + (searching ? ' is-dim' : '') + '">' +
+        '<div class="exlib-groups" role="tablist">' + EX_GROUPS.map(function(g){
+          var n = CATALOG.filter(function(c){ return c.group === g.key; }).length;
+          return '<button type="button" role="tab" aria-selected="' + (g.key===grp.key) + '" class="exlib-group' + (g.key===grp.key?' is-active':'') + '" data-action="set-exlib-group" data-group="' + esc(g.key) + '">' + esc(g.key) + '<span>' + n + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="exlib-maps">' +
+          '<div>' + renderBodyMapSvg('front', grp.key) + '</div><div>' + renderBodyMapSvg('back', grp.key) + '</div>' +
+        '</div>' +
+        (grp.subs.length > 1 ? '<div class="quick-add-row exlib-chips">' +
+          '<button type="button" class="quick-add-chip' + (!ui.librarySub?' is-active':'') + '" data-action="set-exlib-sub" data-sub="">Hepsi</button>' +
+          grp.subs.map(function(s){ return '<button type="button" class="quick-add-chip' + (ui.librarySub===s?' is-active':'') + '" data-action="set-exlib-sub" data-sub="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
+        '</div>' : '') +
+        '<div class="quick-add-row exlib-chips is-equip">' +
+          '<button type="button" class="quick-add-chip' + (!ui.libraryEquip?' is-active':'') + '" data-action="set-exlib-equip" data-equip="">Tüm ekipman</button>' +
+          EX_EQUIP_FILTERS.map(function(e){ return '<button type="button" class="quick-add-chip' + (ui.libraryEquip===e?' is-active':'') + '" data-action="set-exlib-equip" data-equip="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div id="exlib-results">' + renderLibraryList() + '</div>' +
+    '</div></div>';
+    return html;
+  }
+
+  /* ---------- "yerine ne yapabilirim" ---------- */
+  function alternativesFor(name){
+    var info = exInfo(name);
+    var group = (info && info.group) || ui.altGroup || 'Göğüs';
+    var sub = info && info.sub;
+    var skipId = info && info.id;
+    var lc = String(name||'').toLowerCase();
+    var pool = CATALOG.filter(function(c){ return c.id !== skipId && c.title.toLowerCase() !== lc && c.group === group; });
+    if (ui.altEquip) pool = pool.filter(function(c){ return c.equipment === ui.altEquip; });
+    var same = sub ? pool.filter(function(c){ return c.sub === sub; }) : pool;
+    var near = sub ? pool.filter(function(c){ return c.sub !== sub; }) : [];
+    function score(c){ // önce aynı tip (bileşik/izole), sonra başlangıç seviyesi
+      return (info && c.type === info.type ? 0 : 1) * 10 + (c.level === 'Başlangıç' ? 0 : c.level === 'Orta' ? 1 : 2);
+    }
+    same.sort(function(a,b){ return score(a) - score(b); });
+    near.sort(function(a,b){ return score(a) - score(b); });
+    return { info:info, group:group, sub:sub, same:same, near:near.slice(0, 12) };
+  }
+  function altRow(c){
+    return '<div class="exlib-row">' +
+      '<button type="button" class="exlib-open" data-action="open-exercise-history" data-name="' + esc(c.title) + '">' +
+        exThumb(c.id) +
+        '<span class="exlib-text"><span class="exlib-name">' + esc(c.title) + '</span><span class="exlib-meta">' + esc(c.tr + ', ' + c.equipment) + '</span></span>' +
+      '</button>' +
+      '<button type="button" class="btn btn-primary btn-sm alt-pick" data-action="swap-exercise" data-name="' + esc(c.title) + '">Bunu yap</button>' +
+    '</div>';
+  }
+  function renderAlternativesModal(){
+    var a = ui.altFor; if (!a) return '';
+    var r = alternativesFor(a.name);
+    var equipInPool = {};
+    CATALOG.forEach(function(c){ if (c.group === r.group) equipInPool[c.equipment] = true; });
+    var html = '<div class="modal-overlay" data-action="close-alternatives"><div class="modal modal-tall exlib" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="alt-title">' +
+      '<div class="modal-head"><div><div class="modal-title" id="alt-title">Yerine ne yapabilirim?</div><div class="modal-sub">' + esc(a.name) + (r.sub ? ', ' + esc(r.sub) : '') + '</div></div>' +
+      '<button class="icon-btn" data-action="close-alternatives" aria-label="Kapat">' + icon('close') + '</button></div>';
+    if (!r.info){
+      html += '<p class="hint" style="margin:0 0 10px">Bu hareket katalogda yok. Hangi bölgeyi çalıştırdığını seç:</p>' +
+        '<div class="exlib-groups">' + EX_GROUPS.map(function(g){ return '<button type="button" class="exlib-group' + (r.group===g.key?' is-active':'') + '" data-action="set-alt-group" data-group="' + esc(g.key) + '">' + esc(g.key) + '</button>'; }).join('') + '</div>';
+    }
+    html += '<div class="quick-add-row exlib-chips is-equip">' +
+        '<button type="button" class="quick-add-chip' + (!ui.altEquip?' is-active':'') + '" data-action="set-alt-equip" data-equip="">Tüm ekipman</button>' +
+        EX_EQUIP_FILTERS.filter(function(e){ return equipInPool[e]; }).map(function(e){ return '<button type="button" class="quick-add-chip' + (ui.altEquip===e?' is-active':'') + '" data-action="set-alt-equip" data-equip="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') +
+      '</div>';
+    if (!r.same.length && !r.near.length){
+      html += '<div class="empty-state">Bu ekipmanla bir alternatif yok. Başka bir ekipman seç.</div>';
+    }
+    if (r.same.length){
+      html += '<h3 class="ex-h">' + (r.sub ? 'Aynı kası çalıştıranlar' : esc(r.group) + ' hareketleri') + '</h3><div class="exlib-list">' + r.same.map(altRow).join('') + '</div>';
+    }
+    if (r.near.length){
+      html += '<h3 class="ex-h">Aynı bölgeden</h3><div class="exlib-list">' + r.near.map(altRow).join('') + '</div>';
     }
     html += '</div></div>';
     return html;
   }
+
   /* ---------- kas haritası ----------
      Çizimler body-map.js içinde (MIT, react-native-body-highlighter). */
   var BM_SKIN = { head:1, hair:1, hands:1, feet:1, ankles:1, knees:1 };
   /* haritadaki kas -> kütüphane bölgesi */
   var BM_REGION = {
-    front: { chest:'Göğüs', deltoids:'Omuz', biceps:'Biceps', abs:'Karın', obliques:'Karın', quadriceps:'Bacak', adductors:'Bacak', tibialis:'Bacak', calves:'Bacak', trapezius:'Omuz', triceps:'Biceps', forearm:'Biceps', neck:'Omuz' },
-    back:  { deltoids:'Arka Omuz', trapezius:'Trapez', 'upper-back':'Sırt', 'lower-back':'Sırt', triceps:'Triceps', forearm:'Triceps', gluteal:'Bacak', hamstring:'Bacak', adductors:'Bacak', calves:'Baldır', neck:'Trapez' }
+    front: { chest:'Göğüs', deltoids:'Omuz', biceps:'Kol', triceps:'Kol', forearm:'Kol', abs:'Karın', obliques:'Karın', quadriceps:'Bacak', adductors:'Bacak', tibialis:'Bacak', calves:'Bacak', trapezius:'Sırt', neck:'Sırt' },
+    back:  { deltoids:'Omuz', trapezius:'Sırt', 'upper-back':'Sırt', 'lower-back':'Sırt', neck:'Sırt', triceps:'Kol', forearm:'Kol', gluteal:'Bacak', hamstring:'Bacak', adductors:'Bacak', calves:'Bacak' }
   };
   /* rehberdeki Türkçe kas adı -> haritadaki kaslar ("*" iki yüzde, "front"/"back" tek yüzde) */
   var BM_LABEL = [
@@ -1520,6 +1665,7 @@
     [/trapez/, [['*','trapezius']]],
     [/kanat|orta sırt|sırt/, [['back','upper-back']]],
     [/bel/, [['back','lower-back']]],
+    [/yan karın/, [['front','obliques']]],
     [/karın/, [['front','abs'],['front','obliques']]],
     [/ön bacak|quadriceps/, [['front','quadriceps'],['front','adductors']]],
     [/arka bacak|hamstring/, [['back','hamstring']]],
@@ -1669,6 +1815,8 @@
       arrowUp:'<path d="M12 19V5M12 5l-6 6M12 5l6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       pause:'<rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor"/>',
       skip:'<path d="M5 5v14l9-7-9-7Z" fill="currentColor"/><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor"/>',
+      swap:'<path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      search:'<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
       undo:'<path d="M3 11h11a5 5 0 0 1 0 10h-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6 3 11l5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
     };
     return '<svg viewBox="0 0 24 24" class="' + (cls||'') + '" fill="none" aria-hidden="true" focusable="false">' + (paths[name]||'') + '</svg>';
@@ -1949,6 +2097,13 @@
     libraryOpen: false,
     libraryView: 'front',
     libraryRegion: null,
+    libraryGroup: 'Göğüs',
+    librarySub: null,
+    libraryEquip: null,
+    librarySearch: '',
+    altFor: null,
+    altEquip: null,
+    altGroup: null,
     compareOpen: false,
     compareTab: 'now',
     focusOpen: false,
@@ -2589,6 +2744,12 @@
     return out;
   }
   function guideFor(name){
+    var cg = curatedGuideFor(name);
+    if (cg) return cg;
+    var c = catalogFor(name);
+    return c ? { img:c.id, equipment:c.equipment, level:c.level, primary:c.primary, secondary:c.secondary, steps:c.steps, tips:c.tips } : null;
+  }
+  function curatedGuideFor(name){
     var g = window.EXERCISE_GUIDE || {};
     if (g[name]) return g[name];
     var lc = String(name||'').toLowerCase();
@@ -2629,7 +2790,7 @@
     var hist = exerciseHistory(name);
     var histRegion = regionForExercise(name);
     var html = '<div class="modal-overlay" data-action="close-exercise-history"><div class="modal modal-tall" data-action="modal-noop" role="dialog" aria-modal="true">' +
-      '<div class="modal-head"><div><div class="modal-title">' + esc(name) + '</div><div class="modal-sub">' + (histRegion ? esc(histRegion) : 'Hareket') + '</div></div>' +
+      '<div class="modal-head"><div><div class="modal-title">' + esc(name) + '</div><div class="modal-sub">' + (function(){ var inf = exInfo(name); return inf ? esc((inf.tr ? inf.tr + ', ' : '') + (inf.sub || inf.group || '')) : (histRegion ? esc(histRegion) : 'Hareket'); })() + '</div></div>' +
       '<button class="icon-btn" data-action="close-exercise-history">' + icon('close') + '</button></div>' +
       renderExerciseGuide(name);
     if (!hist.length){
@@ -2967,6 +3128,11 @@
     var root = document.getElementById('root');
     var content = ui.tab==='home' ? renderHomeContent() : ui.tab==='nutrition' ? renderNutritionContent() : ui.tab==='workout' ? renderWorkoutContent() : ui.tab==='agenda' ? renderAgendaContent() : renderCardioContent();
     var hideTopNav = (ui.tab === 'home' || ui.tab === 'agenda');
+    var modalScroll = {};
+    Array.prototype.forEach.call(root.querySelectorAll('.modal'), function(m){
+      var t = m.querySelector('.modal-title');
+      if (t) modalScroll[t.textContent] = m.scrollTop;
+    });
     root.innerHTML =
       '<div class="app-shell tab-' + ui.tab + '">' +
         renderHeader() +
@@ -2983,6 +3149,7 @@
         (ui.weightModalOpen ? renderWeightModal() : '') +
         (ui.measureModalOpen ? renderMeasureModal() : '') +
         (ui.libraryOpen ? renderLibraryModal() : '') +
+        (ui.altFor ? renderAlternativesModal() : '') +
         (ui.exerciseHistoryName ? renderExerciseHistoryModal(ui.exerciseHistoryName) : '') +
         (ui.compareOpen ? renderCompareModal() : '') +
         (ui.focusOpen ? renderFocusModal() : '') +
@@ -2990,6 +3157,10 @@
         renderAiFab() +
         (aiOpen ? renderAiModal() : '') +
       '</div>';
+    Array.prototype.forEach.call(root.querySelectorAll('.modal'), function(m){
+      var t = m.querySelector('.modal-title');
+      if (t && modalScroll[t.textContent]) m.scrollTop = modalScroll[t.textContent];
+    });
     renderHeaderStatus();
     labelIconButtons();
     saveUiState();
@@ -4002,7 +4173,7 @@
 
   /* ---------- Antrenman içeriği ---------- */
   function renderWorkoutContent(){
-    var libBtn = '<button type="button" class="btn btn-ghost btn-block" style="margin-bottom:10px" data-action="open-library">' + icon('bodyMap') + ' Hareket Kütüphanesi</button>';
+    var libBtn = '<button type="button" class="btn btn-ghost btn-block" style="margin-bottom:10px" data-action="open-library">' + icon('bodyMap') + ' Egzersizler</button>';
     if (ui.period === 'month') return libBtn + renderWorkoutMonth();
     if (ui.period === 'week') return libBtn + renderWorkoutWeekList();
     return libBtn + renderWorkoutDayList();
@@ -4333,11 +4504,14 @@
           if (peRegion) subParts.push(peRegion);
           if (pe.sets && pe.repMin && pe.repMax) subParts.push(pe.sets + '×' + pe.repMin + '-' + pe.repMax);
           if (pe.targetWeight) subParts.push('Hedef ' + pe.targetWeight + 'kg');
-          return '<button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + currentType + '">' +
+          var swapped = d.exercises.filter(function(ex){ return ex.sourcePlanId === pe.id && ex.name.toLowerCase() !== pe.name.toLowerCase(); })[0];
+          if (swapped) subParts.unshift('Bugün yerine: ' + esc(swapped.name));
+          return '<div class="plan-swap-row"><button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + currentType + '">' +
             '<span class="check-circle">' + icon('check') + '</span>' +
             '<div class="check-row-main"><div class="check-row-name">' + esc(pe.name) + '</div>' +
             (subParts.length ? '<div class="check-row-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
-          '</button>';
+          '</button>' +
+          '<button type="button" class="plan-swap" data-action="open-alternatives" data-key="' + key + '" data-planid="' + pe.id + '" data-name="' + esc(swapped ? swapped.name : pe.name) + '" aria-label="' + esc(pe.name) + ' yerine başka hareket seç">' + icon('swap') + '<span>Değiştir</span></button></div>';
         }).join('') + '</div>';
     }
     html += '<div class="section-title">Egzersizler</div>';
@@ -4352,7 +4526,7 @@
         var planEntry = (state.exercisePlans[currentType]||[]).filter(function(pe){ return pe.name.toLowerCase()===ex.name.toLowerCase(); })[0];
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
-        var regionNote = exRegion ? '<span class="region-tag">' + esc(exRegion) + '</span>' : '';
+        var regionNote = (exRegion ? '<span class="region-tag">' + esc(exRegion) + '</span>' : '') + (ex.swappedFrom ? '<span class="swap-note">' + esc(ex.swappedFrom) + ' yerine</span>' : '');
         var isActive = ex.id === activeExId;
         if (!isActive){
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
@@ -4362,6 +4536,7 @@
             '<div class="ex-card-summary">' + esc(summary) + '</div></div>' +
             '<div style="display:flex;align-items:center;gap:8px">' +
             '<span class="ex-card-collapse-hint">Devam et</span>' +
+            '<button class="del-btn" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
             '<button class="del-btn" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('trash') + '</button>' +
             '</div></div></div>';
         }
@@ -4392,6 +4567,7 @@
           }
         }
         return '<div class="ex-card"><div class="ex-card-head"><div><button type="button" class="ex-card-name" data-action="open-exercise-history" data-name="' + esc(ex.name) + '" style="background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit;font:inherit">' + esc(ex.name) + '</button> ' + regionNote + (targetNote ? '<div class="hint" style="margin-top:2px">' + targetNote + '</div>' : '') + histNote + analysisNote + '</div>' +
+          '<button class="del-btn" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
           '<button class="del-btn" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('trash') + '</button></div>' +
           (ex.sets.length ? ('<div class="set-head-row"><span></span><span>Tekrar</span><span>Kilo (kg)</span><span></span></div>' +
             ex.sets.map(function(s, i){
@@ -4864,9 +5040,19 @@
     document.body.appendChild(el);
     undoTimer = setTimeout(function(){ el.remove(); }, 6000);
   }
+  document.addEventListener('input', function(e){
+    if (!e.target || e.target.id !== 'exlib-search') return;
+    ui.librarySearch = e.target.value;
+    var box = document.getElementById('exlib-results');
+    if (box) box.innerHTML = renderLibraryList();
+    var f = document.querySelector('.exlib-filters');
+    if (f) f.classList.toggle('is-dim', !!ui.librarySearch.trim());
+  });
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
-    var closer = document.querySelector('.modal-overlay [data-action^="close"]');
+    var overlays = document.querySelectorAll('.modal-overlay');
+    var top = overlays[overlays.length - 1];
+    var closer = top && top.querySelector('[data-action^="close"]');
     if (closer) closer.click();
   });
 
@@ -5079,13 +5265,52 @@
     }
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
     if (action === 'close-exercise-history'){ ui.exerciseHistoryName = null; renderAll(); return; }
-    if (action === 'open-library'){ ui.libraryOpen = true; renderAll(); return; }
+    if (action === 'open-library'){ ui.libraryOpen = true; ui.librarySearch = ''; renderAll(); return; }
     if (action === 'close-library'){ ui.libraryOpen = false; ui.libraryRegion = null; renderAll(); return; }
     if (action === 'set-library-view'){ ui.libraryView = btn.getAttribute('data-view'); renderAll(); return; }
-    if (action === 'select-library-region'){
-      var slrRegion = btn.getAttribute('data-region');
-      ui.libraryRegion = (ui.libraryRegion === slrRegion) ? null : slrRegion;
+    if (action === 'select-library-region' || action === 'set-exlib-group'){
+      ui.libraryGroup = btn.getAttribute('data-region') || btn.getAttribute('data-group');
+      ui.librarySub = null; ui.librarySearch = '';
       renderAll(); return;
+    }
+    if (action === 'set-exlib-sub'){ ui.librarySub = btn.getAttribute('data-sub') || null; renderAll(); return; }
+    if (action === 'set-exlib-equip'){ ui.libraryEquip = btn.getAttribute('data-equip') || null; renderAll(); return; }
+    if (action === 'open-alternatives'){
+      ui.altFor = { key:btn.getAttribute('data-key'), planId:btn.getAttribute('data-planid'), exId:btn.getAttribute('data-exid'), name:btn.getAttribute('data-name') };
+      ui.altEquip = null; ui.altGroup = null;
+      renderAll(); return;
+    }
+    if (action === 'close-alternatives'){ ui.altFor = null; renderAll(); return; }
+    if (action === 'set-alt-equip'){ ui.altEquip = btn.getAttribute('data-equip') || null; renderAll(); return; }
+    if (action === 'set-alt-group'){ ui.altGroup = btn.getAttribute('data-group'); renderAll(); return; }
+    if (action === 'swap-exercise'){
+      var swA = ui.altFor; if (!swA) return;
+      var swName = btn.getAttribute('data-name');
+      var swDay = dayOf(swA.key);
+      var swSnap = JSON.stringify(swDay.exercises);
+      var swTarget = null, swFrom = swA.name;
+      if (swA.exId){
+        swTarget = swDay.exercises.filter(function(e){ return e.id === swA.exId; })[0];
+      } else if (swA.planId){
+        swTarget = swDay.exercises.filter(function(e){ return e.sourcePlanId === swA.planId; })[0];
+        var swPlan = null;
+        Object.keys(state.exercisePlans).forEach(function(t){ (state.exercisePlans[t]||[]).forEach(function(pe){ if (pe.id === swA.planId) swPlan = pe; }); });
+        if (swPlan) swFrom = swPlan.name;
+      }
+      if (swTarget && swTarget.sets.length === 0){
+        swTarget.swappedFrom = swTarget.swappedFrom || swTarget.name;
+        swTarget.name = swName;
+        if (swTarget.swappedFrom.toLowerCase() === swName.toLowerCase()) delete swTarget.swappedFrom;
+      } else {
+        swTarget = { id:newId(), name:swName, sets:[], swappedFrom:(swTarget ? swTarget.name : swFrom) };
+        if (swA.planId && !swDay.exercises.some(function(e){ return e.sourcePlanId === swA.planId; })) swTarget.sourcePlanId = swA.planId;
+        swDay.exercises.push(swTarget);
+      }
+      ui.activeExerciseId = swTarget.id;
+      ui.altFor = null; ui.exerciseHistoryName = null;
+      scheduleSave(); renderAll();
+      showUndoToast(swFrom + ' yerine ' + swName, function(){ swDay.exercises = JSON.parse(swSnap); scheduleSave(); renderAll(); });
+      return;
     }
     if (action === 'add-library-exercise-today'){
       var alName = btn.getAttribute('data-name');
@@ -5097,7 +5322,7 @@
         alDay.exercises.push(alExisting);
       }
       ui.activeExerciseId = alExisting.id;
-      ui.libraryOpen = false; ui.libraryRegion = null;
+      ui.libraryOpen = false; ui.libraryRegion = null; ui.exerciseHistoryName = null;
       ui.tab = 'workout'; ui.period = 'day'; ui.cursor = new Date();
       scheduleSave(); renderAll(); return;
     }
