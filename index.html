@@ -747,7 +747,7 @@
     --carb:#6B8FC2; --carb-soft:#E1E8F3;
     --push:#D9735F; --push-soft:#F5E0DA;
     --pull:#6B8FC2; --pull-soft:#E1E8F3;
-    --legs:#6FAF7E; --legs-soft:#E0EEE2;
+    --legs:#6FAF7E; --legs-soft:#E0EEE2; --steps:#3E9C9A;
     --upper:#C4A57E; --upper-soft:#F0E7DB;
     --rest:#9A958E; --rest-soft:#E5E2DD;
     --sleep:#7C9CC8; --sleep-soft:#E1E8F3;
@@ -771,7 +771,7 @@
     --carb:#94B1D8; --carb-soft:#232B36;
     --push:#E58C79; --push-soft:#3A2622;
     --pull:#94B1D8; --pull-soft:#232B36;
-    --legs:#86C094; --legs-soft:#243027;
+    --legs:#86C094; --legs-soft:#243027; --steps:#6CC3BF;
     --upper:#CDB290; --upper-soft:#352E25;
     --rest:#7F7A73; --rest-soft:#2D2B29;
     --sleep:#94B1D8; --sleep-soft:#232B36;
@@ -790,7 +790,7 @@
       --cal:#E58D55; --cal-soft:#3A2C22; --protein:#86C094; --protein-soft:#243027;
       --fat:#D9B060; --fat-soft:#37301F; --carb:#94B1D8; --carb-soft:#232B36;
       --push:#E58C79; --push-soft:#3A2622; --pull:#94B1D8; --pull-soft:#232B36;
-      --legs:#86C094; --legs-soft:#243027; --upper:#CDB290; --upper-soft:#352E25;
+      --legs:#86C094; --legs-soft:#243027; --steps:#6CC3BF; --upper:#CDB290; --upper-soft:#352E25;
       --rest:#7F7A73; --rest-soft:#2D2B29; --sleep:#94B1D8; --sleep-soft:#232B36;
       --good:#86C094; --bad:#E58C79; --xp1:#F1EFEB; --xp2:#F1EFEB;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 22px -12px rgba(0,0,0,.5);
@@ -1573,15 +1573,15 @@
   .st-card{ background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:16px; margin-bottom:12px; }
   .st-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .st-label{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim); font-weight:500; }
-  .st-label svg{ width:16px; height:16px; color:var(--legs); }
+  .st-label svg{ width:16px; height:16px; color:var(--steps); }
   .st-big{ font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1.05; margin-top:4px; font-variant-numeric:tabular-nums; }
   .st-goal{ font-size:13px; color:var(--text-faint); margin-top:4px; }
   .st-ring{ position:relative; width:88px; height:88px; flex:none; display:flex; align-items:center; justify-content:center; }
   .st-ring svg{ position:absolute; inset:0; width:100%; height:100%; }
   .st-ring-t{ fill:none; stroke:var(--surface-2); stroke-width:9; }
-  .st-ring-f{ fill:none; stroke:var(--legs); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .5s ease; }
+  .st-ring-f{ fill:none; stroke:var(--steps); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .5s ease; }
   .st-ring-n{ position:relative; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .st-ring-n svg{ position:static; width:26px; height:26px; color:var(--legs); }
+  .st-ring-n svg{ position:static; width:26px; height:26px; color:var(--steps); }
   .st-stats{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:16px 0 14px; }
   .st-stats div, .st-wstats div{ border:1px solid var(--border); border-radius:16px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
   .st-stats span, .st-wstats span{ font-size:11.5px; color:var(--text-dim); }
@@ -1600,6 +1600,10 @@
   .st-wstats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
   .st-goal-set{ margin-top:12px; }
   .st-goal-set summary{ font-size:13px; color:var(--text-dim); cursor:pointer; padding:4px 2px; }
+
+  /* Plan özet kutuları: dolu renkli ikon dairesi */
+  .ag-tile-ic{ width:34px; height:34px; border-radius:50%; background:var(--sc); color:var(--surface); }
+  .ag-tile-ic svg{ width:19px; height:19px; }
 </style>
 </head>
 <body>
@@ -3150,8 +3154,8 @@
 
   function icon(name, cls){
     var paths = {
-      food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 2v20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      dumbbell:'<rect x="2" y="7.5" width="3.4" height="9" rx="1.2" fill="currentColor"/><rect x="6" y="9.3" width="2.4" height="5.4" fill="currentColor"/><rect x="18.6" y="7.5" width="3.4" height="9" rx="1.2" fill="currentColor"/><rect x="15.6" y="9.3" width="2.4" height="5.4" fill="currentColor"/><rect x="7.7" y="10.9" width="8.6" height="2.2" rx="1.1" fill="currentColor"/>',
+      food:'<g fill="currentColor"><path d="M2.6 11.2h18.8c.3 0 .6.3.6.6 0 4.6-3.7 8.2-8.2 8.2h-3.6C5.7 20 2 16.4 2 11.8c0-.3.3-.6.6-.6Z" opacity=".4"/><rect x="2" y="10.2" width="20" height="2.2" rx="1.1"/><rect x="8" y="19.6" width="8" height="2.2" rx="1.1"/><path d="M12.6 10c.1-3.6 2.4-6.6 6.9-7.3-.1 4.3-2.9 7.1-6.9 7.3Z"/><path d="M11 10c-.2-2.6-2-4.6-5-4.9.1 2.8 2 4.7 5 4.9Z" opacity=".55"/></g>',
+      dumbbell:'<g fill="currentColor" transform="rotate(-45 12 12)"><rect x="1" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="4.4" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="16" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="20" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="7.6" y="10.8" width="8.8" height="2.4" rx="1.2"/></g>',
       chevronR:'<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       chevronL:'<path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       settings:'<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.5" fill="none"/>',
@@ -3160,10 +3164,10 @@
       close:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
       calendarDay:'<rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
       clipboard:'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M6 6h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
-      footprints:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M4 13h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+      footprints:'<g fill="currentColor"><g opacity=".45"><ellipse cx="7.2" cy="10.6" rx="3.1" ry="5" transform="rotate(-10 7.2 10.6)"/><ellipse cx="8.3" cy="18.7" rx="2.4" ry="2.3"/></g><ellipse cx="16.6" cy="6.4" rx="3" ry="4.7" transform="rotate(10 16.6 6.4)"/><ellipse cx="15.7" cy="14.3" rx="2.3" ry="2.2"/></g>',
       flame:'<path d="M8.5 14.5c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5c0-1.2-.5-2-1-3-1-2-.2-3.7 1.5-5.5.4 2 1.7 4 3.4 5.5 1.7 1.5 2.6 3.2 2.6 5 0 3.6-3.1 6.5-7 6.5s-7-2.9-7-6.5c0-1 .3-2 .8-2.7" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 9a5.5 5.5 0 0 1 8 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12 10.5l1.6-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-      pulse:'<path d="M2 12h4l2-7 4 14 3-9 2 4h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      pulse:'<path d="M12 20.6S2.8 15.2 2.8 8.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.2 2.5c0 6.3-9.2 11.7-9.2 11.7Z" fill="currentColor" opacity=".35"/><path d="M2 12.6h4.6l1.9-3.4 2.7 6.2 2.3-4.6 1.3 1.8H22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       home:'<path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       check:'<path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5L5 20.4a.6.6 0 0 1-1-.45V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><circle cx="8.3" cy="10.5" r="1.05" fill="currentColor"/><circle cx="12" cy="10.5" r="1.05" fill="currentColor"/><circle cx="15.7" cy="10.5" r="1.05" fill="currentColor"/>',
@@ -3198,9 +3202,9 @@
     var g1 = 'ha' + uid, g2 = 'hb' + uid;
     var iconPaths = {
       flame:'<path d="M8.5 14.5c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5c0-1.2-.5-2-1-3-1-2-.2-3.7 1.5-5.5.4 2 1.7 4 3.4 5.5 1.7 1.5 2.6 3.2 2.6 5 0 3.6-3.1 6.5-7 6.5s-7-2.9-7-6.5c0-1 .3-2 .8-2.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 2v20" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-      dumbbell:'<rect x="2" y="7.5" width="3.4" height="9" rx="1.2" fill="#fff"/><rect x="6" y="9.3" width="2.4" height="5.4" fill="#fff"/><rect x="18.6" y="7.5" width="3.4" height="9" rx="1.2" fill="#fff"/><rect x="15.6" y="9.3" width="2.4" height="5.4" fill="#fff"/><rect x="7.7" y="10.9" width="8.6" height="2.2" rx="1.1" fill="#fff"/>',
-      pulse:'<path d="M2 12h4l2-7 4 14 3-9 2 4h5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      food:'<g fill="#fff"><path d="M2.6 11.2h18.8c.3 0 .6.3.6.6 0 4.6-3.7 8.2-8.2 8.2h-3.6C5.7 20 2 16.4 2 11.8c0-.3.3-.6.6-.6Z" opacity=".4"/><rect x="2" y="10.2" width="20" height="2.2" rx="1.1"/><rect x="8" y="19.6" width="8" height="2.2" rx="1.1"/><path d="M12.6 10c.1-3.6 2.4-6.6 6.9-7.3-.1 4.3-2.9 7.1-6.9 7.3Z"/><path d="M11 10c-.2-2.6-2-4.6-5-4.9.1 2.8 2 4.7 5 4.9Z" opacity=".55"/></g>',
+      dumbbell:'<g fill="#fff" transform="rotate(-45 12 12)"><rect x="1" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="4.4" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="16" y="6.2" width="3.6" height="11.6" rx="1.6"/><rect x="20" y="8.2" width="3" height="7.6" rx="1.4" opacity=".45"/><rect x="7.6" y="10.8" width="8.8" height="2.4" rx="1.2"/></g>',
+      pulse:'<path d="M12 20.6S2.8 15.2 2.8 8.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.2 2.5c0 6.3-9.2 11.7-9.2 11.7Z" fill="#fff" opacity=".35"/><path d="M2 12.6h4.6l1.9-3.4 2.7 6.2 2.3-4.6 1.3 1.8H22" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
     };
     var rays = [];
     var rayCount = 10;
@@ -5827,7 +5831,7 @@
     past.forEach(function(d){ var v = stepsOf(keyForDate(d)); tot += v; if (v >= g) hit++; if (v && (!best || v > best.v)) best = { d:d, v:v }; });
     var avg = past.length ? Math.round(tot / past.length) : 0, streak = stepsStreak();
     html += '<section class="st-card st-week"><div class="st-wtitle">' + (scope === 'month' ? MONTHS[ui.cursor.getMonth()] + ' adımları' : 'Bu haftanın adımları') + '</div>' +
-      (scope !== 'month' ? weekBars({ days: days, val: stepsOf, goal: g, color: '--legs', unit: 'adım', selKey: key, label: 'Haftalık adım grafiği, günlük hedef ' + g }) : '') +
+      (scope !== 'month' ? weekBars({ days: days, val: stepsOf, goal: g, color: '--steps', unit: 'adım', selKey: key, label: 'Haftalık adım grafiği, günlük hedef ' + g }) : '') +
       '<div class="st-wstats">' +
         '<div><span>Günlük ortalama</span><b>' + avg.toLocaleString('tr-TR') + '</b></div>' +
         '<div><span>Toplam</span><b>' + tot.toLocaleString('tr-TR') + '</b><small>' + stepsKm(tot).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km, ' + stepsCalories(tot).toLocaleString('tr-TR') + ' kcal</small></div>' +
@@ -6196,7 +6200,7 @@
     return '<div class="ag-tiles">' +
       tile('workout', ti.colorVar, w.type === 'rest' && !w.done ? 'moon' : 'dumbbell', 'Antrenman', esc(wVal), w.done ? 1 : 0) +
       tile('nutrition', '--cal', 'food', 'Kalori', nt.cal.toLocaleString('tr-TR') + '<small> / ' + s.goalCalories.toLocaleString('tr-TR') + '</small>', calPct) +
-      (stepsOf(key) || !ct.durationMin ? tile('cardio', '--legs', 'footprints', 'Adım', stepsOf(key).toLocaleString('tr-TR') + (ct.durationMin ? '<small> +' + ct.durationMin + ' dk</small>' : ''), Math.min(1, stepsOf(key) / stepsGoal())) :
+      (stepsOf(key) || !ct.durationMin ? tile('cardio', '--steps', 'footprints', 'Adım', stepsOf(key).toLocaleString('tr-TR') + (ct.durationMin ? '<small> +' + ct.durationMin + ' dk</small>' : ''), Math.min(1, stepsOf(key) / stepsGoal())) :
         tile('cardio', '--carb', 'pulse', 'Kardiyo', ct.durationMin + '<small> dk</small>', Math.min(1, ct.durationMin / 30))) +
     '</div>';
   }
