@@ -1819,6 +1819,13 @@
   .wk-rulerwrap{ position:relative; }
   .wk-rulerwrap::after{ content:""; position:absolute; left:50%; top:0; width:3px; height:36px; margin-left:-1.5px; border-radius:0 0 3px 3px; background:var(--accent, #C8423B); pointer-events:none; }
   .wk-save em{ font-style:normal; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:20px; opacity:.75; margin-left:4px; }
+  .wk-modes{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:14px; background:var(--surface-2, #ECEAE6); margin:0 0 12px; }
+  .wk-mode{ appearance:none; border:0; background:transparent; color:var(--text-dim); font:600 14px sans-serif; font-family:inherit; padding:9px 4px; border-radius:10px; cursor:pointer; }
+  .wk-mode.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
+  .wk-mtag{ display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--surface-2, #ECEAE6); color:var(--text-dim); font:600 11.5px sans-serif; font-family:inherit; vertical-align:middle; white-space:nowrap; }
+  .wk-mtag.is-one{ background:rgba(214,120,40,.14); color:#9A4F12; } .wk-mtag.is-two{ background:rgba(40,110,200,.13); color:#1E5596; }
+  .wk-log-mode{ display:block; font-size:12px; font-weight:600; color:var(--text-faint); margin-top:2px; }
+
 </style>
 </head>
 <body>
@@ -4434,7 +4441,7 @@
         var delta = older ? weightDeltaBadge(best, older.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0)) : '';
         return '<div class="week-total-row">' +
           '<div><div class="week-total-label">' + wd + '</div><div class="week-total-date">' + h.dateObj.getDate() + ' ' + MONTHS[h.dateObj.getMonth()] + '</div></div>' +
-          '<div class="week-total-mid">' + h.sets.map(function(s){ return '<span class="mchip cal" style="margin:0 4px 4px 0">' + s.reps + '×' + s.weight + 'kg</span>'; }).join('') + '</div>' +
+          '<div class="week-total-mid">' + h.sets.map(function(s){ return '<span class="mchip cal" style="margin:0 4px 4px 0">' + s.reps + '×' + s.weight + 'kg' + (WK_MODES[s.mode] ? ' · ' + WK_MODES[s.mode].toLowerCase() : '') + '</span>'; }).join('') + '</div>' +
           '<div class="week-total-right"><div class="week-total-val">' + best + ' kg' + delta + '</div><div class="week-total-sub is-good">en iyi set</div></div>' +
         '</div>';
       }).join('') + '</div>';
@@ -6223,10 +6230,15 @@
   }
   /* antrenman girişi: tekrar şeridi + kilo cetveli */
   var WK_TICK = 12;
+  var WK_MODES = { std:'Standart', one:'Tek kol', two:'Çift kol' };
+  function wkModeTxt(m){ return WK_MODES[m] ? ' · ' + WK_MODES[m].toLowerCase() : ''; }
+  function wkModeTag(m){ return WK_MODES[m] ? '<span class="wk-mtag is-' + m + '">' + WK_MODES[m] + '</span>' : ''; }
   function wkSync(id){
     var r = document.getElementById('reps-' + id), w = document.getElementById('weight-' + id), sv = document.getElementById('wks-' + id), rv = document.getElementById('wkr-' + id);
     if (rv && r) rv.textContent = r.value;
-    if (sv && r && w) sv.textContent = r.value + ' × ' + (num(w.value, 0)) + ' kg';
+    var md = document.getElementById('mode-' + id);
+    if (sv && r && w) sv.textContent = r.value + ' × ' + (num(w.value, 0)) + ' kg' + (md ? wkModeTxt(md.value) : '');
+    var ml = document.getElementById('wkm-' + id); if (ml && md) ml.textContent = WK_MODES[md.value] || '';
   }
   function bindWorkoutInputs(){
     Array.prototype.forEach.call(document.querySelectorAll('.wk-ruler'), function(ru){
@@ -6449,7 +6461,7 @@
         var allDone = plannedSets && ex.sets.length >= plannedSets;
         if (!isActive){
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
-          var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg') : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
+          var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
           return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-exid="' + ex.id + '">' +
             exThumb(imgId, 'lib-ex-thumb wk-mini-img') +
             '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
@@ -6473,7 +6485,7 @@
         if (planEntry && planEntry.targetWeight) pills.push('<span class="wk-pill' + (maxToday >= planEntry.targetWeight ? ' is-good' : '') + '">Hedef ' + planEntry.targetWeight + ' kg' + (maxToday >= planEntry.targetWeight ? ' ✓' : '') + '</span>');
         if (ex.swappedFrom) pills.push('<span class="wk-pill">' + esc(ex.swappedFrom) + ' yerine</span>');
         var notes = '';
-        if (!lastSet && histPerf) notes += '<div class="wk-note"><span>Son sefer</span><b>' + histPerf.reps + ' × ' + histPerf.weight + ' kg</b>' + (suggestion ? '<span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b>' : '') + '</div>';
+        if (!lastSet && histPerf) notes += '<div class="wk-note"><span>Son sefer</span><b>' + histPerf.reps + ' × ' + histPerf.weight + ' kg' + (histPerf.mode ? ' ' + wkModeTag(histPerf.mode) : '') + '</b>' + (suggestion ? '<span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b>' : '') + '</div>';
         if (maxToday > 0){
           if (isNewPr) notes += '<div class="wk-pr">' + icon('trophy') + '<span>Yeni rekor! Önceki en iyi ' + prevBest.weight + ' kg</span></div>';
           var meta = [];
@@ -6499,24 +6511,28 @@
             (dots ? '<div class="wk-prog"><div class="wk-dots">' + dots + '</div><span>' + ex.sets.length + (plannedSets ? ' / ' + plannedSets : '') + ' set</span></div>' : '') +
             notes +
             (ex.sets.length ? '<div class="wk-sets">' + ex.sets.map(function(s, i){
-              return '<div class="wk-set' + (i === prFirstIdx ? ' is-pr' : '') + '"><span class="wk-set-no">' + (i+1) + '</span><span class="wk-set-v"><b>' + s.reps + '</b> tekrar</span><span class="wk-set-v"><b>' + s.weight + '</b> kg' + (i === prFirstIdx ? ' <span class="wk-set-pr">' + icon('trophy') + '</span>' : '') + '</span>' +
+              return '<div class="wk-set' + (i === prFirstIdx ? ' is-pr' : '') + '"><span class="wk-set-no">' + (i+1) + '</span><span class="wk-set-v"><b>' + s.reps + '</b> tekrar</span><span class="wk-set-v"><b>' + s.weight + '</b> kg' + wkModeTag(s.mode) + (i === prFirstIdx ? ' <span class="wk-set-pr">' + icon('trophy') + '</span>' : '') + '</span>' +
                 '<button class="wk-set-del" data-action="delete-set" data-key="' + key + '" data-exid="' + ex.id + '" data-setidx="' + i + '" aria-label="' + (i+1) + '. seti sil">' + icon('close') + '</button></div>';
             }).join('') + '</div>' : '') +
             (function(){
               var rv = num(prefillReps, 0) || 10, wv = num(prefillWeight, 0);
+              var mv = (ui.wkMode && ui.wkMode[ex.id]) || (lastSet && lastSet.mode) || (histPerf && histPerf.mode) || 'std';
+              var modeBtns = ['std','one','two'].map(function(m){ return '<button type="button" class="wk-mode' + (m === mv ? ' is-on' : '') + '" data-action="wk-mode" data-exid="' + ex.id + '" data-m="' + m + '" aria-pressed="' + (m === mv) + '">' + WK_MODES[m] + '</button>'; }).join('');
               var chips = ''; for (var r = 1; r <= 30; r++){ chips += '<button type="button" class="wk-rep' + (r === rv ? ' is-on' : '') + '" data-action="wk-reps" data-exid="' + ex.id + '" data-v="' + r + '">' + r + '</button>'; }
               var ticks = ''; for (var t = 0; t <= 120; t++){ var kg = t * 2.5; ticks += '<i class="' + (t % 4 === 0 ? 'is-major' : (t % 2 === 0 ? 'is-mid' : '')) + '">' + (t % 4 === 0 ? '<b>' + kg + '</b>' : '') + '</i>'; }
               return '<div class="wk-input">' +
-                '<div class="wk-log"><span class="wk-log-no">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' · ekstra' : '') + '</span>' +
+                '<div class="wk-log"><span class="wk-log-no">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' · ekstra' : '') + '<span class="wk-log-mode" id="wkm-' + ex.id + '">' + WK_MODES[mv] + '</span></span>' +
                   '<span class="wk-log-line"><span class="wk-log-v" id="wkr-' + ex.id + '">' + rv + '</span><small>tekrar</small><span class="wk-log-x">×</span>' +
                   '<input class="wk-log-v wk-log-in" type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + (wv || 0) + '" aria-label="Kilo"><small>kg</small></span></div>' +
+                '<input type="hidden" id="mode-' + ex.id + '" value="' + mv + '">' +
                 '<input type="hidden" id="reps-' + ex.id + '" value="' + rv + '">' +
                 '<div class="wk-field-l">Tekrar</div>' +
                 '<div class="wk-reps" data-exid="' + ex.id + '" role="group" aria-label="Tekrar sayısı">' + chips + '</div>' +
                 '<div class="wk-field-l">Kilo <span>cetveli kaydır ya da yukarıdaki sayıya dokun</span></div>' +
+                '<div class="wk-modes" role="group" aria-label="Kilo nasıl girildi">' + modeBtns + '</div>' +
                 '<div class="wk-rulerwrap"><div class="wk-ruler" data-exid="' + ex.id + '" data-v="' + wv + '"><div class="wk-ruler-in">' + ticks + '</div></div></div>' +
-                '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>Kaydet</span><em id="wks-' + ex.id + '">' + rv + ' × ' + (wv || 0) + ' kg</em></button>' +
-                (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg)</button>' : '') +
+                '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>Kaydet</span><em id="wks-' + ex.id + '">' + rv + ' × ' + (wv || 0) + ' kg' + wkModeTxt(mv) + '</em></button>' +
+                (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg' + wkModeTxt(lastSet.mode) + ')</button>' : '') +
               '</div>';
             })() +
           '</div>' +
@@ -7560,7 +7576,9 @@
       var reps = num(repsEl.value, NaN);
       var weight = num(weightEl.value, 0);
       if (!isFinite(reps) || reps <= 0){ repsEl.focus(); return; }
-      ex.sets.push({ reps:reps, weight:weight });
+      var modeEl = document.getElementById('mode-' + sexid);
+      var nset = { reps:reps, weight:weight }; if (modeEl && WK_MODES[modeEl.value]) nset.mode = modeEl.value;
+      ex.sets.push(nset);
       startRestTimer(ex.name);
       scheduleSave(); renderAll(); return;
     }
@@ -7570,6 +7588,13 @@
       var dsex = dsday.exercises.filter(function(x){ return x.id === dsexid; })[0];
       if (dsex) dsex.sets.splice(setIdx, 1);
       scheduleSave(); renderAll(); return;
+    }
+    if (action === 'wk-mode'){
+      var wmId = btn.getAttribute('data-exid'), wmV = btn.getAttribute('data-m'), wmIn = document.getElementById('mode-' + wmId);
+      if (wmIn) wmIn.value = wmV;
+      ui.wkMode = ui.wkMode || {}; ui.wkMode[wmId] = wmV;
+      Array.prototype.forEach.call(btn.parentNode.querySelectorAll('.wk-mode'), function(c){ c.classList.toggle('is-on', c === btn); c.setAttribute('aria-pressed', String(c === btn)); });
+      wkSync(wmId); return;
     }
     if (action === 'wk-reps'){
       var wrId = btn.getAttribute('data-exid'), wrIn = document.getElementById('reps-' + wrId);
@@ -7595,7 +7620,7 @@
       var rlEx = dayOf(rlKey).exercises.filter(function(x){ return x.id === rlExid; })[0];
       if (!rlEx || !rlEx.sets.length) return;
       var rlLast = rlEx.sets[rlEx.sets.length - 1];
-      rlEx.sets.push({ reps: rlLast.reps, weight: rlLast.weight });
+      var rlNew = { reps: rlLast.reps, weight: rlLast.weight }; if (rlLast.mode) rlNew.mode = rlLast.mode; rlEx.sets.push(rlNew);
       startRestTimer(rlEx.name);
       scheduleSave(); renderAll(); return;
     }
