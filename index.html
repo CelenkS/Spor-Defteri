@@ -1791,6 +1791,34 @@
   .wk-set-no{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:14px; }
   .wk-note b{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:600; font-size:17px; letter-spacing:.01em; }
   .rt2 .rt-val{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:32px; letter-spacing:.01em; line-height:1; }
+  /* antrenman girişi v3: set defteri satırı, tekrar şeridi, kilo cetveli */
+  .wk-log{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:2px 2px 12px; border-bottom:1px dashed var(--border); margin-bottom:12px; }
+  .wk-log-no{ font-size:13px; font-weight:600; color:var(--text-dim); }
+  .wk-log-line{ display:flex; align-items:baseline; gap:4px; }
+  .wk-log-v{ font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:40px; line-height:1; color:var(--text); font-variant-numeric:tabular-nums; }
+  .wk-log-line small{ font-size:13px; color:var(--text-dim); margin-right:2px; }
+  .wk-log-x{ font-size:20px; color:var(--text-faint); margin:0 6px 0 4px; }
+  .wk-log-in{ width:3.2ch; border:0; background:transparent; padding:0; text-align:right; border-bottom:2px solid transparent; }
+  .wk-log-in:focus{ outline:none; border-bottom-color:var(--ink, #1D1C1A); }
+  .wk-field-l{ font-size:12.5px; font-weight:600; color:var(--text-dim); margin:4px 2px 6px; }
+  .wk-field-l span{ font-weight:400; color:var(--text-faint); margin-left:6px; }
+  .wk-reps{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:2px 2px 6px; margin:0 -2px 8px; -webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); }
+  .wk-reps::-webkit-scrollbar{ display:none; }
+  .wk-rep{ flex:none; width:42px; height:48px; border:0; border-radius:12px; background:var(--surface-2,#ECEAE6); color:var(--text-dim); font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:600; font-size:21px; cursor:pointer; }
+  .wk-rep.is-on{ background:var(--ink,#1D1C1A); color:var(--bg); font-weight:700; }
+  .wk-ruler{ position:relative; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x mandatory; height:66px; border-radius:14px; background:var(--surface-2,#ECEAE6); -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); }
+  .wk-ruler::-webkit-scrollbar{ display:none; }
+  .wk-ruler-in{ display:flex; align-items:flex-start; height:100%; padding:0 50%; width:max-content; }
+  .wk-ruler-in i{ font-style:normal; position:relative; flex:none; width:12px; height:100%; scroll-snap-align:center; }
+  .wk-ruler-in i::before{ content:""; position:absolute; left:50%; top:0; width:1.5px; height:14px; margin-left:-.75px; background:color-mix(in srgb, var(--text) 30%, transparent); border-radius:0 0 2px 2px; }
+  .wk-ruler-in i.is-mid::before{ height:20px; }
+  .wk-ruler-in i.is-major::before{ height:28px; width:2px; background:color-mix(in srgb, var(--text) 60%, transparent); }
+  .wk-ruler-in i b{ position:absolute; left:50%; top:34px; transform:translateX(-50%); font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:600; font-size:15px; color:var(--text-dim); }
+  .wk-input{ position:relative; }
+  .wk-rulerwrap + .wk-save{ margin-top:14px; }
+  .wk-rulerwrap{ position:relative; }
+  .wk-rulerwrap::after{ content:""; position:absolute; left:50%; top:0; width:3px; height:36px; margin-left:-1.5px; border-radius:0 0 3px 3px; background:var(--accent, #C8423B); pointer-events:none; }
+  .wk-save em{ font-style:normal; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:20px; opacity:.75; margin-left:4px; }
 </style>
 </head>
 <body>
@@ -4764,6 +4792,7 @@
     if (ui.food) bindFoodInputs();
     bindAgendaInput();
     bindCardioInputs();
+    bindWorkoutInputs();
     bindBarTips();
   }
 
@@ -6192,6 +6221,30 @@
     var cal = cardioCalories(type, dur, dist), pace = cardioPace({ type:type, durationMin:dur, distanceKm:dist });
     return '≈ <b>' + cal.toLocaleString('tr-TR') + '</b> kcal' + (pace ? ', ' + pace : '');
   }
+  /* antrenman girişi: tekrar şeridi + kilo cetveli */
+  var WK_TICK = 12;
+  function wkSync(id){
+    var r = document.getElementById('reps-' + id), w = document.getElementById('weight-' + id), sv = document.getElementById('wks-' + id), rv = document.getElementById('wkr-' + id);
+    if (rv && r) rv.textContent = r.value;
+    if (sv && r && w) sv.textContent = r.value + ' × ' + (num(w.value, 0)) + ' kg';
+  }
+  function bindWorkoutInputs(){
+    Array.prototype.forEach.call(document.querySelectorAll('.wk-ruler'), function(ru){
+      if (ru._b) return; ru._b = 1;
+      var id = ru.getAttribute('data-exid'), w = document.getElementById('weight-' + id), raf = 0, lock = false;
+      function toPos(v){ ru.scrollLeft = Math.round(v / 2.5) * WK_TICK + WK_TICK / 2; }
+      toPos(num(ru.getAttribute('data-v'), 0));
+      ru.addEventListener('scroll', function(){
+        if (lock) return; if (raf) return;
+        raf = requestAnimationFrame(function(){ raf = 0; var v = Math.max(0, Math.round((ru.scrollLeft - WK_TICK / 2) / WK_TICK) * 2.5); if (w && num(w.value, -1) !== v){ w.value = v; wkSync(id); } });
+      }, { passive:true });
+      if (w) w.addEventListener('input', function(){ var v = num(w.value, NaN); if (isFinite(v)){ lock = true; toPos(v); setTimeout(function(){ lock = false; }, 250); } wkSync(id); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.wk-reps'), function(st){
+      if (st._b) return; st._b = 1;
+      var on = st.querySelector('.is-on'); if (on) st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2);
+    });
+  }
   function bindCardioInputs(){
     var du = document.getElementById('cd-dur'), di = document.getElementById('cd-dist'), es = document.getElementById('cd-est');
     if (!du || du._b) return; du._b = 1;
@@ -6449,21 +6502,23 @@
               return '<div class="wk-set' + (i === prFirstIdx ? ' is-pr' : '') + '"><span class="wk-set-no">' + (i+1) + '</span><span class="wk-set-v"><b>' + s.reps + '</b> tekrar</span><span class="wk-set-v"><b>' + s.weight + '</b> kg' + (i === prFirstIdx ? ' <span class="wk-set-pr">' + icon('trophy') + '</span>' : '') + '</span>' +
                 '<button class="wk-set-del" data-action="delete-set" data-key="' + key + '" data-exid="' + ex.id + '" data-setidx="' + i + '" aria-label="' + (i+1) + '. seti sil">' + icon('close') + '</button></div>';
             }).join('') + '</div>' : '') +
-            '<div class="wk-input">' +
-              '<div class="wk-input-h">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' (ekstra)' : '') + '</div>' +
-              '<div class="wk-steppers">' +
-                '<div class="wk-stp"><label for="reps-' + ex.id + '">Tekrar</label><div class="wk-stp-row">' +
-                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="-1" data-min="0" aria-label="Tekrar azalt">−</button>' +
-                  '<input type="text" inputmode="numeric" id="reps-' + ex.id + '" value="' + prefillReps + '">' +
-                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0" aria-label="Tekrar artır">+</button></div><span class="wk-stp-unit">tekrar</span></div>' +
-                '<div class="wk-stp"><label for="weight-' + ex.id + '">Kilo</label><div class="wk-stp-row">' +
-                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="-2.5" data-min="0" aria-label="Kilo azalt">−</button>' +
-                  '<input type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + prefillWeight + '" placeholder="0">' +
-                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0" aria-label="Kilo artır">+</button></div><span class="wk-stp-unit">kg</span></div>' +
-              '</div>' +
-              '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>' + nextNo + '. seti kaydet</span></button>' +
-              (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg)</button>' : '') +
-            '</div>' +
+            (function(){
+              var rv = num(prefillReps, 0) || 10, wv = num(prefillWeight, 0);
+              var chips = ''; for (var r = 1; r <= 30; r++){ chips += '<button type="button" class="wk-rep' + (r === rv ? ' is-on' : '') + '" data-action="wk-reps" data-exid="' + ex.id + '" data-v="' + r + '">' + r + '</button>'; }
+              var ticks = ''; for (var t = 0; t <= 120; t++){ var kg = t * 2.5; ticks += '<i class="' + (t % 4 === 0 ? 'is-major' : (t % 2 === 0 ? 'is-mid' : '')) + '">' + (t % 4 === 0 ? '<b>' + kg + '</b>' : '') + '</i>'; }
+              return '<div class="wk-input">' +
+                '<div class="wk-log"><span class="wk-log-no">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' · ekstra' : '') + '</span>' +
+                  '<span class="wk-log-line"><span class="wk-log-v" id="wkr-' + ex.id + '">' + rv + '</span><small>tekrar</small><span class="wk-log-x">×</span>' +
+                  '<input class="wk-log-v wk-log-in" type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + (wv || 0) + '" aria-label="Kilo"><small>kg</small></span></div>' +
+                '<input type="hidden" id="reps-' + ex.id + '" value="' + rv + '">' +
+                '<div class="wk-field-l">Tekrar</div>' +
+                '<div class="wk-reps" data-exid="' + ex.id + '" role="group" aria-label="Tekrar sayısı">' + chips + '</div>' +
+                '<div class="wk-field-l">Kilo <span>cetveli kaydır ya da yukarıdaki sayıya dokun</span></div>' +
+                '<div class="wk-rulerwrap"><div class="wk-ruler" data-exid="' + ex.id + '" data-v="' + wv + '"><div class="wk-ruler-in">' + ticks + '</div></div></div>' +
+                '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>Kaydet</span><em id="wks-' + ex.id + '">' + rv + ' × ' + (wv || 0) + ' kg</em></button>' +
+                (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg)</button>' : '') +
+              '</div>';
+            })() +
           '</div>' +
         '</div>';
       }).join('') + '</div>';
@@ -7515,6 +7570,12 @@
       var dsex = dsday.exercises.filter(function(x){ return x.id === dsexid; })[0];
       if (dsex) dsex.sets.splice(setIdx, 1);
       scheduleSave(); renderAll(); return;
+    }
+    if (action === 'wk-reps'){
+      var wrId = btn.getAttribute('data-exid'), wrIn = document.getElementById('reps-' + wrId);
+      if (wrIn) wrIn.value = btn.getAttribute('data-v');
+      Array.prototype.forEach.call(btn.parentNode.querySelectorAll('.wk-rep'), function(c){ c.classList.toggle('is-on', c === btn); });
+      wkSync(wrId); return;
     }
     if (action === 'step-input'){
       var targetId = btn.getAttribute('data-target');
