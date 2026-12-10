@@ -1049,6 +1049,48 @@
     .tab-home .tracker-grid:last-child{ grid-template-columns:repeat(2, minmax(0,1fr)); }
     .tab-home .ring-week{ gap:10px; }
   }
+
+  /* ========== hareket sayfası ========== */
+  .modal-tall{ max-height:92vh; }
+  .ex-guide{ margin-bottom:6px; }
+  .ex-anim{ position:relative; margin:0; border-radius:var(--r-card); overflow:hidden; background:#1D1C1A; aspect-ratio:3 / 2; }
+  .ex-anim img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .ex-f1{ animation:ex-swap 2.6s ease-in-out infinite; }
+  .ex-anim.is-paused .ex-f1{ animation-play-state:paused; }
+  @keyframes ex-swap{ 0%, 32%{ opacity:0; } 48%, 82%{ opacity:1; } 100%{ opacity:0; } }
+  .ex-anim-toggle{ position:absolute; right:10px; bottom:10px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(247,246,243,.92); color:#1D1C1A; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  .ex-anim-toggle svg{ width:16px; height:16px; }
+  .ex-anim-note{ position:absolute; left:10px; bottom:10px; right:60px; font-size:12px; color:#F7F6F3; background:rgba(29,28,26,.62); padding:6px 10px; border-radius:12px; }
+  .ex-facts{ display:flex; gap:6px; margin:12px 0 2px; flex-wrap:wrap; }
+  .ex-facts span{ font-size:13px; color:var(--text-dim); background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-ctrl); padding:6px 12px; }
+  .ex-h{ font-size:16px; font-weight:600; margin:22px 2px 10px; }
+  .ex-muscles{ display:flex; gap:14px; align-items:center; background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); padding:12px 14px; }
+  .ex-maps{ display:flex; gap:4px; flex:none; }
+  .ex-maps > div{ display:flex; flex-direction:column; align-items:center; font-size:11.5px; color:var(--text-faint); }
+  .ex-maps .bodymap-wrap{ width:70px; margin:0; padding:0; background:none; box-shadow:none; }
+  .ex-maps .bodymap-svg{ width:70px; height:auto; }
+  .bodymap-region.is-static{ cursor:default; pointer-events:none; }
+  .bodymap-region.is-primary{ fill:var(--c-orange-deep) !important; opacity:1 !important; }
+  .bodymap-region.is-secondary{ fill:color-mix(in srgb, var(--c-orange) 45%, var(--surface-2)) !important; opacity:1 !important; }
+  .ex-muscle-list{ margin:0; display:grid; gap:10px; min-width:0; }
+  .ex-muscle-list dt{ font-size:12.5px; color:var(--text-faint); display:flex; align-items:center; gap:7px; }
+  .ex-muscle-list dd{ margin:3px 0 0; font-size:15px; font-weight:500; }
+  .ex-key{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .ex-key.is-primary{ background:var(--c-orange-deep); }
+  .ex-key.is-secondary{ background:color-mix(in srgb, var(--c-orange) 45%, var(--surface-2)); }
+  .ex-steps, .ex-tips{ margin:0; padding:14px 16px 14px 34px; background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); display:grid; gap:9px; font-size:14.5px; line-height:1.45; max-width:72ch; }
+  .ex-steps li::marker{ color:var(--text-faint); font-weight:600; }
+  .ex-tips{ list-style:none; padding-left:16px; }
+  .ex-tips li{ padding-left:20px; position:relative; }
+  .ex-tips li::before{ content:''; position:absolute; left:2px; top:.55em; width:8px; height:8px; border-radius:50%; background:var(--c-pink); }
+  .ex-noguide{ margin:0 2px 12px; }
+  .ex-credit-link{ margin-left:auto; align-self:center; font-size:12px; color:var(--text-faint); text-decoration:none; }
+  .ex-credit-link:hover{ text-decoration:underline; }
+  .ex-credit{ font-size:12px; color:var(--text-faint); margin:14px 2px 0; }
+  .lib-ex-open{ display:flex; align-items:center; gap:12px; border:none; background:none; padding:0; text-align:left; color:inherit; cursor:pointer; font:inherit; }
+  .lib-ex-open > span{ display:flex; flex-direction:column; min-width:0; }
+  .lib-ex-thumb{ width:64px; height:43px; object-fit:cover; border-radius:10px; flex:none; background:var(--surface-2); }
+  @media (prefers-reduced-motion: reduce){ .ex-f1{ animation:none; opacity:0; } .ex-anim:not(.is-paused) .ex-f1{ animation:ex-swap 2.6s ease-in-out infinite !important; animation-duration:2.6s !important; animation-iteration-count:infinite !important; } }
 </style>
 </head>
 <body>
@@ -1059,6 +1101,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="ai-config.js"></script>
+<script src="exercise-guide.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -1437,7 +1480,9 @@
           var lst = exerciseLifetimeStats(n);
           var sub = lst.sessions ? (lst.sessions + ' seans, en iyi ' + lst.bestWeight + ' kg') : 'Henüz yapılmadı';
           return '<div class="check-row" style="cursor:default">' +
-            '<div class="check-row-main"><div class="check-row-name">' + esc(n) + '</div><div class="check-row-sub">' + esc(sub) + '</div></div>' +
+            '<button type="button" class="check-row-main lib-ex-open" data-action="open-exercise-history" data-name="' + esc(n) + '">' +
+              (guideFor(n) ? '<img class="lib-ex-thumb" src="exercises/' + guideFor(n).img + '-1.jpg" width="64" height="43" alt="" loading="lazy">' : '') +
+              '<span><span class="check-row-name">' + esc(n) + '</span><span class="check-row-sub">' + esc(sub) + '</span></span></button>' +
             '<button type="button" class="btn btn-ghost btn-sm" data-action="add-library-exercise-today" data-name="' + esc(n) + '">' + icon('plus') + ' Bugüne Ekle</button>' +
           '</div>';
         }).join('') + '</div>';
@@ -1446,8 +1491,12 @@
     html += '</div></div>';
     return html;
   }
-  function renderBodyMapSvg(view, sel){
+  function renderBodyMapSvg(view, sel, hl){
     function reg(name, pathD, cx, cy){
+      if (hl){
+        var lvl = hl[name];
+        return '<path d="' + pathD + '" class="bodymap-region is-static' + (lvl==='p' ? ' is-primary' : lvl==='s' ? ' is-secondary' : '') + '"></path>';
+      }
       var isSel = sel === name;
       return '<path d="' + pathD + '" class="bodymap-region' + (isSel?' is-active':'') + '" data-action="select-library-region" data-region="' + esc(name) + '"></path>';
     }
@@ -2493,12 +2542,49 @@
     });
     return out;
   }
+  function guideFor(name){
+    var g = window.EXERCISE_GUIDE || {};
+    if (g[name]) return g[name];
+    var lc = String(name||'').toLowerCase();
+    var k = Object.keys(g).filter(function(x){ return x.toLowerCase() === lc; })[0];
+    return k ? g[k] : null;
+  }
+  var exAnimPaused = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function renderExerciseGuide(name){
+    var g = guideFor(name);
+    if (!g) return '<p class="hint ex-noguide">Bu hareket için henüz rehber yok. Kendi eklediğin hareketlerde sadece geçmiş performans görünür.</p>';
+    var base = 'exercises/' + g.img;
+    var html = '<div class="ex-guide">' +
+      '<figure class="ex-anim' + (exAnimPaused ? ' is-paused' : '') + '">' +
+        '<img class="ex-f0" src="' + base + '-0.jpg" width="640" height="427" alt="' + esc(name) + ', başlangıç pozisyonu">' +
+        '<img class="ex-f1" src="' + base + '-1.jpg" width="640" height="427" alt="' + esc(name) + ', bitiş pozisyonu">' +
+        '<button type="button" class="ex-anim-toggle" data-action="toggle-ex-anim" aria-pressed="' + (!exAnimPaused) + '" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' +
+        (g.similar ? '<figcaption class="ex-anim-note">Görsel, makinedeki hareketin en yakın karşılığını gösteriyor.</figcaption>' : '') +
+      '</figure>' +
+      '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span><a class="ex-credit-link" href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Görsel: free-exercise-db</a></div>' +
+      '<h3 class="ex-h">Çalıştırdığı kaslar</h3>' +
+      '<div class="ex-muscles">' +
+        '<div class="ex-maps"><div>' + renderBodyMapSvg('front', null, g.regions) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, g.regions) + '<span>Arka</span></div></div>' +
+        '<dl class="ex-muscle-list">' +
+          '<div><dt><span class="ex-key is-primary"></span>Birincil</dt><dd>' + esc(g.primary.join(', ')) + '</dd></div>' +
+          (g.secondary.length ? '<div><dt><span class="ex-key is-secondary"></span>Yardımcı</dt><dd>' + esc(g.secondary.join(', ')) + '</dd></div>' : '') +
+        '</dl>' +
+      '</div>' +
+      '<h3 class="ex-h">Nasıl yapılır</h3>' +
+      '<ol class="ex-steps">' + g.steps.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<h3 class="ex-h">Dikkat et</h3>' +
+      '<ul class="ex-tips">' + g.tips.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      '<h3 class="ex-h">Geçmişin</h3>' +
+    '</div>';
+    return html;
+  }
   function renderExerciseHistoryModal(name){
     var hist = exerciseHistory(name);
     var histRegion = regionForExercise(name);
-    var html = '<div class="modal-overlay" data-action="close-exercise-history"><div class="modal" data-action="modal-noop">' +
-      '<div class="modal-head"><div><div class="modal-title">' + esc(name) + '</div><div class="modal-sub">' + (histRegion ? esc(histRegion) + ', ' : '') + 'Geçmiş performans</div></div>' +
-      '<button class="icon-btn" data-action="close-exercise-history">' + icon('close') + '</button></div>';
+    var html = '<div class="modal-overlay" data-action="close-exercise-history"><div class="modal modal-tall" data-action="modal-noop" role="dialog" aria-modal="true">' +
+      '<div class="modal-head"><div><div class="modal-title">' + esc(name) + '</div><div class="modal-sub">' + (histRegion ? esc(histRegion) : 'Hareket') + '</div></div>' +
+      '<button class="icon-btn" data-action="close-exercise-history">' + icon('close') + '</button></div>' +
+      renderExerciseGuide(name);
     if (!hist.length){
       html += '<div class="empty-state">Bu hareket için henüz set kaydı yok.</div>';
     } else {
@@ -2849,8 +2935,8 @@
         (ui.mealPlanOpen ? renderMealPlanModal() : '') +
         (ui.weightModalOpen ? renderWeightModal() : '') +
         (ui.measureModalOpen ? renderMeasureModal() : '') +
-        (ui.exerciseHistoryName ? renderExerciseHistoryModal(ui.exerciseHistoryName) : '') +
         (ui.libraryOpen ? renderLibraryModal() : '') +
+        (ui.exerciseHistoryName ? renderExerciseHistoryModal(ui.exerciseHistoryName) : '') +
         (ui.compareOpen ? renderCompareModal() : '') +
         (ui.focusOpen ? renderFocusModal() : '') +
         (ui.routinesOpen ? renderRoutinesModal() : '') +
@@ -4935,6 +5021,15 @@
     }
     if (action === 'toggle-home-macro'){ ui.homeMacroExpanded = !ui.homeMacroExpanded; renderAll(); return; }
     if (action === 'toggle-home-workout'){ ui.homeWorkoutExpanded = !ui.homeWorkoutExpanded; renderAll(); return; }
+    if (action === 'toggle-ex-anim'){
+      exAnimPaused = !exAnimPaused;
+      var exFig = btn.closest('.ex-anim');
+      if (exFig) exFig.classList.toggle('is-paused', exAnimPaused);
+      btn.setAttribute('aria-pressed', String(!exAnimPaused));
+      btn.setAttribute('aria-label', exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur');
+      btn.innerHTML = icon(exAnimPaused ? 'play' : 'pause');
+      return;
+    }
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
     if (action === 'close-exercise-history'){ ui.exerciseHistoryName = null; renderAll(); return; }
     if (action === 'open-library'){ ui.libraryOpen = true; renderAll(); return; }

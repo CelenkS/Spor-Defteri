@@ -235,3 +235,7 @@ yok — o taraf şimdilik elle giriş ile devam ediyor.
 `index.html` tek başına açılabilir; `firebase-config.js` boşsa uygulama
 sadece bu cihazdaki tarayıcı deposunu (localStorage) kullanarak çalışmaya
 devam eder (üstte "Bu cihazda" yazar).
+
+## Hareket sayfaları
+
+Antrenmanda ya da kütüphanede bir hareketin adına dokununca o hareketin sayfası açılır. Sayfada başlangıç ve bitiş karesi arasında dönen hareketli görsel, çalıştırdığı kaslar (ön ve arka vücut haritası), adım adım anlatım, dikkat edilecekler ve o hareketteki geçmişin yer alır. Görseller [free-exercise-db](https://github.com/yuhonas/free-exercise-db) projesinden alındı (kamu malı, Unlicense). Anlatımlar `exercise-guide.js` dosyasındadır.
