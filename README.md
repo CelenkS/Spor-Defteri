@@ -247,3 +247,12 @@ Antrenman sekmesindeki **Egzersizler** düğmesi 267 hareketlik kataloğu açar.
 Programdaki bir hareketin yanındaki **Değiştir** düğmesi, makine doluysa ya da bozuksa aynı kası çalıştıran alternatifleri listeler. Ekipmana göre süzüp birini seçince o gün programdaki hareketin yerine o yapılır; plan değişmez.
 
 Katalog `exercise-catalog.js` dosyasındadır. Çizimler ve özgün İngilizce metinler Everkinetic'ten (CC BY-SA 4.0) alındı; Türkçe çeviri ve sınıflandırma bu projede yapıldı ve aynı lisansla paylaşılır.
+
+## Beslenme ve besin veritabanı
+
+`food-db.js` içinde 689 besin var: çiğ ve pişmiş haller ayrı (et, tavuk, balık, süt ürünleri, tahıl, baklagil, sebze, meyve, yağ ve kuruyemiş, tatlı, içecek), ev yemekleri ve dışarıda yenen yemekler (pizza, döner, lahmacun, kebaplar, fast food). Değerler 100 g (içecekte 100 ml) başınadır ve USDA FoodData Central ile TürKomp'taki tipik değerlere dayanır. Ev ve restoran yemekleri ortalama tariflerden hesaplanmıştır, gerçek porsiyona göre değişebilir. Karbonhidrat etiketlerdeki gibi lifsiz değerdir.
+
+Yemek eklerken:
+- **Ara:** besini bul, gram ya da porsiyon seç, makrolar anında hesaplanır.
+- **Tarif:** malzemeleri yapıştır ("500 gr tavuk göğsü", "2 yemek kaşığı zeytinyağı", "1,5 su bardağı pirinç"). Her satır eşleşir ve listeden değiştirilebilir. Kaç porsiyon çıktığını ve kaçını yediğini gir; tarif kaydedilebilir.
+- **Dışarıda:** "3 dilim karışık pizza ve 1 kutu kola" gibi yaz. Önce veritabanındaki ortalamalarla hesaplanır, bulunamazsa ve asistan kuruluysa yapay zeka tahmini yapılır (tahmini diye işaretlenir).
