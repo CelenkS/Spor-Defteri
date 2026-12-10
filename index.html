@@ -1138,6 +1138,37 @@
   .undo-toast button{ white-space:nowrap; }
   .plan-swap:hover{ color:var(--text); }
   .swap-note{ display:inline-block; margin-left:6px; font-size:11.5px; color:var(--text-faint); background:var(--surface-2); border-radius:999px; padding:2px 8px; }
+
+  /* ---------- gün görselleri ---------- */
+  .hero-big{ text-shadow:none !important; }
+  .day-fig{ display:flex; align-items:flex-end; gap:2px; pointer-events:none; }
+  .day-fig img{ display:block; height:100%; width:auto; }
+  .quest-card{ position:relative; }
+  .quest-fig{ position:absolute !important; top:16px; right:14px; height:150px; }
+  .quest-card-tag, .quest-card-title, .quest-muscles{ margin-right:132px; }
+  .quest-card-chips{ margin-right:120px; }
+  .quest-muscles{ font-size:15px; color:var(--text-dim); margin-top:2px; margin-bottom:4px; }
+  .hero-card.has-day-fig{ min-height:170px; }
+  .hero-day-fig{ position:absolute !important; top:14px; right:14px; bottom:14px; height:auto; }
+  .hero-day-fig img{ height:100%; max-height:150px; }
+  .has-day-fig .hero-label, .has-day-fig .hero-day-title, .has-day-fig .hero-day-muscles{ margin-right:128px; }
+  .hero-day-title{ font-size:30px !important; margin-top:2px; text-shadow:none !important; filter:none !important; }
+  .hero-day-title::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--qc); margin-right:10px; vertical-align:middle; position:relative; top:-3px; }
+  .hero-day-muscles{ font-size:15px; color:var(--text-dim); margin-top:2px; }
+  .hero-day-foot{ display:flex; align-items:center; gap:12px; margin-top:16px; font-size:13.5px; color:var(--text-dim); position:relative; z-index:1; }
+  .day-icon-fig{ width:46px !important; height:62px !important; padding:3px 0; border-radius:12px; background:var(--surface-2); }
+  .row-fig{ height:56px; }
+  .week-plan-strip{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:5px; margin-bottom:6px; }
+  .week-plan-day{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; border:none; border-radius:16px; background:var(--surface); box-shadow:var(--shadow); padding:9px 2px 9px; font:inherit; color:var(--text); cursor:pointer; min-width:0; }
+  .week-plan-day.is-today{ box-shadow:0 0 0 2px var(--ink, #1D1C1A); }
+  .wpd-wd{ font-size:12px; color:var(--text-faint); }
+  .strip-fig{ height:68px; }
+  .strip-rest{ height:68px; display:flex; align-items:center; justify-content:center; color:var(--rest); }
+  .strip-rest svg{ width:18px; height:18px; }
+  .wpd-type{ font-size:11.5px; font-weight:600; color:var(--qc); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wpd-done{ position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%; background:var(--qc); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .wpd-done svg{ width:10px; height:10px; }
+  @media (max-width:360px){ .quest-fig{ height:120px; } .quest-card-tag, .quest-card-title, .quest-muscles{ margin-right:104px; } .has-day-fig .hero-label, .has-day-fig .hero-day-title, .has-day-fig .hero-day-muscles{ margin-right:104px; } }
 </style>
 </head>
 <body>
@@ -1718,6 +1749,104 @@
       '<path d="' + map.outline + '" class="bm-silhouette"></path>' +
       shapes +
     '</svg></div>';
+  }
+
+  /* ---------- gün görselleri: o günün programındaki kaslar ---------- */
+  var DAY_TYPE_PRESET = {
+    push: { primary:['Göğüs','Ön omuz','Triceps'], secondary:[] },
+    pull: { primary:['Kanat (latissimus)','Orta sırt','Biceps'], secondary:['Arka omuz','Trapez'] },
+    legs: { primary:['Ön bacak (quadriceps)','Arka bacak (hamstring)','Kalça'], secondary:['Baldır'] },
+    upper:{ primary:['Göğüs','Kanat (latissimus)','Omuz'], secondary:['Biceps','Triceps'] }
+  };
+  /* kas adı -> kısa gösterim adı */
+  var MUSCLE_SHORT = [
+    [/göğüs/,'Göğüs'], [/omuz/,'Omuz'], [/triceps/,'Triceps'], [/biceps|brakiyalis/,'Biceps'], [/ön kol/,'Ön kol'],
+    [/kanat|orta sırt|sırt/,'Sırt'], [/trapez/,'Trapez'], [/bel/,'Bel'], [/karın/,'Karın'],
+    [/ön bacak|quadriceps/,'Ön bacak'], [/arka bacak|hamstring/,'Arka bacak'], [/kalça/,'Kalça'], [/baldır/,'Baldır']
+  ];
+  function shortMuscle(label){
+    var t = String(label).toLocaleLowerCase('tr');
+    for (var i=0;i<MUSCLE_SHORT.length;i++) if (MUSCLE_SHORT[i][0].test(t)) return MUSCLE_SHORT[i][1];
+    return null;
+  }
+  function dayTypeMuscles(type){
+    var plan = (state.exercisePlans && state.exercisePlans[type]) || [];
+    var prim = [], sec = [], count = {};
+    plan.forEach(function(pe){
+      var g = guideFor(pe.name);
+      if (!g) return;
+      (g.primary||[]).forEach(function(m){ prim.push(m); var s = shortMuscle(m); if (s) count[s] = (count[s]||0) + 2; });
+      (g.secondary||[]).forEach(function(m){ sec.push(m); var s = shortMuscle(m); if (s) count[s] = (count[s]||0) + 1; });
+    });
+    if (!prim.length && DAY_TYPE_PRESET[type]){
+      prim = DAY_TYPE_PRESET[type].primary; sec = DAY_TYPE_PRESET[type].secondary;
+      prim.forEach(function(m){ var s = shortMuscle(m); if (s) count[s] = (count[s]||0) + 2; });
+    }
+    var names = Object.keys(count).sort(function(a,b){ return count[b] - count[a]; });
+    var top = names.filter(function(n){ return count[n] >= 2; }).slice(0, 4);
+    return { hl: muscleHighlights({ primary:prim, secondary:sec }), names: top };
+  }
+  function musclesText(type){
+    var n = dayTypeMuscles(type).names;
+    if (!n.length) return '';
+    return n.map(function(x, i){ return i ? x.toLocaleLowerCase('tr') : x; }).join(', ');
+  }
+  function hexToRgb(h){ h = String(h).trim().replace('#',''); if (h.length===3) h = h.replace(/./g,'$&$&'); var n = parseInt(h,16); return isNaN(n) ? [150,150,150] : [n>>16&255, n>>8&255, n&255]; }
+  function mixHex(a, b, t){ var x = hexToRgb(a), y = hexToRgb(b); return 'rgb(' + [0,1,2].map(function(i){ return Math.round(x[i]*(1-t) + y[i]*t); }).join(',') + ')'; }
+  var figUrlCache = {};
+  /* bağımsız SVG (img olarak kullanılır, sayfa değişkenlerini görmez, bu yüzden renkler hesaplanıp yazılır) */
+  function dayFigureUrl(type, view){
+    if (!window.BODY_MAP || !window.Blob || !window.URL) return '';
+    var cs = getComputedStyle(document.documentElement);
+    function v(n){ return cs.getPropertyValue(n).trim(); }
+    var col = { body:v('--bm-body'), line:v('--bm-line'), muscle:v('--bm-muscle'), skin:v('--bm-skin'), c:v('--' + type) || '#D9735F' };
+    var mus = dayTypeMuscles(type);
+    var key = type + '|' + view + '|' + JSON.stringify(col) + '|' + JSON.stringify(mus.hl[view]);
+    if (figUrlCache[key]) return figUrlCache[key];
+    var map = window.BODY_MAP[view], hl = mus.hl[view];
+    var p1 = mixHex(col.c, '#ffffff', .12), p2 = mixHex(col.c, '#000000', .22), sc = mixHex(col.c, col.muscle, .55);
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + map.viewBox + '">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="' + p1 + '"/><stop offset="1" stop-color="' + p2 + '"/></linearGradient>' +
+      '<pattern id="f" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 0V9" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></pattern></defs>' +
+      '<path d="' + map.outline + '" fill="' + col.body + '" stroke="' + col.line + '" stroke-width="3" stroke-linejoin="round"/>';
+    Object.keys(map.parts).forEach(function(slug){
+      var lvl = hl[slug];
+      var fill = BM_SKIN[slug] ? col.skin : lvl === 'p' ? 'url(#g)' : lvl === 's' ? sc : col.muscle;
+      map.parts[slug].forEach(function(d){
+        out += '<path d="' + d + '" fill="' + fill + '"' + (BM_SKIN[slug] ? '' : ' stroke="' + col.body + '" stroke-width="2.5" stroke-linejoin="round"') + '/>';
+        if (lvl) out += '<path d="' + d + '" fill="url(#f)"/>';
+      });
+    });
+    out += '</svg>';
+    var url = URL.createObjectURL(new Blob([out], { type:'image/svg+xml' }));
+    figUrlCache[key] = url;
+    return url;
+  }
+  function primaryView(type){
+    var hl = dayTypeMuscles(type).hl, n = { front:0, back:0 };
+    ['front','back'].forEach(function(v){ Object.keys(hl[v]).forEach(function(k){ n[v] += hl[v][k] === 'p' ? 2 : 1; }); });
+    return n.back > n.front ? 'back' : 'front';
+  }
+  function dayFigure(type, cls, single){
+    if (!type || type === 'rest' || !DAY_TYPE_PRESET[type]) return '';
+    var views = single ? [primaryView(type)] : ['front','back'];
+    var urls = views.map(function(v){ return dayFigureUrl(type, v); });
+    if (!urls[0]) return '';
+    var txt = musclesText(type);
+    return '<div class="day-fig ' + (cls||'') + '" role="img" aria-label="' + esc(typeInfo(type).label + ' günü' + (txt ? ', çalışan kaslar: ' + txt : '')) + '">' +
+      urls.map(function(u){ return '<img src="' + u + '" alt="" width="60" height="120">'; }).join('') + '</div>';
+  }
+  function renderWeekPlanStrip(){
+    var days = currentWeekDays(), tk = todayKey();
+    return '<div class="section-title">Bu Haftanın Programı</div><div class="week-plan-strip">' + days.map(function(d){
+      var key = keyForDate(d), sm = dayWorkoutSummary(d), ti = typeInfo(sm.type);
+      var fig = sm.type !== 'rest' ? dayFigure(sm.type, 'strip-fig', true) : '<div class="strip-rest">' + icon('moon') + '</div>';
+      return '<button type="button" class="week-plan-day' + (key===tk ? ' is-today' : '') + (sm.done ? ' is-done' : '') + '" style="--qc:var(' + ti.colorVar + ');--qc-soft:var(' + ti.softVar + ')" data-action="open-day" data-key="' + key + '" aria-label="' + esc(WEEKDAYS_FULL[d.getDay()] + ', ' + ti.label + (sm.done ? ', tamamlandı' : '')) + '">' +
+        '<span class="wpd-wd">' + WEEKDAYS_SHORT[d.getDay()] + '</span>' + fig +
+        '<span class="wpd-type">' + esc(sm.type === 'rest' ? 'İzin' : ti.short) + '</span>' +
+        (sm.done ? '<span class="wpd-done">' + icon('check') + '</span>' : '') +
+      '</button>';
+    }).join('') + '</div>';
   }
 
   /* ---------- yardımcılar ---------- */
@@ -4112,7 +4241,8 @@
     } else {
       var s = dayWorkoutSummary(dateObj);
       var ti = typeInfo(s.type);
-      iconHtml = '<div class="day-icon" style="background:var(' + (s.type==='rest' ? '--rest-soft' : (s.done ? ti.softVar : '--surface-3')) + ');color:var(' + (s.type==='rest' ? '--rest' : (s.done ? ti.colorVar : '--text-faint')) + ')">' + icon('dumbbell') + '</div>';
+      var rowFig = s.type !== 'rest' ? dayFigure(s.type, 'row-fig', true) : '';
+      iconHtml = rowFig ? ('<div class="day-icon day-icon-fig">' + rowFig + '</div>') : s.type === 'rest' ? '<div class="day-icon" style="background:var(--rest-soft);color:var(--rest)">' + icon('moon') + '</div>' : '<div class="day-icon" style="background:var(' + (s.type==='rest' ? '--rest-soft' : (s.done ? ti.softVar : '--surface-3')) + ');color:var(' + (s.type==='rest' ? '--rest' : (s.done ? ti.colorVar : '--text-faint')) + ')">' + icon('dumbbell') + '</div>';
       midHtml = '<span class="day-type-badge" style="background:var(' + ti.softVar + ');color:var(' + ti.colorVar + ')"><span class="dot" style="background:var(' + ti.colorVar + ')"></span>' + ti.label + '</span>' +
         (s.type!=='rest' ? ('<div class="day-mid-sub">' + (s.done ? (s.setCount + ' set, ' + s.volume.toLocaleString('tr-TR') + ' kg hacim') : 'Henüz işlenmedi') + '</div>') : '');
       rightHtml = s.type==='rest' ? '<div class="day-right-val is-empty">—</div>' : ('<div class="day-check' + (s.done?' is-done':'') + '"' + (s.done ? (' style="background:var(' + ti.colorVar + ')"') : '') + '>' + (s.done ? icon('check') : '') + '</div>');
@@ -4188,11 +4318,14 @@
     if (scope === 'day'){
       var s0 = dayWorkoutSummary(days[0]);
       var ti0 = typeInfo(s0.type);
-      return '<div class="hero-card">' + heroArt('dumbbell','hwk1',ti0.colorVar,ti0.colorVar) +
-        '<div class="hero-top"><div><div class="hero-label">' + label + '</div>' +
-        '<div class="hero-big" style="font-size:22px">' + ti0.label + '</div></div>' +
-        '<div class="hero-pill">' + (s0.type==='rest' ? 'Dinlenme' : (s0.done ? 'Tamamlandı' : 'Bekliyor')) + '</div></div>' +
-        (s0.type!=='rest' ? ('<div class="hero-foot"><span>' + s0.setCount + ' set</span><span>' + s0.volume.toLocaleString('tr-TR') + ' kg hacim</span></div>') : '') +
+      var fig0 = dayFigure(s0.type, 'hero-day-fig');
+      var mt0 = s0.type !== 'rest' ? musclesText(s0.type) : 'Kaslar toparlanıyor';
+      return '<div class="hero-card' + (fig0 ? ' has-day-fig' : '') + '" style="--qc:var(' + ti0.colorVar + ')">' + fig0 +
+        '<div class="hero-label">' + label + '</div>' +
+        '<div class="hero-big hero-day-title">' + ti0.label + '</div>' +
+        (mt0 ? '<div class="hero-day-muscles">' + esc(mt0) + '</div>' : '') +
+        '<div class="hero-day-foot"><span class="hero-pill">' + (s0.type==='rest' ? 'Dinlenme' : (s0.done ? 'Tamamlandı' : 'Bekliyor')) + '</span>' +
+        (s0.type!=='rest' ? ('<span>' + s0.setCount + ' set, ' + s0.volume.toLocaleString('tr-TR') + ' kg</span>') : '') + '</div>' +
       '</div>';
     }
 
@@ -4278,6 +4411,7 @@
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
     var weeks = getMonthWeeks(y, m);
     var html = renderWorkoutSummary('week');
+    html += renderWeekPlanStrip();
     html += regionChipsHtml();
     html += '<div class="section-title">Haftalara Göre</div><div class="list">';
     var selRegion = ui.selectedRegion;
