@@ -1819,6 +1819,7 @@
   .wk-rulerwrap{ position:relative; }
   .wk-rulerwrap::after{ content:""; position:absolute; left:50%; top:0; width:3px; height:36px; margin-left:-1.5px; border-radius:0 0 3px 3px; background:var(--accent, #C8423B); pointer-events:none; }
   .wk-save em{ font-style:normal; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:20px; opacity:.75; margin-left:4px; }
+  .wk-modes.wk-modes-old{ margin:14px 0 0; }
   .wk-modes{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:14px; background:var(--surface-2, #ECEAE6); margin:0 0 12px; }
   .wk-mode{ appearance:none; border:0; background:transparent; color:var(--text-dim); font:600 14px sans-serif; font-family:inherit; padding:9px 4px; border-radius:10px; cursor:pointer; }
   .wk-mode.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
@@ -6515,25 +6516,25 @@
                 '<button class="wk-set-del" data-action="delete-set" data-key="' + key + '" data-exid="' + ex.id + '" data-setidx="' + i + '" aria-label="' + (i+1) + '. seti sil">' + icon('close') + '</button></div>';
             }).join('') + '</div>' : '') +
             (function(){
-              var rv = num(prefillReps, 0) || 10, wv = num(prefillWeight, 0);
               var mv = (ui.wkMode && ui.wkMode[ex.id]) || (lastSet && lastSet.mode) || (histPerf && histPerf.mode) || 'std';
               var modeBtns = ['std','one','two'].map(function(m){ return '<button type="button" class="wk-mode' + (m === mv ? ' is-on' : '') + '" data-action="wk-mode" data-exid="' + ex.id + '" data-m="' + m + '" aria-pressed="' + (m === mv) + '">' + WK_MODES[m] + '</button>'; }).join('');
-              var chips = ''; for (var r = 1; r <= 30; r++){ chips += '<button type="button" class="wk-rep' + (r === rv ? ' is-on' : '') + '" data-action="wk-reps" data-exid="' + ex.id + '" data-v="' + r + '">' + r + '</button>'; }
-              var ticks = ''; for (var t = 0; t <= 120; t++){ var kg = t * 2.5; ticks += '<i class="' + (t % 4 === 0 ? 'is-major' : (t % 2 === 0 ? 'is-mid' : '')) + '">' + (t % 4 === 0 ? '<b>' + kg + '</b>' : '') + '</i>'; }
               return '<div class="wk-input">' +
-                '<div class="wk-log"><span class="wk-log-no">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' · ekstra' : '') + '<span class="wk-log-mode" id="wkm-' + ex.id + '">' + WK_MODES[mv] + '</span></span>' +
-                  '<span class="wk-log-line"><span class="wk-log-v" id="wkr-' + ex.id + '">' + rv + '</span><small>tekrar</small><span class="wk-log-x">×</span>' +
-                  '<input class="wk-log-v wk-log-in" type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + (wv || 0) + '" aria-label="Kilo"><small>kg</small></span></div>' +
-                '<input type="hidden" id="mode-' + ex.id + '" value="' + mv + '">' +
-                '<input type="hidden" id="reps-' + ex.id + '" value="' + rv + '">' +
-                '<div class="wk-field-l">Tekrar</div>' +
-                '<div class="wk-reps" data-exid="' + ex.id + '" role="group" aria-label="Tekrar sayısı">' + chips + '</div>' +
-                '<div class="wk-field-l">Kilo <span>cetveli kaydır ya da yukarıdaki sayıya dokun</span></div>' +
-                '<div class="wk-modes" role="group" aria-label="Kilo nasıl girildi">' + modeBtns + '</div>' +
-                '<div class="wk-rulerwrap"><div class="wk-ruler" data-exid="' + ex.id + '" data-v="' + wv + '"><div class="wk-ruler-in">' + ticks + '</div></div></div>' +
-                '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>Kaydet</span><em id="wks-' + ex.id + '">' + rv + ' × ' + (wv || 0) + ' kg' + wkModeTxt(mv) + '</em></button>' +
-                (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg' + wkModeTxt(lastSet.mode) + ')</button>' : '') +
-              '</div>';
+              '<div class="wk-input-h">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' (ekstra)' : '') + '</div>' +
+              '<div class="wk-steppers">' +
+                '<div class="wk-stp"><label for="reps-' + ex.id + '">Tekrar</label><div class="wk-stp-row">' +
+                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="-1" data-min="0" aria-label="Tekrar azalt">−</button>' +
+                  '<input type="text" inputmode="numeric" id="reps-' + ex.id + '" value="' + prefillReps + '">' +
+                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0" aria-label="Tekrar artır">+</button></div><span class="wk-stp-unit">tekrar</span></div>' +
+                '<div class="wk-stp"><label for="weight-' + ex.id + '">Kilo</label><div class="wk-stp-row">' +
+                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="-2.5" data-min="0" aria-label="Kilo azalt">−</button>' +
+                  '<input type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + prefillWeight + '" placeholder="0">' +
+                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0" aria-label="Kilo artır">+</button></div><span class="wk-stp-unit">kg</span></div>' +
+              '</div>' +
+              '<input type="hidden" id="mode-' + ex.id + '" value="' + mv + '">' +
+              '<div class="wk-modes wk-modes-old" role="group" aria-label="Kilo nasıl girildi">' + modeBtns + '</div>' +
+              '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>' + nextNo + '. seti kaydet</span></button>' +
+              (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg' + wkModeTxt(lastSet.mode) + ')</button>' : '') +
+            '</div>';
             })() +
           '</div>' +
         '</div>';
