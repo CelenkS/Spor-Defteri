@@ -1886,6 +1886,17 @@
   .wk-hs.is-best b{ color:var(--text); font-weight:700; }
   .wk-hs i{ font-style:normal; font-size:11px; font-weight:600; color:var(--text-faint); }
 
+  .wk-hist{ padding:0; }
+  .wk-hist-tog{ display:flex; width:100%; align-items:center; gap:10px; border:0; background:transparent; padding:12px 14px; text-align:left; cursor:pointer; color:var(--text); font-family:inherit; }
+  .wk-hist-t{ flex:1; min-width:0; font-size:14px; font-weight:600; }
+  .wk-hist-t small{ display:block; font-size:12.5px; font-weight:500; color:var(--text-dim); margin-top:2px; }
+  .wk-hist-chev{ flex:none; width:28px; height:28px; border-radius:50%; background:var(--surface); display:grid; place-items:center; color:var(--text-dim); }
+  .wk-hist-chev svg{ width:15px; height:15px; transform:rotate(90deg); transition:transform .2s; }
+  .wk-hist.is-open .wk-hist-chev svg{ transform:rotate(-90deg); }
+  .wk-hist-body{ display:none; padding:0 12px 4px; }
+  .wk-hist.is-open .wk-hist-body{ display:block; }
+  .wk-hist-all{ display:block; width:100%; border:0; background:transparent; color:var(--text); font:600 13px sans-serif; font-family:inherit; padding:10px 0 8px; cursor:pointer; border-top:1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+
 </style>
 </head>
 <body>
@@ -6559,7 +6570,14 @@
         var notes = '';
         var pastSess = exerciseHistory(ex.name, key).slice(0, 4);
         if (pastSess.length){
-          notes += '<div class="wk-hist"><div class="wk-hist-h"><span>Önceki antrenmanlar</span><button type="button" data-action="open-exercise-history" data-name="' + esc(ex.name) + '">Tümü</button></div>' +
+          var hOpen = !!(ui.wkHistOpen && ui.wkHistOpen[ex.id]);
+          var lastS = pastSess[0], lastAgo = Math.round((parseKey(key) - lastS.dateObj) / 86400000);
+          var lastBest = lastS.sets.reduce(function(a, st){ return num(st.weight) > num(a.weight) ? st : a; }, lastS.sets[0]);
+          notes += '<div class="wk-hist' + (hOpen ? ' is-open' : '') + '">' +
+            '<button type="button" class="wk-hist-tog" data-action="wk-hist-toggle" data-exid="' + ex.id + '" aria-expanded="' + hOpen + '">' +
+              '<span class="wk-hist-t">Önceki antrenmanlar<small>Son sefer ' + (lastAgo === 1 ? 'dün' : lastAgo + ' gün önce') + ': ' + lastS.sets.length + ' set, en iyi ' + lastBest.reps + ' × ' + lastBest.weight + ' kg' + wkModeTxt(lastBest.mode) + '</small></span>' +
+              '<span class="wk-hist-chev">' + icon('chevronR') + '</span></button>' +
+            '<div class="wk-hist-body">' +
             pastSess.map(function(h){
               var best = h.sets.reduce(function(mx, st){ return Math.max(mx, num(st.weight)); }, 0);
               var ago = Math.round((parseKey(key) - h.dateObj) / 86400000);
@@ -6567,7 +6585,9 @@
                 '<div class="wk-hist-sets">' + h.sets.map(function(st){
                   return '<span class="wk-hs' + (num(st.weight) === best && best > 0 ? ' is-best' : '') + '"><b>' + st.reps + '×' + st.weight + '</b>' + (st.mode === 'one' ? '<i>tek</i>' : st.mode === 'two' ? '<i>çift</i>' : '') + '</span>';
                 }).join('') + '</div></div>';
-            }).join('') + '</div>';
+            }).join('') +
+            '<button type="button" class="wk-hist-all" data-action="open-exercise-history" data-name="' + esc(ex.name) + '">Tüm geçmişi gör</button>' +
+            '</div></div>';
         }
         if (!lastSet && suggestion) notes += '<div class="wk-note"><span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b></div>';
         if (maxToday > 0){
@@ -7720,6 +7740,12 @@
       var dsex = dsday.exercises.filter(function(x){ return x.id === dsexid; })[0];
       if (dsex) dsex.sets.splice(setIdx, 1);
       scheduleSave(); renderAll(); return;
+    }
+    if (action === 'wk-hist-toggle'){
+      var whId = btn.getAttribute('data-exid'); ui.wkHistOpen = ui.wkHistOpen || {};
+      ui.wkHistOpen[whId] = !ui.wkHistOpen[whId];
+      btn.parentNode.classList.toggle('is-open', ui.wkHistOpen[whId]); btn.setAttribute('aria-expanded', String(ui.wkHistOpen[whId]));
+      return;
     }
     if (action === 'wk-mode'){
       var wmId = btn.getAttribute('data-exid'), wmV = btn.getAttribute('data-m'), wmIn = document.getElementById('mode-' + wmId);
