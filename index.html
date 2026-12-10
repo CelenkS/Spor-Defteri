@@ -1653,13 +1653,13 @@
   .trk-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .trk-head b{ display:block; font-size:17px; font-weight:600; letter-spacing:-.01em; }
   .trk-head span{ display:block; font-size:13px; color:var(--text-dim); margin-top:2px; }
-  .trk-undo{ flex:none; border:0; border-radius:999px; padding:7px 12px; background:var(--surface-2, #ECEAE6); color:var(--text-dim); font:500 13px inherit; font-family:inherit; cursor:pointer; }
+  .trk-undo{ flex:none; border:0; border-radius:999px; padding:7px 12px; background:var(--surface-2, #ECEAE6); color:var(--text-dim); font:500 13px sans-serif; font-family:inherit; cursor:pointer; }
   .trk-entry{ display:flex; gap:8px; }
-  .trk-entry input{ flex:1; min-width:0; height:46px; border:0; border-radius:14px; padding:0 14px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 16px inherit; font-family:inherit; }
+  .trk-entry input{ flex:1; min-width:0; height:46px; border:0; border-radius:14px; padding:0 14px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 16px sans-serif; font-family:inherit; }
   .trk-entry input:focus{ outline:2px solid var(--ink, #1D1C1A); outline-offset:1px; }
   .trk-entry .btn{ height:46px; border-radius:14px; padding:0 18px; }
   .trk-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .trk-chip{ border:0; border-radius:999px; padding:8px 13px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 13.5px inherit; font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .trk-chip{ border:0; border-radius:999px; padding:8px 13px; background:var(--surface-2, #ECEAE6); color:var(--text); font:500 13.5px sans-serif; font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums; }
   .trk-chip.is-active{ background:var(--ink, #1D1C1A); color:var(--bg); }
   .trk-chip.is-ghost{ background:transparent; color:var(--text-dim); box-shadow:inset 0 0 0 1px var(--border); }
   .trk-chip:active,.trk-glass:active,.trk-step button:active{ transform:scale(.94); }
@@ -1671,7 +1671,7 @@
   .trk-glass.is-on .g-f{ opacity:.9; transform:none; }
   .trk-glass.is-on .g-o{ stroke:var(--carb); }
   .trk-step{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2, #ECEAE6); border-radius:18px; padding:8px; }
-  .trk-step button{ width:52px; height:52px; border:0; border-radius:14px; background:var(--surface); color:var(--text); font:400 26px inherit; font-family:inherit; cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.06); }
+  .trk-step button{ width:52px; height:52px; border:0; border-radius:14px; background:var(--surface); color:var(--text); font:400 26px sans-serif; font-family:inherit; cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.06); }
   .trk-step div{ text-align:center; } .trk-step b{ display:block; font-size:32px; font-weight:600; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
   .trk-step small{ font-size:12.5px; color:var(--text-dim); }
   .trk-bars{ position:relative; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; height:118px; margin-top:16px; padding-top:4px; }
@@ -1694,6 +1694,83 @@
   .check-row .check-row-sub{ -webkit-text-fill-color:currentColor; }
   .pe-thumb{ width:58px; height:46px; border-radius:12px; padding:3px; margin-right:2px; }
   .check-row.is-checked .pe-thumb{ opacity:.55; }
+  /* ---------- Antrenman: aktif hareket kartı ---------- */
+  .wk-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .wk-card{ background:var(--surface); border-radius:26px; overflow:hidden; box-shadow:0 1px 2px rgba(29,28,26,.05), 0 12px 32px -18px rgba(29,28,26,.25); }
+  .wk-media{ position:relative; background:#fff; }
+  .wk-anim{ border-radius:0; box-shadow:none; aspect-ratio:16 / 10; }
+  .wk-anim img{ padding:16px 20px 34px; }
+  .wk-noimg{ aspect-ratio:16 / 7; display:grid; place-items:center; color:#B9B4AC; background:#F1EFEB; } .wk-noimg svg{ width:44px; height:44px; }
+  .wk-media-top{ position:absolute; left:12px; right:12px; top:12px; display:flex; align-items:center; justify-content:space-between; }
+  .wk-count{ font-size:12.5px; font-weight:600; color:#5E5A54; background:rgba(241,239,235,.92); padding:6px 11px; border-radius:999px; font-variant-numeric:tabular-nums; }
+  .wk-media-btns{ display:flex; gap:6px; }
+  .wk-rb{ width:38px; height:38px; border-radius:50%; border:0; background:rgba(241,239,235,.92); color:#1D1C1A; display:grid; place-items:center; cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .wk-rb svg{ width:17px; height:17px; }
+  .wk-how{ position:absolute; left:12px; bottom:10px; border:0; background:rgba(29,28,26,.78); color:#F4F3F0; font:500 12.5px sans-serif; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .wk-body{ padding:16px 16px 18px; }
+  .wk-title{ font-size:23px; font-weight:600; letter-spacing:-.02em; line-height:1.15; }
+  .wk-pills{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .wk-pill{ font-size:12.5px; font-weight:500; color:var(--text-dim); background:var(--surface-2, #ECEAE6); padding:5px 10px; border-radius:999px; }
+  .wk-pill.is-good{ color:var(--good); background:color-mix(in srgb, var(--good) 13%, transparent); }
+  .wk-prog{ display:flex; align-items:center; gap:10px; margin-top:14px; font-size:13px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .wk-dots{ display:flex; gap:5px; flex:1; }
+  .wk-dots i{ flex:1; max-width:44px; height:6px; border-radius:99px; background:var(--surface-3, #E3E0DB); }
+  .wk-dots i.is-done{ background:var(--ink, #1D1C1A); }
+  .wk-dots i.is-now{ background:color-mix(in srgb, var(--ink, #1D1C1A) 30%, transparent); animation:wkNow 1.6s ease-in-out infinite; }
+  @keyframes wkNow{ 50%{ opacity:.45; } }
+  .wk-note{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin-top:14px; padding:12px 14px; border-radius:16px; background:var(--surface-2, #ECEAE6); font-size:13px; align-items:baseline; }
+  .wk-note span{ color:var(--text-dim); } .wk-note b{ font-weight:600; font-variant-numeric:tabular-nums; } .wk-note b.is-accent{ color:var(--accent); }
+  .wk-pr{ display:flex; align-items:center; gap:8px; margin-top:12px; padding:10px 14px; border-radius:16px; background:color-mix(in srgb, var(--good) 13%, transparent); color:var(--good); font-size:13.5px; font-weight:600; }
+  .wk-pr svg{ width:18px; height:18px; flex:none; }
+  .wk-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; font-size:12.5px; color:var(--text-dim); }
+  .wk-meta > i{ width:3px; height:3px; border-radius:50%; background:var(--text-faint); }
+  .wk-sets{ margin-top:14px; display:flex; flex-direction:column; gap:4px; }
+  .wk-set{ display:grid; grid-template-columns:28px 1fr 1fr 32px; align-items:center; gap:8px; padding:9px 6px 9px 10px; border-radius:14px; background:var(--surface-2, #ECEAE6); font-size:13.5px; color:var(--text-dim); }
+  .wk-set.is-pr{ background:color-mix(in srgb, var(--good) 12%, var(--surface-2, #ECEAE6)); }
+  .wk-set-no{ width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--ink, #1D1C1A); color:var(--bg); font-size:12px; font-weight:600; }
+  .wk-set-v b{ color:var(--text); font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; margin-right:2px; }
+  .wk-set-pr{ color:var(--good); display:inline-flex; vertical-align:-2px; } .wk-set-pr svg{ width:14px; height:14px; }
+  .wk-set-del{ width:30px; height:30px; border:0; border-radius:50%; background:transparent; color:var(--text-faint); display:grid; place-items:center; cursor:pointer; } .wk-set-del svg{ width:14px; height:14px; }
+  .wk-input{ margin-top:16px; }
+  .wk-input-h{ font-size:13px; font-weight:600; color:var(--text-dim); margin-bottom:8px; }
+  .wk-steppers{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .wk-stp{ background:var(--surface-2, #ECEAE6); border-radius:20px; padding:10px 8px 8px; text-align:center; }
+  .wk-stp label{ display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:4px; }
+  .wk-stp-row{ display:flex; align-items:center; gap:4px; }
+  .wk-stp-row button{ flex:none; width:40px; height:40px; border-radius:50%; border:0; background:var(--surface); color:var(--text); font:400 22px/1 sans-serif; font-family:inherit; cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.08); }
+  .wk-stp-row button:active{ transform:scale(.92); }
+  .wk-stp-row input{ flex:1; min-width:0; width:100%; border:0; background:transparent; text-align:center; font:600 30px/1.1 sans-serif; font-family:inherit; letter-spacing:-.02em; color:var(--text); padding:0; font-variant-numeric:tabular-nums; }
+  .wk-stp-row input:focus{ outline:none; }
+  .wk-stp:focus-within{ box-shadow:inset 0 0 0 2px var(--ink, #1D1C1A); }
+  .wk-save{ margin-top:10px; width:100%; height:56px; border:0; border-radius:18px; background:var(--ink, #1D1C1A); color:var(--bg); font:600 16.5px sans-serif; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; }
+  .wk-save svg{ width:19px; height:19px; } .wk-save:active{ transform:scale(.985); }
+  .wk-repeat{ margin-top:6px; width:100%; border:0; background:transparent; color:var(--text-dim); font:500 13.5px sans-serif; font-family:inherit; padding:10px; cursor:pointer; }
+  .wk-mini{ display:flex; align-items:center; gap:12px; padding:10px 14px 10px 10px; border-radius:20px; background:var(--surface); cursor:pointer; box-shadow:0 1px 2px rgba(29,28,26,.05); }
+  .wk-mini-img{ width:64px; height:52px; border-radius:14px; }
+  .wk-mini-main{ flex:1; min-width:0; }
+  .wk-mini-name{ font-size:15.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
+  .wk-mini-sub{ font-size:12.5px; color:var(--text-dim); margin-top:1px; }
+  .wk-mini .wk-dots{ margin-top:7px; } .wk-mini .wk-dots i{ height:4px; max-width:28px; }
+  .wk-mini-go{ flex:none; font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px; background:var(--surface-2, #ECEAE6); color:var(--text); }
+  .wk-mini-ok{ flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--good); color:#fff; } .wk-mini-ok svg{ width:15px; height:15px; }
+  .wk-mini.is-done .wk-mini-name{ color:var(--text-dim); }
+  /* ---------- dinlenme sayacı ---------- */
+  .rest-timer-bar.rt2{ background:var(--ink, #1D1C1A); color:var(--bg); box-shadow:0 14px 30px -14px rgba(29,28,26,.55); border-radius:22px; padding:10px 10px 10px 12px; gap:8px; margin:8px 14px 0; animation:none; }
+  .rt2 .rt-ring{ position:relative; width:46px; height:46px; flex:none; display:grid; place-items:center; }
+  .rt2 .rt-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .rt2 .rt-ring > svg + svg, .rt2 .rt-ring > .ic{ position:static; }
+  .rt2 .rt-bg{ fill:none; stroke:rgba(244,243,240,.16); stroke-width:4; }
+  .rt2 .rt-fg{ fill:none; stroke:#8FD3A6; stroke-width:4; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+  .rt2 .rt-ring svg:last-child{ position:static; transform:none; width:17px; height:17px; opacity:.8; }
+  .rt2 .rt-mid{ flex:1; min-width:0; }
+  .rt2 .rt-lbl{ font-size:12px; font-weight:500; opacity:.7; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rt2 .rt-val{ font-family:inherit; font-size:26px; font-weight:600; letter-spacing:-.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .rest-timer-bar.rt2 button{ width:auto; height:38px; border-radius:999px; padding:0 11px; background:rgba(244,243,240,.12); color:var(--bg); font:600 13px sans-serif; font-family:inherit; }
+  .rest-timer-bar.rt2 .rt-skip{ background:var(--bg); color:var(--ink, #1D1C1A); padding:0 14px; }
+  .rest-timer-bar.rt2.is-overtime{ background:#C8423B; animation:rtPulse 2s ease-in-out infinite; box-shadow:0 14px 30px -14px rgba(200,66,59,.7); }
+  .rt2.is-overtime .rt-fg{ stroke:#fff; } .rt2.is-overtime .rt-bg{ stroke:rgba(255,255,255,.25); }
+  @keyframes rtPulse{ 50%{ background:#A8332D; } }
+  @media (prefers-reduced-motion: reduce){ .rest-timer-bar.rt2.is-overtime, .wk-dots i.is-now{ animation:none; } }
 </style>
 </head>
 <body>
@@ -3208,7 +3285,7 @@
   var restTimer = null; /* {endsAt, exName, overtime} */
   var restTimerIntervalId = null;
   function startRestTimer(exName){
-    restTimer = { endsAt: Date.now() + REST_SECONDS*1000, exName: exName, overtime: false };
+    restTimer = { endsAt: Date.now() + REST_SECONDS*1000, total: REST_SECONDS, exName: exName, overtime: false };
     if (restTimerIntervalId) clearInterval(restTimerIntervalId);
     restTimerIntervalId = setInterval(tickRestTimer, 1000);
     renderAll();
@@ -3218,22 +3295,31 @@
     var diffSec = Math.round((Date.now() - restTimer.endsAt) / 1000);
     if (diffSec >= 0 && !restTimer.overtime){
       restTimer.overtime = true;
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch(e){}
       renderAll(); /* kırmızı stile ve "+" formatına geçmek için tam render - sadece bu an, bir kerelik */
       return;
     }
     var el = document.getElementById('rest-timer-val');
     if (!el){ renderAll(); return; }
     el.textContent = restTimer.overtime ? ('+' + fmtElapsed(diffSec)) : fmtElapsed(-diffSec);
+    var arc = document.getElementById('rt-arc'); if (arc) arc.setAttribute('stroke-dashoffset', (2 * Math.PI * 19 * (1 - restArc())).toFixed(1));
+  }
+  function restArc(){
+    if (!restTimer) return 0;
+    var tot = restTimer.total || REST_SECONDS, left = (restTimer.endsAt - Date.now()) / 1000;
+    return restTimer.overtime ? 1 : Math.max(0, Math.min(1, left / tot));
   }
   function renderRestTimerBar(){
     if (!restTimer) return '';
     var diffSec = Math.round((Date.now() - restTimer.endsAt) / 1000);
     var valText = restTimer.overtime ? ('+' + fmtElapsed(Math.max(0,diffSec))) : fmtElapsed(Math.max(0,-diffSec));
-    return '<div class="rest-timer-bar' + (restTimer.overtime ? ' is-overtime' : '') + '">' +
-      '<div class="rest-timer-left">' + icon('timer') +
-      '<div><div class="rest-timer-label">' + (restTimer.overtime ? 'Dinlenme süresi doldu!' : 'Dinlenme') + (restTimer.exName ? (', ' + esc(restTimer.exName)) : '') + '</div>' +
-      '<div class="rest-timer-val" id="rest-timer-val">' + valText + '</div></div></div>' +
-      '<button type="button" data-action="stop-rest-timer">' + icon('close') + '</button>' +
+    var C = 2 * Math.PI * 19;
+    return '<div class="rest-timer-bar rt2' + (restTimer.overtime ? ' is-overtime' : '') + '" role="timer" aria-live="off">' +
+      '<span class="rt-ring"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="rt-bg"/><circle id="rt-arc" cx="23" cy="23" r="19" class="rt-fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - restArc())).toFixed(1) + '"/></svg>' + icon('timer') + '</span>' +
+      '<div class="rt-mid"><div class="rt-lbl">' + (restTimer.overtime ? 'Dinlenme bitti, sıradaki set' : 'Dinlen') + (restTimer.exName ? '<span> · ' + esc(restTimer.exName) + '</span>' : '') + '</div>' +
+      '<div class="rt-val" id="rest-timer-val">' + valText + '</div></div>' +
+      (restTimer.overtime ? '' : '<button type="button" class="rt-adj" data-action="rest-adj" data-s="-15" aria-label="15 saniye azalt">−15</button><button type="button" class="rt-adj" data-action="rest-adj" data-s="15" aria-label="15 saniye ekle">+15</button>') +
+      '<button type="button" class="rt-skip" data-action="stop-rest-timer">' + (restTimer.overtime ? 'Kapat' : 'Geç') + '</button>' +
     '</div>';
   }
 
@@ -6266,79 +6352,90 @@
       if (!d.exercises.some(function(ex){ return ex.id === activeExId; })){
         activeExId = d.exercises.length ? d.exercises[d.exercises.length-1].id : null;
       }
-      html += d.exercises.map(function(ex){
-        var planEntry = (state.exercisePlans[currentType]||[]).filter(function(pe){ return pe.name.toLowerCase()===ex.name.toLowerCase(); })[0];
+      html += '<div class="wk-list">' + d.exercises.map(function(ex, exIdx){
+        var planEntry = (state.exercisePlans[currentType]||[]).filter(function(pe){ return pe.name.toLowerCase()===ex.name.toLowerCase() || pe.id === ex.sourcePlanId; })[0];
+        var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
-        var regionNote = (exRegion ? '<span class="region-tag">' + esc(exRegion) + '</span>' : '') + (ex.swappedFrom ? '<span class="swap-note">' + esc(ex.swappedFrom) + ' yerine</span>' : '');
+        var info = exInfo(ex.name), imgId = info && info.id;
         var isActive = ex.id === activeExId;
+        var totalDots = Math.max(plannedSets, ex.sets.length + (isActive ? 1 : 0));
+        var dots = '';
+        for (var di = 0; di < Math.min(totalDots, 10); di++){ dots += '<i class="' + (di < ex.sets.length ? 'is-done' : (isActive && di === ex.sets.length ? 'is-now' : '')) + '"></i>'; }
+        var allDone = plannedSets && ex.sets.length >= plannedSets;
         if (!isActive){
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
-          var summary = ex.sets.length ? (ex.sets.length + ' set, son ' + lastSetC.reps + '×' + lastSetC.weight + 'kg') : 'Henüz set yok';
-          return '<div class="ex-card is-collapsed" data-action="activate-exercise" data-exid="' + ex.id + '">' +
-            '<div class="ex-card-head"><div><span class="ex-card-name">' + esc(ex.name) + '</span> ' + regionNote +
-            '<div class="ex-card-summary">' + esc(summary) + '</div></div>' +
-            '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span class="ex-card-collapse-hint">Devam et</span>' +
-            '<button class="del-btn" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
-            '<button class="del-btn" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('trash') + '</button>' +
-            '</div></div></div>';
+          var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg') : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
+          return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-exid="' + ex.id + '">' +
+            exThumb(imgId, 'lib-ex-thumb wk-mini-img') +
+            '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
+            (allDone ? '<span class="wk-mini-ok">' + icon('check') + '</span>' : '<span class="wk-mini-go">Başla</span>') +
+          '</div>';
         }
-        var targetNote = planEntry && planEntry.targetWeight ? ('<span style="color:' + (maxToday>=planEntry.targetWeight?'var(--good)':'var(--text-faint)') + '">Hedef ' + planEntry.targetWeight + 'kg' + (maxToday>=planEntry.targetWeight?' ✓':'') + '</span>') : '';
         var lastSet = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
         var histPerf = !lastSet ? lastPerformance(ex.name, key) : null;
         var prefillReps = lastSet ? lastSet.reps : (histPerf ? histPerf.reps : (planEntry && planEntry.repMin ? planEntry.repMin : ''));
         var prefillWeight = lastSet ? lastSet.weight : (histPerf ? histPerf.weight : (planEntry && planEntry.targetWeight ? planEntry.targetWeight : ''));
         var suggestion = (!lastSet) ? suggestedTarget(ex.name, key) : null;
-        var histNote = (!lastSet && histPerf) ? ('<div class="hint" style="margin-top:2px">Son sefer: ' + histPerf.reps + '×' + histPerf.weight + 'kg' + (suggestion ? (', <span style="color:var(--accent);font-weight:600">Öneri: ' + suggestion.weight + 'kg × ' + suggestion.reps + '</span>') : '') + '</div>') : '';
         var prevBest = previousSessionBest(ex.name, key);
         var isNewPr = !!(prevBest && maxToday > prevBest.weight);
         var prFirstIdx = -1;
-        if (isNewPr){
-          for (var pi=0; pi<ex.sets.length; pi++){ if (num(ex.sets[pi].weight) === maxToday){ prFirstIdx = pi; break; } }
-        }
+        if (isNewPr){ for (var pi=0; pi<ex.sets.length; pi++){ if (num(ex.sets[pi].weight) === maxToday){ prFirstIdx = pi; break; } } }
         var todayVol = sessionVolume(ex.sets);
         var prevVol = previousSessionVolume(ex.name, key);
-        var analysisNote = '';
+        var pills = [];
+        if (exRegion) pills.push('<span class="wk-pill">' + esc(exRegion) + '</span>');
+        if (planEntry && planEntry.sets && planEntry.repMin) pills.push('<span class="wk-pill">' + planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + '</span>');
+        if (planEntry && planEntry.targetWeight) pills.push('<span class="wk-pill' + (maxToday >= planEntry.targetWeight ? ' is-good' : '') + '">Hedef ' + planEntry.targetWeight + ' kg' + (maxToday >= planEntry.targetWeight ? ' ✓' : '') + '</span>');
+        if (ex.swappedFrom) pills.push('<span class="wk-pill">' + esc(ex.swappedFrom) + ' yerine</span>');
+        var notes = '';
+        if (!lastSet && histPerf) notes += '<div class="wk-note"><span>Son sefer</span><b>' + histPerf.reps + ' × ' + histPerf.weight + ' kg</b>' + (suggestion ? '<span>Bugün dene</span><b class="is-accent">' + suggestion.weight + ' kg × ' + suggestion.reps + '</b>' : '') + '</div>';
         if (maxToday > 0){
-          if (isNewPr){
-            analysisNote += '<div class="hint" style="margin-top:2px;color:var(--good);font-weight:700">' + icon('trophy','mini-ico') + ' Yeni Rekor! Önceki: ' + prevBest.weight + ' kg</div>';
-          } else if (prevBest){
-            analysisNote += '<div class="hint" style="margin-top:2px">Önceki en iyi: ' + prevBest.weight + ' kg' + weightDeltaBadge(maxToday, prevBest.weight) + '</div>';
-          }
-          if (prevVol !== null){
-            analysisNote += '<div class="hint" style="margin-top:2px">Hacim: ' + round(todayVol).toLocaleString('tr-TR') + ' kg' + volumeDeltaBadge(todayVol, prevVol) + ' (geçen: ' + round(prevVol).toLocaleString('tr-TR') + ' kg)</div>';
-          }
+          if (isNewPr) notes += '<div class="wk-pr">' + icon('trophy') + '<span>Yeni rekor! Önceki en iyi ' + prevBest.weight + ' kg</span></div>';
+          var meta = [];
+          if (prevBest && !isNewPr) meta.push('En iyi ' + prevBest.weight + ' kg' + weightDeltaBadge(maxToday, prevBest.weight));
+          if (prevVol !== null) meta.push('Hacim ' + round(todayVol).toLocaleString('tr-TR') + ' kg' + volumeDeltaBadge(todayVol, prevVol));
+          if (meta.length) notes += '<div class="wk-meta">' + meta.join('<i></i>') + '</div>';
         }
-        return '<div class="ex-card"><div class="ex-card-head"><div><button type="button" class="ex-card-name" data-action="open-exercise-history" data-name="' + esc(ex.name) + '" style="background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit;font:inherit">' + esc(ex.name) + '</button> ' + regionNote + (targetNote ? '<div class="hint" style="margin-top:2px">' + targetNote + '</div>' : '') + histNote + analysisNote + '</div>' +
-          '<button class="del-btn" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
-          '<button class="del-btn" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('trash') + '</button></div>' +
-          (ex.sets.length ? ('<div class="set-head-row"><span></span><span>Tekrar</span><span>Kilo (kg)</span><span></span></div>' +
-            ex.sets.map(function(s, i){
-              var rowPr = (i === prFirstIdx);
-              return '<div class="set-row"><span class="set-row-label">' + (i+1) + '</span><div class="num">' + s.reps + '</div><div class="num">' + s.weight + ' kg' + (rowPr ? (' <span class="mini-ico" style="color:var(--good)">' + icon('trophy') + '</span>') : '') + '</div>' +
-                '<button class="del-btn" data-action="delete-set" data-key="' + key + '" data-exid="' + ex.id + '" data-setidx="' + i + '">' + icon('trash') + '</button></div>';
-            }).join('')) : '<div class="hint" style="margin-bottom:8px">Henüz set yok.</div>') +
-          '<div class="set-add-row">' +
-            '<div class="stepper-row">' +
-              '<div class="stepper-field"><div class="stepper-field-label">Tekrar</div><div class="stepper">' +
-                '<button type="button" class="stepper-btn" data-action="step-input" data-target="reps-' + ex.id + '" data-step="-1" data-min="0">−</button>' +
-                '<input type="text" inputmode="numeric" id="reps-' + ex.id + '" value="' + prefillReps + '">' +
-                '<button type="button" class="stepper-btn" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0">+</button>' +
-              '</div></div>' +
-              '<div class="stepper-field"><div class="stepper-field-label">Kilo (kg)</div><div class="stepper">' +
-                '<button type="button" class="stepper-btn" data-action="step-input" data-target="weight-' + ex.id + '" data-step="-2.5" data-min="0">−</button>' +
-                '<input type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + prefillWeight + '">' +
-                '<button type="button" class="stepper-btn" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0">+</button>' +
-              '</div></div>' +
-            '</div>' +
-            '<div class="set-add-actions">' +
-              (lastSet ? '<button type="button" class="btn btn-ghost btn-sm" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('plus') + ' Son Seti Tekrarla</button>' : '') +
-              '<button type="button" class="btn btn-primary btn-sm" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('plus') + ' Set Ekle</button>' +
+        var nextNo = ex.sets.length + 1;
+        return '<div class="wk-card">' +
+          '<div class="wk-media">' +
+            (imgId ? '<figure class="ex-anim wk-anim' + (exAnimPaused ? ' is-paused' : '') + '"><img class="ex-f0" src="exercises/' + imgId + '-0.svg" alt="' + esc(ex.name) + ', başlangıç"><img class="ex-f1" src="exercises/' + imgId + '-1.svg" alt="' + esc(ex.name) + ', bitiş"></figure>'
+                   : '<div class="wk-noimg">' + icon('dumbbell') + '</div>') +
+            '<div class="wk-media-top"><span class="wk-count">' + (exIdx + 1) + ' / ' + d.exercises.length + '</span><span class="wk-media-btns">' +
+              (imgId ? '<button type="button" class="wk-rb" data-action="toggle-ex-anim" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' : '') +
+              '<button type="button" class="wk-rb" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
+              '<button type="button" class="wk-rb" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '" aria-label="' + esc(ex.name) + ' hareketini sil">' + icon('trash') + '</button>' +
+            '</span></div>' +
+            '<button type="button" class="wk-how" data-action="open-exercise-history" data-name="' + esc(ex.name) + '">Nasıl yapılır, geçmiş</button>' +
+          '</div>' +
+          '<div class="wk-body">' +
+            '<div class="wk-title">' + esc(ex.name) + '</div>' +
+            (pills.length ? '<div class="wk-pills">' + pills.join('') + '</div>' : '') +
+            (dots ? '<div class="wk-prog"><div class="wk-dots">' + dots + '</div><span>' + ex.sets.length + (plannedSets ? ' / ' + plannedSets : '') + ' set</span></div>' : '') +
+            notes +
+            (ex.sets.length ? '<div class="wk-sets">' + ex.sets.map(function(s, i){
+              return '<div class="wk-set' + (i === prFirstIdx ? ' is-pr' : '') + '"><span class="wk-set-no">' + (i+1) + '</span><span class="wk-set-v"><b>' + s.reps + '</b> tekrar</span><span class="wk-set-v"><b>' + s.weight + '</b> kg' + (i === prFirstIdx ? ' <span class="wk-set-pr">' + icon('trophy') + '</span>' : '') + '</span>' +
+                '<button class="wk-set-del" data-action="delete-set" data-key="' + key + '" data-exid="' + ex.id + '" data-setidx="' + i + '" aria-label="' + (i+1) + '. seti sil">' + icon('close') + '</button></div>';
+            }).join('') + '</div>' : '') +
+            '<div class="wk-input">' +
+              '<div class="wk-input-h">' + nextNo + '. set' + (plannedSets && nextNo > plannedSets ? ' (ekstra)' : '') + '</div>' +
+              '<div class="wk-steppers">' +
+                '<div class="wk-stp"><label for="reps-' + ex.id + '">Tekrar</label><div class="wk-stp-row">' +
+                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="-1" data-min="0" aria-label="Tekrar azalt">−</button>' +
+                  '<input type="text" inputmode="numeric" id="reps-' + ex.id + '" value="' + prefillReps + '">' +
+                  '<button type="button" data-action="step-input" data-target="reps-' + ex.id + '" data-step="1" data-min="0" aria-label="Tekrar artır">+</button></div></div>' +
+                '<div class="wk-stp"><label for="weight-' + ex.id + '">Kilo</label><div class="wk-stp-row">' +
+                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="-2.5" data-min="0" aria-label="Kilo azalt">−</button>' +
+                  '<input type="text" inputmode="decimal" id="weight-' + ex.id + '" value="' + prefillWeight + '" placeholder="0">' +
+                  '<button type="button" data-action="step-input" data-target="weight-' + ex.id + '" data-step="2.5" data-min="0" aria-label="Kilo artır">+</button></div></div>' +
+              '</div>' +
+              '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>' + nextNo + '. seti kaydet</span></button>' +
+              (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg)</button>' : '') +
             '</div>' +
           '</div>' +
         '</div>';
-      }).join('');
+      }).join('') + '</div>';
     }
     html += '<details class="manual-add"' + (ui.manualAddOpen.workout ? ' open' : '') + '><summary data-action="toggle-manual-add" data-section="workout">' + icon('plus') + ' Manuel Egzersiz Ekle</summary>' +
       '<div class="form">' +
@@ -7345,6 +7442,14 @@
     if (action === 'end-workout-session'){
       workoutSessionStartedAt = null;
       if (sessionIntervalId){ clearInterval(sessionIntervalId); sessionIntervalId = null; }
+      renderAll(); return;
+    }
+    if (action === 'rest-adj'){
+      if (restTimer){
+        var raS = num(btn.getAttribute('data-s'), 0);
+        restTimer.endsAt += raS * 1000; restTimer.total = Math.max(15, (restTimer.total || REST_SECONDS) + raS);
+        if (restTimer.endsAt <= Date.now() + 1000) restTimer.endsAt = Date.now() + 1000;
+      }
       renderAll(); return;
     }
     if (action === 'stop-rest-timer'){
