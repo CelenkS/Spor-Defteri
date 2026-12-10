@@ -2,7 +2,7 @@
 // v2: aynı origin dosyalar için "önce ağ, olmazsa önbellek" (network-first) —
 // böylece her deploy sonrası site her zaman en güncel halini gösterir,
 // sadece internet yokken önbellekteki son bilinen haline düşer.
-var CACHE_NAME = 'spor-defteri-v33';
+var CACHE_NAME = 'spor-defteri-v34';
 var APP_SHELL = [
   './',
   './index.html',
@@ -42,8 +42,10 @@ self.addEventListener('fetch', function(event){
   var sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin) return; // başka origin'ler (fontlar, Firebase, Anthropic) doğrudan ağdan
 
+  // Tarayıcının HTTP önbelleğini atla: GitHub Pages dosyaları 10 dk önbellekte tutuyor,
+  // bu yüzden yeni sürüm hemen gelmiyordu. Her istek sunucuya sorulur (304 ise hızlı döner).
   event.respondWith(
-    fetch(req).then(function(res){
+    fetch(req.url, { cache:'no-cache', credentials:'same-origin' }).then(function(res){
       if (res && res.ok){
         var copy = res.clone();
         caches.open(CACHE_NAME).then(function(cache){ cache.put(req, copy); });

@@ -8092,8 +8092,16 @@
 </script>
 <script>
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+    var swHadController = !!navigator.serviceWorker.controller, swReloaded = false;
+    // yeni sürüm devraldığında sayfayı bir kez yenile, böylece güncelleme hemen görünür
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (!swHadController || swReloaded) return; swReloaded = true; location.reload();
+    });
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(function(reg){
+        // uygulama arka plandan öne gelince yeni sürüm var mı diye bak
+        document.addEventListener('visibilitychange', function(){ if (!document.hidden) reg.update().catch(function(){}); });
+      }).catch(function(){});
     });
   }
 </script>
