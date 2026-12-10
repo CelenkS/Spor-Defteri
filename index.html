@@ -6575,7 +6575,7 @@
           var lastBest = lastS.sets.reduce(function(a, st){ return num(st.weight) > num(a.weight) ? st : a; }, lastS.sets[0]);
           notes += '<div class="wk-hist' + (hOpen ? ' is-open' : '') + '">' +
             '<button type="button" class="wk-hist-tog" data-action="wk-hist-toggle" data-exid="' + ex.id + '" aria-expanded="' + hOpen + '">' +
-              '<span class="wk-hist-t">Önceki antrenmanlar<small>Son sefer ' + (lastAgo === 1 ? 'dün' : lastAgo + ' gün önce') + ': ' + lastS.sets.length + ' set, en iyi ' + lastBest.reps + ' × ' + lastBest.weight + ' kg' + wkModeTxt(lastBest.mode) + '</small></span>' +
+              '<span class="wk-hist-t">Önceki antrenmanlar<small>Son: ' + (lastAgo === 1 ? 'dün' : lastAgo + ' gün önce') + ', en iyi ' + lastBest.reps + ' × ' + lastBest.weight + ' kg</small></span>' +
               '<span class="wk-hist-chev">' + icon('chevronR') + '</span></button>' +
             '<div class="wk-hist-body">' +
             pastSess.map(function(h){
