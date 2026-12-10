@@ -1828,6 +1828,10 @@
   .wk-mtag.is-one{ background:rgba(214,120,40,.14); color:#9A4F12; } .wk-mtag.is-two{ background:rgba(40,110,200,.13); color:#1E5596; }
   .wk-log-mode{ display:block; font-size:12px; font-weight:600; color:var(--text-faint); margin-top:2px; }
 
+  .wk-finish{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:4px; padding:13px; border-radius:16px; border:1.5px solid var(--border); background:transparent; color:var(--text); font:600 15px sans-serif; font-family:inherit; cursor:pointer; }
+  .wk-finish svg{ width:16px; height:16px; }
+  .wk-finish-all{ text-align:center; font-size:13.5px; color:var(--text-dim); padding:14px 8px 4px; }
+
 </style>
 </head>
 <body>
@@ -6236,6 +6240,7 @@
   }
   /* antrenman girişi: tekrar şeridi + kilo cetveli */
   var WK_TICK = 12;
+  var shownActiveExId = null;
   var WK_MODES = { std:'Standart', one:'Tek kol', two:'Çift kol' };
   function wkModeTxt(m){ return WK_MODES[m] ? ' · ' + WK_MODES[m].toLowerCase() : ''; }
   function wkModeTag(m){ return WK_MODES[m] ? '<span class="wk-mtag is-' + m + '">' + WK_MODES[m] + '</span>' : ''; }
@@ -6451,9 +6456,11 @@
       html += '<div class="empty-state">Henüz egzersiz eklenmedi.</div>';
     } else {
       var activeExId = ui.activeExerciseId;
-      if (!d.exercises.some(function(ex){ return ex.id === activeExId; })){
-        activeExId = d.exercises.length ? d.exercises[d.exercises.length-1].id : null;
+      if (activeExId !== '__none__' && !d.exercises.some(function(ex){ return ex.id === activeExId; })){
+        var openEx = d.exercises.filter(function(ex){ return !ex.done; });
+        activeExId = openEx.length ? openEx[openEx.length-1].id : null;
       }
+      shownActiveExId = activeExId;
       html += '<div class="wk-list">' + d.exercises.map(function(ex, exIdx){
         var planEntry = (state.exercisePlans[currentType]||[]).filter(function(pe){ return pe.name.toLowerCase()===ex.name.toLowerCase() || pe.id === ex.sourcePlanId; })[0];
         var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
@@ -6464,11 +6471,11 @@
         var totalDots = Math.max(plannedSets, ex.sets.length + (isActive ? 1 : 0));
         var dots = '';
         for (var di = 0; di < Math.min(totalDots, 10); di++){ dots += '<i class="' + (di < ex.sets.length ? 'is-done' : (isActive && di === ex.sets.length ? 'is-now' : '')) + '"></i>'; }
-        var allDone = plannedSets && ex.sets.length >= plannedSets;
+        var allDone = !!ex.done || (plannedSets && ex.sets.length >= plannedSets);
         if (!isActive){
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
           var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
-          return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-exid="' + ex.id + '">' +
+          return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' +
             exThumb(imgId, 'lib-ex-thumb wk-mini-img') +
             '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
             (allDone ? '<span class="wk-mini-ok">' + icon('check') + '</span>' : '<span class="wk-mini-go">Başla</span>') +
@@ -6539,11 +6546,12 @@
               '<div class="wk-modes wk-modes-old" role="group" aria-label="Kilo nasıl girildi">' + modeBtns + '</div>' +
               '<button type="button" class="wk-save" data-action="add-set" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>' + nextNo + '. seti kaydet</span></button>' +
               (lastSet ? '<button type="button" class="wk-repeat" data-action="repeat-last-set" data-key="' + key + '" data-exid="' + ex.id + '">Son seti tekrarla (' + lastSet.reps + ' × ' + lastSet.weight + ' kg' + wkModeTxt(lastSet.mode) + ')</button>' : '') +
+              '<button type="button" class="wk-finish" data-action="finish-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' + icon('check') + '<span>Hareketi bitir</span></button>' +
             '</div>';
             })() +
           '</div>' +
         '</div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + (activeExId === '__none__' || !d.exercises.some(function(x){ return x.id === activeExId; }) ? '<div class="wk-finish-all">Tüm hareketler bitti. Devam etmek için bir harekete dokun.</div>' : '');
     }
     html += '<details class="manual-add"' + (ui.manualAddOpen.workout ? ' open' : '') + '><summary data-action="toggle-manual-add" data-section="workout">' + icon('plus') + ' Manuel Egzersiz Ekle</summary>' +
       '<div class="form">' +
@@ -7417,6 +7425,7 @@
       var exName = exNameEl.value.trim();
       if (!exName){ exNameEl.focus(); return; }
       var newEx = { id:newId(), name:exName, sets:[] };
+      (dayOf(ekey).exercises.filter(function(x){ return x.id === shownActiveExId && x.sets.length; })[0] || {}).done = true;
       dayOf(ekey).exercises.push(newEx);
       ui.activeExerciseId = newEx.id;
       scheduleSave(); renderAll(); return;
@@ -7539,8 +7548,24 @@
       scheduleSave(); renderAll(); return;
     }
     if (action === 'activate-exercise'){
-      ui.activeExerciseId = btn.getAttribute('data-exid');
+      var acId = btn.getAttribute('data-exid'), acKey = btn.getAttribute('data-key');
+      if (acKey){
+        var acDay = dayOf(acKey);
+        var acPrev = acDay.exercises.filter(function(x){ return x.id === shownActiveExId; })[0];
+        if (acPrev && acPrev.id !== acId && acPrev.sets.length) acPrev.done = true;
+        var acEx = acDay.exercises.filter(function(x){ return x.id === acId; })[0];
+        if (acEx && acEx.done) delete acEx.done;
+        scheduleSave();
+      }
+      ui.activeExerciseId = acId;
       renderAll(); return;
+    }
+    if (action === 'finish-exercise'){
+      var fnDay = dayOf(btn.getAttribute('data-key')), fnId = btn.getAttribute('data-exid');
+      var fnIdx = -1; fnDay.exercises.forEach(function(x, i){ if (x.id === fnId){ x.done = true; fnIdx = i; } });
+      var fnNext = fnDay.exercises.slice(fnIdx + 1).concat(fnDay.exercises.slice(0, fnIdx)).filter(function(x){ return !x.done; })[0];
+      ui.activeExerciseId = fnNext ? fnNext.id : '__none__';
+      scheduleSave(); renderAll(); return;
     }
     if (action === 'start-workout-session'){
       workoutSessionStartedAt = Date.now();
@@ -7738,6 +7763,7 @@
         if (ui.activeExerciseId === tpExisting.id) ui.activeExerciseId = null;
       } else {
         var newTpEx = { id:newId(), name:tpPlanItem.name, sets:[], sourcePlanId:tpPlanId };
+      (tpDay.exercises.filter(function(x){ return x.id === shownActiveExId && x.sets.length; })[0] || {}).done = true;
         tpDay.exercises.push(newTpEx);
         ui.activeExerciseId = newTpEx.id;
       }
