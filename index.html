@@ -1897,6 +1897,12 @@
   .wk-hist.is-open .wk-hist-body{ display:block; }
   .wk-hist-all{ display:block; width:100%; border:0; background:transparent; color:var(--text); font:600 13px sans-serif; font-family:inherit; padding:10px 0 8px; cursor:pointer; border-top:1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 
+  .food-units{ display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--surface-2,#ECEAE6); margin:4px 0 10px; overflow-x:auto; scrollbar-width:none; }
+  .food-units::-webkit-scrollbar{ display:none; }
+  .food-unit{ flex:1 0 auto; border:0; background:transparent; color:var(--text-dim); font:600 14px sans-serif; font-family:inherit; padding:8px 12px; border-radius:10px; cursor:pointer; white-space:nowrap; line-height:1.15; }
+  .food-unit small{ display:block; font-size:11px; font-weight:500; color:var(--text-faint); }
+  .food-unit.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
+
 </style>
 </head>
 <body>
@@ -3020,13 +3026,29 @@
   }
 
   /* --- seçili besin paneli (gram / porsiyon) --- */
+  // "1 adet orta boy", "1 dilim" gibi tekil porsiyonlar adetle girilebilecek birimler
+  function foodUnits(f){
+    return (f.portions || []).map(function(p){ var m = /^1\s+(.+)$/.exec(p.label || ''); return m && !/^gram\b/i.test(m[1]) && p.g > 0 ? { name:m[1], g:p.g } : null; }).filter(Boolean);
+  }
+  function foodSelUnit(f, sel){ var us = foodUnits(f); return (sel.ui != null && sel.ui >= 0 && us[sel.ui]) ? us[sel.ui] : null; }
   function foodSelPanel(){
     var sel = ui.food.sel;
     var f = sel.foodId ? foodById(sel.foodId) : null;
     var rc = sel.recipeId ? (state.recipes || []).filter(function(r){ return r.id === sel.recipeId; })[0] : null;
     if (!f && !rc) return '';
     var chips = '', unitLbl, amount = sel.amount;
-    if (f){
+    var unitRow = '';
+    if (f && foodUnits(f).length){
+      var us0 = foodUnits(f), cu = foodSelUnit(f, sel), gl = f.unit === 'ml' ? 'Mililitre' : 'Gram';
+      unitRow = '<div class="food-units" role="group" aria-label="Birim"><button type="button" class="food-unit' + (!cu ? ' is-on' : '') + '" data-action="food-unit" data-ui="-1">' + gl + '</button>' +
+        us0.map(function(u, i){ return '<button type="button" class="food-unit' + (cu && sel.ui === i ? ' is-on' : '') + '" data-action="food-unit" data-ui="' + i + '">' + esc(u.name.charAt(0).toUpperCase() + u.name.slice(1)) + '<small>' + fmtG(u.g) + ' ' + (f.unit === 'ml' ? 'ml' : 'g') + '</small></button>'; }).join('') + '</div>';
+    }
+    var selUnit = f ? foodSelUnit(f, sel) : null;
+    if (f && selUnit){
+      unitLbl = selUnit.name.split(/\s|\(/)[0];
+      amount = Math.round(sel.amount / selUnit.g * 100) / 100;
+      chips = [1, 2, 3, 4].map(function(x){ return '<button type="button" class="chip' + (Math.abs(amount - x) < 0.01 ? ' is-active' : '') + '" data-action="food-portion" data-g="' + (x * selUnit.g) + '">' + x + ' ' + esc(unitLbl) + '<small>' + fmtG(x * selUnit.g) + ' ' + (f.unit === 'ml' ? 'ml' : 'g') + '</small></button>'; }).join('');
+    } else if (f){
       unitLbl = f.unit === 'ml' ? 'ml' : 'g';
       var opts = [{label:'100 ' + unitLbl, g:100}].concat(f.portions || []);
       chips = opts.map(function(p){
@@ -3038,9 +3060,10 @@
     }
     return '<div class="food-sel" id="food-sel">' +
       '<div class="food-sel-head"><button type="button" class="icon-btn" data-action="food-unselect" aria-label="Listeye dön">' + icon('chevronL') + '</button>' +
-        '<div><div class="food-sel-name">' + esc(f ? f.name : rc.name) + '</div><div class="food-sel-sub">' + (f ? esc(f.cat) + ', 100 ' + unitLbl + ': ' + f.kcal + ' kcal' : 'Tarifin, ' + rc.servings + ' porsiyon') + '</div></div></div>' +
+        '<div><div class="food-sel-name">' + esc(f ? f.name : rc.name) + '</div><div class="food-sel-sub">' + (f ? esc(f.cat) + ', 100 ' + (f.unit === 'ml' ? 'ml' : 'g') + ': ' + f.kcal + ' kcal' : 'Tarifin, ' + rc.servings + ' porsiyon') + '</div></div></div>' +
+      unitRow +
       '<div class="chip-row food-portions">' + chips + '</div>' +
-      '<div class="food-amount"><label for="food-amt">Miktar</label><div class="food-amount-in"><button type="button" data-action="food-step" data-dir="-1" aria-label="Azalt">−</button>' +
+      '<div class="food-amount"><label for="food-amt">' + (selUnit ? 'Adet' : 'Miktar') + '</label><div class="food-amount-in"><button type="button" data-action="food-step" data-dir="-1" aria-label="Azalt">−</button>' +
         '<input id="food-amt" type="text" inputmode="decimal" value="' + String(amount).replace('.', ',') + '"><span>' + unitLbl + '</span>' +
         '<button type="button" data-action="food-step" data-dir="1" aria-label="Arttır">+</button></div></div>' +
       '<div class="food-live" id="food-live">' + foodLiveHtml() + '</div>' +
@@ -3281,7 +3304,7 @@
     var q = document.getElementById('food-q');
     if (q && !q._b){ q._b = 1; q.addEventListener('input', function(){ ui.food.q = q.value; var r = document.getElementById('food-results'); if (r) r.innerHTML = foodResultsHtml(); var fm = q.closest('.modal'), fs = q.closest('.food-search'); if (fm && fs && fm.scrollTop > fs.offsetTop - 16) fm.scrollTop = Math.max(0, fs.offsetTop - 16); labelIconButtons && labelIconButtons(); }); }
     var amt = document.getElementById('food-amt');
-    if (amt && !amt._b){ amt._b = 1; amt.addEventListener('input', function(){ var v = num(amt.value, NaN); if (isFinite(v) && v >= 0){ ui.food.sel.amount = v; var l = document.getElementById('food-live'); if (l) l.innerHTML = foodLiveHtml(); Array.prototype.forEach.call(document.querySelectorAll('.food-portions .chip'), function(c){ c.classList.toggle('is-active', Math.abs(num(c.getAttribute('data-g')) - v) < 0.01); }); } }); }
+    if (amt && !amt._b){ amt._b = 1; amt.addEventListener('input', function(){ var v = num(amt.value, NaN); if (isFinite(v) && v >= 0){ var amtU = ui.food.sel.foodId ? foodSelUnit(foodById(ui.food.sel.foodId), ui.food.sel) : null; if (amtU) v = v * amtU.g; ui.food.sel.amount = v; var l = document.getElementById('food-live'); if (l) l.innerHTML = foodLiveHtml(); Array.prototype.forEach.call(document.querySelectorAll('.food-portions .chip'), function(c){ c.classList.toggle('is-active', Math.abs(num(c.getAttribute('data-g')) - v) < 0.01); }); } }); }
     var rt = document.getElementById('rc-text');
     if (rt && !rt._b){ rt._b = 1; rt.addEventListener('input', function(){ ui.food.recipeText = rt.value; }); }
     var ot = document.getElementById('out-text');
@@ -3309,19 +3332,21 @@
     if (action === 'close-food'){ ui.food = null; renderAll(); return true; }
     if (action === 'set-food-meal'){ fr.meal = btn.getAttribute('data-meal'); renderAll(); return true; }
     if (action === 'set-food-mode'){ fr.mode = btn.getAttribute('data-mode'); fr.sel = null; renderAll(); return true; }
-    if (action === 'food-select'){ var f = foodById(btn.getAttribute('data-id')); if (!f) return true; var a = num(btn.getAttribute('data-amount'), 0); fr.sel = { foodId:f.id, amount: a || ((f.portions || [])[0] || {}).g || 100 }; renderAll(); return true; }
+    if (action === 'food-select'){ var f = foodById(btn.getAttribute('data-id')); if (!f) return true; var a = num(btn.getAttribute('data-amount'), 0); fr.sel = { foodId:f.id, amount: a || ((f.portions || [])[0] || {}).g || 100 }; var fUs = foodUnits(f), fAd = -1; fUs.forEach(function(u, i){ if (fAd < 0 && /^adet/i.test(u.name)) fAd = i; }); if (fAd >= 0){ fr.sel.ui = fAd; if (!a) fr.sel.amount = fUs[fAd].g; } renderAll(); return true; }
+    if (action === 'food-unit'){ var fuF = foodById(fr.sel.foodId), fuI = Number(btn.getAttribute('data-ui')); fr.sel.ui = fuI; var fuU = fuF ? foodSelUnit(fuF, fr.sel) : null; if (fuU) fr.sel.amount = fuU.g; renderAll(); return true; }
     if (action === 'food-select-recipe'){ fr.sel = { recipeId: btn.getAttribute('data-id'), amount: num(btn.getAttribute('data-amount'), 1) || 1 }; renderAll(); return true; }
     if (action === 'food-unselect'){ fr.sel = null; renderAll(); return true; }
     if (action === 'food-portion'){ fr.sel.amount = num(btn.getAttribute('data-g'), 100); renderAll(); return true; }
     if (action === 'food-step'){
       var dir = num(btn.getAttribute('data-dir'), 1);
-      var step = fr.sel.recipeId ? 0.5 : (fr.sel.amount >= 200 ? 25 : 10);
+      var stU = fr.sel.foodId ? foodSelUnit(foodById(fr.sel.foodId), fr.sel) : null;
+      var step = stU ? stU.g : fr.sel.recipeId ? 0.5 : (fr.sel.amount >= 200 ? 25 : 10);
       fr.sel.amount = Math.max(0, Math.round((fr.sel.amount + dir * step) * 100) / 100); renderAll(); return true;
     }
     if (action === 'food-add-selected'){
       var m = selMacros(); if (!m || !(fr.sel.amount > 0)) return true;
       var e;
-      if (fr.sel.foodId){ var ff = foodById(fr.sel.foodId); e = pushNutrition(fr.key, { name: ff.name + ', ' + fmtG(fr.sel.amount) + ' ' + (ff.unit === 'ml' ? 'ml' : 'g'), calories:m.cal, protein:m.p, fat:m.f, carb:m.c, foodId:ff.id, grams:fr.sel.amount, unit: ff.unit === 'ml' ? 'ml' : 'g' }); }
+      if (fr.sel.foodId){ var ff = foodById(fr.sel.foodId); var adU = foodSelUnit(ff, fr.sel); e = pushNutrition(fr.key, { name: ff.name + ', ' + (adU ? fmtG(Math.round(fr.sel.amount / adU.g * 100) / 100) + ' ' + adU.name + ' (' + fmtG(fr.sel.amount) + ' ' + (ff.unit === 'ml' ? 'ml' : 'g') + ')' : fmtG(fr.sel.amount) + ' ' + (ff.unit === 'ml' ? 'ml' : 'g')), calories:m.cal, protein:m.p, fat:m.f, carb:m.c, foodId:ff.id, grams:fr.sel.amount, unit: ff.unit === 'ml' ? 'ml' : 'g' }); }
       else { var rc = state.recipes.filter(function(r){ return r.id === fr.sel.recipeId; })[0]; e = pushNutrition(fr.key, { name: rc.name + ', ' + fmtG(fr.sel.amount) + ' porsiyon', calories:m.cal, protein:m.p, fat:m.f, carb:m.c, recipeId:rc.id, servings:fr.sel.amount }); }
       fr.sel = null; fr.q = '';
       scheduleSave(); renderAll(); foodToast(e.name + ' eklendi', fr.key, e.id); return true;
