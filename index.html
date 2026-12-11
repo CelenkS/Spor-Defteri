@@ -2979,6 +2979,9 @@
       for (var j = 0; j < UNIT_DEFS.length; j++) if (UNIT_DEFS[j].re.test(m[2])){ unit = UNIT_DEFS[j]; break; }
     }
     s = s.replace(/\b(kadar|civari|yaklasik)\b/g, '').trim();
+    // "(küp doğranmış)", "ince doğranmış" gibi hazırlık notlarını ve "yeşil + kırmızı biber"deki ikinci rengi at
+    s = s.replace(/\([^)]*\)/g, ' ').replace(/\b(kup|ince|iri|dograyin|dogranmis|dogranmış|kiyilmis|rendelenmis|rendelenmiş|haslanmamis|cig olarak|istege bagli)\b/g, ' ');
+    s = s.replace(/\s*\+\s*\S+/g, ' ').replace(/\s+/g, ' ').trim();
     return { line: raw, qty: qty == null ? 1 : qty, hasQty: qty != null, unit: unit, query: s };
   }
   function gramsFor(parsed, f){
@@ -2998,17 +3001,37 @@
     return q * ad;
   }
   function parseRecipe(text){
-    return text.split(/\n|;/).map(function(l){ return l.trim(); }).filter(function(l){ return l && !/^(malzemeler|tarif|yapilisi|yapılışı|hazirlanisi|hazırlanışı)\s*:?$/i.test(l); })
-      .map(function(l){
-        var p = parseIngredientLine(l);
-        if (!p) return null;
-        var cands = p.query ? searchFoods(p.query, { raw:true, limit:6, portion: p.unit && p.unit.portion }) : [];
-        var f = cands[0] || null;
-        if (/\b(tuz|karabiber|pul biber|kimyon|baharat|nane|kekik|su)\b/.test(p.query) && p.query.split(' ').length <= 2 && !(f && trNorm(f.name).indexOf(p.query) === 0 && f.kcal > 50)){
-          if (/\b(tuz|su)\b/.test(p.query)) return { line:p.line, parsed:p, cands:cands, foodId:null, grams:0, skip:true };
-        }
-        return { line:p.line, parsed:p, cands:cands.map(function(c){ return c.id; }), foodId: f ? f.id : null, grams: f ? Math.round(gramsFor(p, f)) : 0 };
-      }).filter(Boolean);
+    var lines = text.split(/\n|;/).map(function(l){ return l.trim(); }).filter(Boolean);
+    var hdrIng = /^(malzemeler|malzeme listesi|icindekiler)\s*:?$/, hdrSteps = /^(yapilisi|yapilis|hazirlanisi|hazirlanis|tarif|tarifi|adimlar|pisirme|nasil yapilir)\s*:?$/;
+    var ingAt = -1; lines.forEach(function(l, i){ if (ingAt < 0 && hdrIng.test(trNorm(l))) ingAt = i; });
+    var meta = { name:null, servings:null }, out = [], inSteps = false;
+    lines.forEach(function(l, i){
+      var n = trNorm(l);
+      var sm = n.match(/(\d+(?:[.,]\d+)?)\s*(porsiyon|kisilik|kisi)\b/);
+      // malzeme başlığından önceki satırlar: tarifin adı ve porsiyonu
+      if (ingAt > 0 && i < ingAt){
+        if (sm && !meta.servings) meta.servings = parseFloat(sm[1].replace(',', '.'));
+        if (!meta.name){ var nm = l.replace(/\([^)]*\)/g, '').replace(/[:\-–]+\s*$/, '').trim(); if (nm) meta.name = nm.charAt(0) + nm.slice(1).toLocaleLowerCase('tr-TR'); }
+        return;
+      }
+      if (hdrIng.test(n)){ inSteps = false; return; }
+      if (hdrSteps.test(n)){ inSteps = true; return; }
+      if (inSteps) return;
+      var p = parseIngredientLine(l);
+      if (!p) return;
+      var words = p.query ? p.query.split(' ').length : 0;
+      // numaralı ya da uzun cümleler yapılış adımıdır, malzeme değil
+      if (/^\s*\d+[.)]\s+\D/.test(l) && words > 4) return;
+      if (!p.hasQty && words > 6) return;
+      if (!p.hasQty && i === 0 && (sm || l === l.toLocaleUpperCase('tr-TR') || (lines[1] && (parseIngredientLine(lines[1]) || {}).hasQty))){ if (sm) meta.servings = parseFloat(sm[1].replace(',', '.')); meta.name = l.replace(/\([^)]*\)/g, '').trim(); meta.name = meta.name.charAt(0) + meta.name.slice(1).toLocaleLowerCase('tr-TR'); return; }
+      if (/\b(tuz|karabiber|pul biber|kirmizi toz biber|kimyon|baharat|nane|kekik|isot|sumak|zerdecal|tarcin|defne)\b/.test(p.query) && !p.hasQty || /^(tuz|su|buz|sicak su|haslama suyu)$/.test(p.query))
+        { out.push({ line:p.line, parsed:p, cands:[], foodId:null, grams:0, skip:true }); return; }
+      var cands = p.query ? searchFoods(p.query, { raw:true, limit:6, portion: p.unit && p.unit.portion }) : [];
+      var f = cands[0] || null;
+      out.push({ line:p.line, parsed:p, cands:cands.map(function(c){ return c.id; }), foodId: f ? f.id : null, grams: f ? Math.round(gramsFor(p, f)) : 0 });
+    });
+    out.meta = meta;
+    return out;
   }
   function recipeTotals(rows){
     var t = { cal:0, p:0, f:0, c:0, g:0 };
@@ -3384,7 +3407,8 @@
     if (action === 'food-parse-recipe'){
       var tx = document.getElementById('rc-text'); fr.recipeText = tx ? tx.value : fr.recipeText;
       if (!fr.recipeText || !fr.recipeText.trim()){ if (tx) tx.focus(); return true; }
-      fr.recipeRows = parseRecipe(fr.recipeText); fr.servings = fr.servings || 1; fr.eat = fr.eat || 1;
+      fr.recipeRows = parseRecipe(fr.recipeText); fr.servings = (fr.recipeRows.meta && fr.recipeRows.meta.servings) || fr.servings || 1; fr.eat = fr.eat || 1;
+      if (fr.recipeRows.meta && fr.recipeRows.meta.name && !(fr.recipeName || '').trim()) fr.recipeName = fr.recipeRows.meta.name;
       renderAll(); return true;
     }
     if (action === 'food-add-recipe' || action === 'food-save-recipe'){
