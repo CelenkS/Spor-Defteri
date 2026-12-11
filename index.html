@@ -1912,6 +1912,50 @@
   .rc-editing button{ border:0; background:transparent; color:var(--text); font:600 13px sans-serif; font-family:inherit; text-decoration:underline; cursor:pointer; }
 
   #rc-text{ width:100%; box-sizing:border-box; }
+  /* kalori hesaplayıcı */
+  .calc-cta{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:0; border-radius:18px; padding:14px 16px; margin:0 0 14px; background:var(--ink,#1D1C1A); color:var(--on-ink,#fff); cursor:pointer; font-family:inherit; }
+  .calc-cta > svg{ width:20px; height:20px; flex:none; }
+  .calc-cta > svg:last-child{ width:16px; height:16px; opacity:.6; }
+  .calc-cta span{ flex:1; min-width:0; }
+  .calc-cta b{ display:block; font-size:15px; font-weight:600; }
+  .calc-cta small{ display:block; font-size:12.5px; opacity:.72; margin-top:2px; }
+  .calc-cta-nut{ margin:12px 0 4px; }
+  .calc-q{ font-size:14px; font-weight:600; margin:18px 2px 8px; color:var(--text); }
+  .calc-seg{ display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--surface-2,#ECEAE6); }
+  .calc-seg button{ flex:1; border:0; background:transparent; color:var(--text-dim); font:600 13.5px sans-serif; font-family:inherit; padding:10px 4px; border-radius:10px; cursor:pointer; white-space:nowrap; }
+  .calc-seg button.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
+  .calc-in{ min-width:0; }
+  .calc-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:14px; }
+  .calc-in label{ display:block; font-size:12.5px; font-weight:600; color:var(--text-dim); margin:0 0 5px 2px; }
+  .calc-in > div{ display:flex; align-items:center; height:48px; border-radius:14px; background:var(--surface); padding:0 14px; box-shadow:0 1px 2px rgba(29,28,26,.05); }
+  .calc-in input{ flex:1; min-width:0; width:100%; border:0; background:transparent; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:24px; color:var(--text); padding:0; }
+  .calc-in input::placeholder{ font-family:'Outfit',sans-serif; font-weight:500; font-size:14px; color:var(--text-faint); }
+  .calc-in input:focus{ outline:none; }
+  .calc-in span{ font-size:13px; color:var(--text-dim); flex:none; }
+  .calc-hint{ font-size:12.5px; color:var(--text-faint); margin:6px 2px 0; }
+  .calc-list{ display:flex; flex-direction:column; gap:6px; }
+  .calc-opt{ text-align:left; border:1.5px solid transparent; background:var(--surface); border-radius:14px; padding:11px 14px; cursor:pointer; font-family:inherit; color:var(--text); }
+  .calc-opt b{ display:block; font-size:14.5px; font-weight:600; }
+  .calc-opt span{ display:block; font-size:12.5px; color:var(--text-dim); margin-top:1px; }
+  .calc-opt.is-on{ border-color:var(--text); }
+  .calc-res{ margin-top:22px; padding:18px 16px; border-radius:22px; background:var(--surface); box-shadow:0 1px 2px rgba(29,28,26,.06); }
+  .calc-empty{ margin-top:22px; padding:18px; border-radius:18px; border:1.5px dashed var(--border); color:var(--text-dim); font-size:14px; text-align:center; }
+  .calc-big{ display:flex; align-items:baseline; gap:8px; }
+  .calc-big b{ font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:54px; line-height:1; letter-spacing:.01em; }
+  .calc-big span{ color:var(--text-dim); font-size:14px; }
+  .calc-macros{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .calc-macros div{ background:var(--surface-2,#ECEAE6); border-radius:14px; padding:10px 12px; }
+  .calc-macros b{ display:block; font-family:'Barlow Condensed','Outfit',sans-serif; font-weight:700; font-size:24px; }
+  .calc-macros span{ font-size:12px; color:var(--text-dim); }
+  .calc-warn{ margin-top:12px; font-size:13px; color:var(--bad,#B3261E); }
+  .calc-steps{ margin:16px 0 0; padding:0 0 0 18px; display:flex; flex-direction:column; gap:9px; font-size:13.5px; line-height:1.45; color:var(--text-dim); }
+  .calc-steps b{ color:var(--text); font-weight:600; }
+  .calc-obs{ margin:16px 0 14px; padding:12px 14px; border-radius:14px; background:var(--surface-2,#ECEAE6); font-size:13px; line-height:1.45; color:var(--text-dim); }
+  .calc-chk{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  .calc-chk input{ margin-top:3px; width:18px; height:18px; accent-color:var(--ink,#1D1C1A); flex:none; }
+  .calc-chk b{ color:var(--text); }
+  .calc-src{ margin:12px 2px 0; font-size:11.5px; line-height:1.45; color:var(--text-faint); }
+
 </style>
 </head>
 <body>
@@ -4926,6 +4970,7 @@
         renderTabbar() +
         (ui.dayDetailKey ? renderDayDetailModal() : '') +
         (ui.settingsOpen ? renderSettingsModal() : '') +
+        (ui.calcOpen ? renderCalcModal() : '') +
         (ui.planOpen ? renderPlanModal() : '') +
         (ui.mealPlanOpen ? renderMealPlanModal() : '') +
         (ui.weightModalOpen ? renderWeightModal() : '') +
@@ -5915,6 +5960,7 @@
           '</div></div>' +
         '<div class="nut-macros">' + MACROS.map(function(m){ return macroRow(m, t[m.key], s[m.goal]); }).join('') + '</div>' +
       '</section>';
+      if (!(s.profile && s.profile.appliedAt)) html += '<button type="button" class="calc-cta calc-cta-nut" data-action="open-calc">' + icon('sparkle') + '<span><b>Kalori hedefin sana göre mi?</b><small>1 dakikada yaşına, kilona ve hedefine göre hesaplayalım</small></span>' + icon('chevronR') + '</button>';
       html += foodAddBar(key);
       html += renderMealsCard(key);
       html += renderWeekNutritionCard(weekDaysOf(ui.cursor), 'Bu hafta', key, true);
@@ -6893,6 +6939,121 @@
   }
 
   /* ---------- ayarlar & plan modalları ---------- */
+
+  /* ---------- Kalori ve makro hesaplayıcı ----------
+     Bazal: Mifflin-St Jeor (Frankenfield 2005 derlemesinde en isabetli); yağ oranı varsa Katch-McArdle.
+     Kilo değişim hızı ve makrolar: Helms ve ark. 2014 (JISSN), protein eşiği: Morton ve ark. 2018 (BJSM).
+     Kendi verisiyle düzeltme: kayıtlı kalori ortalaması − kilo eğimi × 7700 kcal/kg. */
+  var CALC_MOVE = [
+    { k:'sit', f:1.2, t:'Çoğunlukla oturuyorum', d:'Masa başı iş, günde 5 binden az adım' },
+    { k:'light', f:1.3, t:'Biraz hareketliyim', d:'Günde 5–8 bin adım' },
+    { k:'active', f:1.4, t:'Gün boyu hareketliyim', d:'Günde 8–12 bin adım, ayakta iş' },
+    { k:'very', f:1.5, t:'Çok hareketliyim', d:'12 binden fazla adım ya da bedensel iş' }
+  ];
+  var CALC_RATES = { cut:[0.5, 0.75, 1], bulk:[0.25, 0.5] };
+  function calcProfile(){
+    var s = state.settings; s.profile = s.profile || {};
+    var pr = s.profile, lw = latestWeight();
+    if (pr.weight == null && lw) pr.weight = lw.kg;
+    if (pr.bodyFat == null && lw && lw.fatPct != null) pr.bodyFat = lw.fatPct;
+    if (!pr.sex) pr.sex = 'm';
+    if (!pr.move) pr.move = 'light';
+    if (pr.trainDays == null) pr.trainDays = s.workoutGoalPerWeek || 4;
+    if (!pr.goal) pr.goal = 'cut';
+    if (pr.rate == null || (CALC_RATES[pr.goal] && CALC_RATES[pr.goal].indexOf(pr.rate) < 0)) pr.rate = pr.goal === 'bulk' ? 0.25 : pr.goal === 'cut' ? 0.5 : 0;
+    return pr;
+  }
+  // kendi kayıtlarından gerçek günlük yakım: son 28 gün
+  function observedTdee(){
+    var today = parseKey(todayKey()), cals = [], wts = [];
+    for (var i = 1; i <= 28; i++){
+      var d = new Date(today); d.setDate(d.getDate() - i); var k = keyForDate(d);
+      var c = state.days[k] ? dayNutritionTotals(k).cal : 0;
+      if (c >= 800) cals.push(c);
+    }
+    var t0 = today.getTime() - 28 * 86400000;
+    sortedWeightLog().forEach(function(w){ var t = parseKey(w.date).getTime(); if (t >= t0) wts.push({ x:(t - t0) / 86400000, y:num(w.kg) }); });
+    if (cals.length < 14 || wts.length < 4 || wts[wts.length-1].x - wts[0].x < 10) return { ok:false, calDays:cals.length, wDays:wts.length };
+    var n = wts.length, sx = 0, sy = 0, sxy = 0, sxx = 0;
+    wts.forEach(function(p){ sx += p.x; sy += p.y; sxy += p.x * p.y; sxx += p.x * p.x; });
+    var slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    var avg = cals.reduce(function(a, b){ return a + b; }, 0) / cals.length;
+    return { ok:true, avgCal:avg, slopeWeek:slope * 7, tdee:avg - slope * 7700, calDays:cals.length, wDays:n };
+  }
+  function calcTargets(pr){
+    var kg = num(pr.weight, 0), h = num(pr.height, 0), age = num(pr.age, 0), bf = pr.bodyFat != null && pr.bodyFat !== '' ? num(pr.bodyFat, NaN) : NaN;
+    if (!(kg > 30 && h > 120 && age >= 14)) return null;
+    var lbm = isFinite(bf) && bf > 3 && bf < 60 ? kg * (1 - bf / 100) : null;
+    var mifflin = 10 * kg + 6.25 * h - 5 * age + (pr.sex === 'f' ? -161 : 5);
+    var bmr = lbm ? 370 + 21.6 * lbm : mifflin;
+    var mv = CALC_MOVE.filter(function(m){ return m.k === pr.move; })[0] || CALC_MOVE[1];
+    var days = Math.max(0, Math.min(7, Math.round(num(pr.trainDays, 0))));
+    var factor = mv.f + 0.05 * days;
+    var tdeeF = bmr * factor;
+    var obs = pr.useObserved ? observedTdee() : null;
+    var tdee = obs && obs.ok ? obs.tdee : tdeeF;
+    var delta = 0;
+    if (pr.goal === 'cut') delta = -(pr.rate / 100) * kg * 7700 / 7;
+    if (pr.goal === 'bulk') delta = (pr.rate / 100) * kg * 7700 / 7 / 4.3; // ayda %rate
+    var kcal = Math.round((tdee + delta) / 10) * 10;
+    var floor = pr.sex === 'f' ? 1200 : 1500;
+    var floored = kcal < floor; if (floored) kcal = floor;
+    var protein = pr.goal === 'cut' ? (lbm ? 2.6 * lbm : 2.2 * kg) : (lbm ? 2.2 * lbm : 1.8 * kg);
+    protein = Math.round(protein / 5) * 5;
+    var fat = Math.max(0.7 * kg, kcal * 0.25 / 9); fat = Math.round(fat / 5) * 5;
+    var carb = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4 / 5) * 5);
+    return { kg:kg, lbm:lbm, mifflin:mifflin, bmr:bmr, bmrName: lbm ? 'Katch-McArdle' : 'Mifflin-St Jeor', mv:mv, days:days, factor:factor, tdeeF:tdeeF, obs:obs, tdee:tdee, delta:delta, kcal:kcal, floored:floored, protein:protein, fat:fat, carb:carb,
+      weekly: pr.goal === 'cut' ? -(pr.rate / 100) * kg : pr.goal === 'bulk' ? (pr.rate / 100) * kg / 4.3 : 0 };
+  }
+  function calcResultHtml(){
+    var pr = calcProfile(), r = calcTargets(pr);
+    if (!r) return '<div class="calc-empty">Yaş, boy ve kiloyu girince hesap burada görünür.</div>';
+    var n0 = function(x){ return Math.round(x).toLocaleString('tr-TR'); };
+    var goalTxt = pr.goal === 'cut' ? 'Haftada vücut ağırlığının %' + String(pr.rate).replace('.', ',') + '’i kadar, yaklaşık ' + fmt1(Math.abs(r.weekly)) + ' kg vermek için günde ' + n0(-r.delta) + ' kcal açık'
+      : pr.goal === 'bulk' ? 'Ayda yaklaşık ' + fmt1(r.weekly * 4.3) + ' kg almak için günde ' + n0(r.delta) + ' kcal fazla' : 'Kilonu korumak için açık ya da fazla yok';
+    var obs = observedTdee();
+    var h = '<div class="calc-res">' +
+      '<div class="calc-big"><b>' + n0(r.kcal) + '</b><span>kcal / gün</span></div>' +
+      '<div class="calc-macros">' +
+        '<div><b>' + r.protein + ' g</b><span>protein</span></div>' +
+        '<div><b>' + r.carb + ' g</b><span>karbonhidrat</span></div>' +
+        '<div><b>' + r.fat + ' g</b><span>yağ</span></div>' +
+      '</div>' +
+      (r.floored ? '<div class="calc-warn">Hesap çok düşük çıktığı için günlük ' + n0(r.kcal) + ' kcal’nin altına inmedim. Daha yavaş bir hız seç.</div>' : '') +
+      '<ol class="calc-steps">' +
+        '<li><b>Bazal metabolizma: ' + n0(r.bmr) + ' kcal.</b> Hiç kıpırdamasan bile vücudunun harcadığı enerji. ' + r.bmrName + ' formülüyle' + (r.lbm ? ', yağsız kütlen ' + fmt1(r.lbm) + ' kg üzerinden' : '') + ' hesaplandı.</li>' +
+        '<li><b>Günlük toplam yakım: ' + n0(r.tdeeF) + ' kcal.</b> Bazal × ' + String(Math.round(r.factor * 100) / 100).replace('.', ',') + ' (' + r.mv.t.toLocaleLowerCase('tr-TR') + ', haftada ' + r.days + ' gün antrenman).</li>' +
+        (pr.useObserved && r.obs && r.obs.ok ? '<li><b>Kendi verinle düzeltildi: ' + n0(r.obs.tdee) + ' kcal.</b> Son 4 haftada ortalama ' + n0(r.obs.avgCal) + ' kcal yemişsin, kilon haftada ' + (r.obs.slopeWeek >= 0 ? '+' : '') + fmt1(r.obs.slopeWeek) + ' kg değişmiş.</li>' : '') +
+        '<li><b>Hedef: ' + (r.delta >= 0 ? '+' : '−') + n0(Math.abs(r.delta)) + ' kcal.</b> ' + goalTxt + '.</li>' +
+        '<li><b>Protein ' + r.protein + ' g</b> (kilo başına ' + fmt1(r.protein / r.kg) + ' g). ' + (pr.goal === 'cut' ? 'Kalori açığında kası korumak için yüksek tutuldu.' : 'Kas gelişimi için yeterli seviyenin biraz üstünde.') + '</li>' +
+        '<li><b>Yağ ' + r.fat + ' g</b>, kalorinin yaklaşık %' + Math.round(r.fat * 9 / r.kcal * 100) + '’i. <b>Karbonhidrat ' + r.carb + ' g</b>, kalan kalorinin tamamı; antrenman performansını besler.</li>' +
+      '</ol>' +
+      '<div class="calc-obs">' + (obs.ok
+        ? '<label class="calc-chk"><input type="checkbox" data-calc-chk="useObserved"' + (pr.useObserved ? ' checked' : '') + '><span>Formül yerine kendi verimi kullan. Kayıtlarına göre gerçek yakımın günde <b>' + n0(obs.tdee) + ' kcal</b>, formül ' + n0(r.tdeeF) + ' diyor.</span></label>'
+        : 'Formüller kişiden kişiye ±%10 şaşabilir. 2–4 hafta boyunca yediklerini ve kilonu girersen gerçek yakımını kendi verinden hesaplarım. Şu an ' + obs.calDays + '/14 gün kalori, ' + obs.wDays + '/4 tartı kaydı var.') + '</div>' +
+      '<button type="button" class="btn btn-primary btn-block" data-action="calc-apply">' + icon('check') + ' Hedeflerime uygula</button>' +
+      '<p class="calc-src">Kaynaklar: Frankenfield ve ark. 2005 (bazal formül karşılaştırması), Helms ve ark. 2014 (kilo değişim hızı, makrolar), Morton ve ark. 2018 (protein ihtiyacı). Tıbbi bir durumun varsa doktoruna danış.</p>' +
+    '</div>';
+    return h;
+  }
+  function renderCalcModal(){
+    var pr = calcProfile();
+    var seg = function(field, opts){ return '<div class="calc-seg">' + opts.map(function(o){ return '<button type="button" class="' + (String(pr[field]) === String(o[0]) ? 'is-on' : '') + '" data-action="calc-set" data-f="' + field + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    var inp = function(field, label, unit, ph){ return '<div class="calc-in"><label for="calc-' + field + '">' + label + '</label><div><input id="calc-' + field + '" data-calc="' + field + '" type="text" inputmode="decimal" value="' + (pr[field] != null ? String(pr[field]).replace('.', ',') : '') + '" placeholder="' + (ph || '') + '"><span>' + unit + '</span></div></div>'; };
+    return '<div class="modal-overlay" data-action="close-calc"><div class="modal calc-modal" data-action="modal-noop">' +
+      '<div class="modal-head"><div><div class="modal-title">Kalori ve makro hesabı</div><div class="modal-sub">Birkaç soruya cevap ver, günlük ihtiyacını hesaplayayım</div></div><button class="icon-btn" data-action="close-calc" aria-label="Kapat">' + icon('close') + '</button></div>' +
+      '<div class="calc-q">Cinsiyet</div>' + seg('sex', [['m', 'Erkek'], ['f', 'Kadın']]) +
+      '<div class="calc-grid">' + inp('age', 'Yaş', 'yaş', '25') + inp('height', 'Boy', 'cm', '178') + inp('weight', 'Kilo', 'kg', '80') + inp('bodyFat', 'Yağ oranı', '%', 'bilmiyorum') + '</div>' +
+      '<div class="calc-hint">Yağ oranını biliyorsan daha isabetli hesaplarım; bilmiyorsan boş bırak.</div>' +
+      '<div class="calc-q">Antrenman dışında gün içinde ne kadar hareketlisin?</div>' +
+      '<div class="calc-list">' + CALC_MOVE.map(function(m){ return '<button type="button" class="calc-opt' + (pr.move === m.k ? ' is-on' : '') + '" data-action="calc-set" data-f="move" data-v="' + m.k + '"><b>' + m.t + '</b><span>' + m.d + '</span></button>'; }).join('') + '</div>' +
+      '<div class="calc-q">Haftada kaç gün antrenman yapıyorsun?</div>' + seg('trainDays', [[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']]) +
+      '<div class="calc-q">Hedefin ne?</div>' + seg('goal', [['cut', 'Yağ yakmak'], ['maintain', 'Korumak'], ['bulk', 'Kas almak']]) +
+      (pr.goal === 'cut' ? '<div class="calc-q">Ne kadar hızlı?</div>' + seg('rate', [[0.5, 'Yavaş · %0,5'], [0.75, 'Orta · %0,75'], [1, 'Hızlı · %1']]) + '<div class="calc-hint">Haftada vücut ağırlığının yüzdesi. Yavaş gitmek kas kaybını azaltır.</div>' : '') +
+      (pr.goal === 'bulk' ? '<div class="calc-q">Ne kadar hızlı?</div>' + seg('rate', [[0.25, 'Temiz · ayda %0,25'], [0.5, 'Hızlı · ayda %0,5']]) + '<div class="calc-hint">Yavaş almak, aldığın kilonun daha çoğunun kas olmasını sağlar.</div>' : '') +
+      '<div id="calc-res">' + calcResultHtml() + '</div>' +
+    '</div></div>';
+  }
   function renderSettingsModal(){
     var s = state.settings;
     return '<div class="modal-overlay" data-action="close-settings"><div class="modal" data-action="modal-noop">' +
@@ -6902,6 +7063,7 @@
           return '<button type="button" class="period-btn' + (currentTheme===t.key?' is-active':'') + '" data-action="set-theme" data-theme="' + t.key + '">' + t.label + '</button>';
         }).join('') +
       '</div></div>' +
+      '<button type="button" class="calc-cta" data-action="open-calc">' + icon('sparkle') + '<span><b>Hedeflerimi hesapla</b><small>Yaşına, kilona ve hedefine göre kalori ve makrolar</small></span>' + icon('chevronR') + '</button>' +
       '<div class="form">' +
         '<div class="field"><label>Günlük kalori hedefi</label><input id="s-cal" type="text" inputmode="numeric" value="' + s.goalCalories + '"></div>' +
         '<div class="field-row cols-2">' +
@@ -7217,6 +7379,12 @@
     undoTimer = setTimeout(function(){ el.remove(); }, 6000);
   }
   document.addEventListener('input', function(e){
+    var cfield = e.target && e.target.getAttribute && e.target.getAttribute('data-calc');
+    if (cfield){
+      var cprf = calcProfile(), craw = e.target.value.trim();
+      cprf[cfield] = craw === '' ? null : num(craw, null);
+      scheduleSave(); var cres = document.getElementById('calc-res'); if (cres) cres.innerHTML = calcResultHtml(); return;
+    }
     var pf = e.target && e.target.getAttribute && e.target.getAttribute('data-pe-field');
     if (pf){
       var pIt = (state.exercisePlans[e.target.getAttribute('data-type')] || []).filter(function(x){ return x.id === e.target.getAttribute('data-planid'); })[0];
@@ -7233,6 +7401,12 @@
     if (box) box.innerHTML = renderLibraryList();
     var f = document.querySelector('.exlib-filters');
     if (f) f.classList.toggle('is-dim', !!ui.librarySearch.trim());
+  });
+  document.addEventListener('change', function(e){
+    var ck = e.target && e.target.getAttribute && e.target.getAttribute('data-calc-chk');
+    if (!ck) return;
+    calcProfile()[ck] = !!e.target.checked; scheduleSave();
+    var cres = document.getElementById('calc-res'); if (cres) cres.innerHTML = calcResultHtml();
   });
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
@@ -7578,6 +7752,26 @@
       return;
     }
     if (action === 'open-settings'){ ui.settingsOpen = true; renderAll(); return; }
+    if (action === 'open-calc'){ ui.settingsOpen = false; ui.calcOpen = true; renderAll(); return; }
+    if (action === 'close-calc'){ ui.calcOpen = false; renderAll(); return; }
+    if (action === 'calc-set'){
+      var cpr = calcProfile(), cf = btn.getAttribute('data-f'), cv = btn.getAttribute('data-v');
+      cpr[cf] = (cf === 'trainDays' || cf === 'rate') ? Number(cv) : cv;
+      if (cf === 'goal') cpr.rate = cv === 'bulk' ? 0.25 : cv === 'cut' ? 0.5 : 0;
+      var cm = document.querySelector('.calc-modal'), cst = cm ? cm.scrollTop : 0;
+      scheduleSave(); renderAll(); cm = document.querySelector('.calc-modal'); if (cm) cm.scrollTop = cst; return;
+    }
+    if (action === 'calc-apply'){
+      var apr = calcProfile(), ar = calcTargets(apr); if (!ar) return;
+      var ss = state.settings;
+      ss.goalCalories = ar.kcal; ss.goalProtein = ar.protein; ss.goalFat = ar.fat; ss.goalCarb = ar.carb;
+      ss.weeklyWeightGoalKg = Math.round(ar.weekly * 10) / 10; ss.monthlyWeightGoalKg = Math.round(ar.weekly * 4.3 * 10) / 10;
+      if (apr.trainDays) ss.workoutGoalPerWeek = apr.trainDays;
+      apr.appliedAt = todayKey();
+      ui.calcOpen = false; scheduleSave(); renderAll();
+      if (typeof showFoodNotice === 'function') showFoodNotice('Hedeflerin güncellendi: ' + ar.kcal.toLocaleString('tr-TR') + ' kcal, ' + ar.protein + ' g protein');
+      return;
+    }
     if (action === 'close-settings'){ ui.settingsOpen = false; renderAll(); return; }
     if (action === 'open-plan'){ ui.planOpen = true; renderAll(); return; }
     if (action === 'close-plan'){ ui.planOpen = false; renderAll(); return; }
