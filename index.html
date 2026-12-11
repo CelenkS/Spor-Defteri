@@ -1964,6 +1964,18 @@
   .calc-row.is-obs b{ color:var(--good,#3B8C5A); }
   .calc-src{ margin:12px 2px 0; font-size:11.5px; line-height:1.45; color:var(--text-faint); }
 
+  /* günün beslenme yorumu */
+  .nut-insight{ margin-top:12px; background:var(--surface); border-radius:var(--r-panel, 24px); box-shadow:var(--shadow); padding:16px 18px 6px; }
+  .ni-head{ display:flex; gap:10px; align-items:flex-start; font-size:15px; font-weight:600; line-height:1.4; color:var(--text); padding-bottom:10px; }
+  .ni-head svg{ width:18px; height:18px; flex:none; margin-top:2px; }
+  .ni-item{ display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--border); }
+  .ni-item i{ width:8px; height:8px; border-radius:50%; flex:none; margin-top:7px; background:var(--text-faint); }
+  .ni-item.is-good i{ background:var(--good); }
+  .ni-item.is-warn i{ background:#E07B39; }
+  .ni-item b{ display:block; font-size:14.5px; font-weight:600; color:var(--text); }
+  .ni-item p + p{ margin-top:8px; }
+  .ni-item p{ margin:3px 0 0; font-size:13.5px; line-height:1.5; color:var(--text-dim); }
+
 </style>
 </head>
 <body>
@@ -5951,6 +5963,102 @@
       (list.some(function(n){ return !n.meal; }) ? '<p class="nut-foot">Öğün seçilmeden girilen ' + list.filter(function(n){ return !n.meal; }).length + ' kayıt toplamlara dahil.</p>' : '') +
     '</section>';
   }
+
+  /* ---------- Günün beslenme yorumu ----------
+     Yağ yakımını toplam kalori belirler, makro dağılımı değil (Hall ve ark. 2015, Cell Metab).
+     Protein kas için öncelikli; karbonhidrat kas glikojenini doldurup antrenman performansını etkiler. */
+  function nutGoalKind(){
+    var s = state.settings, g = s.profile && s.profile.appliedAt && s.profile.goal;
+    if (g) return g;
+    var w = num(s.weeklyWeightGoalKg, 0);
+    return w < 0 ? 'cut' : w > 0 ? 'bulk' : 'maintain';
+  }
+  function fatSwapTip(name){
+    var n = String(name || '').toLocaleLowerCase('tr-TR');
+    var tips = [
+      [/kıyma|köfte|burger/, 'kıymayı %5 yağlı ya da tavuk kıyma yap; köfteyi yağsız kıymadan çek'],
+      [/yumurta/, 'yumurtaların bir kısmını yumurta akı yap; 1 sarı yaklaşık 5 g yağ'],
+      [/peynir|kaşar|beyaz peynir/, 'light peynir ya da lor kullan'],
+      [/fındık|ceviz|badem|fıstık|kaju|ezme/, 'kuruyemiş ve ezmelerde porsiyonu yarıya indir; 1 avuç yaklaşık 15 g yağ'],
+      [/zeytinyağ|tereyağ|ayçiçek|yağ\b|margarin/, 'yağı kaşıkla ölçerek koy; 1 yemek kaşığı 13 g yağ'],
+      [/krema|mayonez|sos/, 'kremayı yoğurtla, mayonezi light versiyonla değiştir'],
+      [/sucuk|salam|sosis|pastırma/, 'şarküteri yerine hindi füme ya da ton balığı dene'],
+      [/somon|uskumru/, 'yağlı balık sağlıklı; günün geri kalanında yağı azaltman yeterli'],
+      [/kızart|patates kızartması|cips/, 'kızartma yerine fırın ya da airfryer kullan']
+    ];
+    for (var i = 0; i < tips.length; i++) if (tips[i][0].test(n)) return tips[i][1];
+    return 'aynı yemeğin daha yağsız bir versiyonunu seç';
+  }
+  function nutritionInsightHtml(key, t){
+    var s = state.settings, d = state.days[key] || {};
+    if (!(t.cal > 0) || !s.goalCalories) return '';
+    var goal = nutGoalKind(), isToday = key === todayKey();
+    var gC = num(s.goalCalories), gP = num(s.goalProtein), gF = num(s.goalFat), gK = num(s.goalCarb);
+    var calR = t.cal / gC, pR = gP ? t.p / gP : 1, fR = gF ? t.f / gF : 1, kR = gK ? t.k / gK : 1;
+    var done = !isToday || calR >= 0.85;
+    var dateObj = parseKey(key);
+    var trainDay = (d.exercises || []).some(function(e){ return (e.sets || []).length; }) || typeForDate(dateObj) !== 'rest';
+    var n0 = function(x){ return Math.round(x).toLocaleString('tr-TR'); };
+    var items = [];
+    var add = function(kind, title, text){ items.push('<div class="ni-item is-' + kind + '"><i></i><div><b>' + title + '</b><p>' + text + '</p></div></div>'); };
+    var losing = goal === 'cut' || goal === 'recomp';
+    // kalori
+    var calOk = calR >= 0.9 && calR <= 1.07;
+    if (calR > 1.07){
+      add('warn', 'Kaloride ' + n0(t.cal - gC) + ' kcal fazla', losing
+        ? 'Bugünkü açığın bu kadar azaldı. Tek gün sonucu değiştirmez, önemli olan haftalık ortalama. Yarın az yiyerek telafi etmeye çalışma; normal hedefine dön.'
+        : 'Kas alırken biraz fazla sorun değil; ama her gün böyle giderse fazlası yağ olarak birikir.');
+    } else if (done && calR < 0.85){
+      add('warn', 'Hedefin ' + n0(gC - t.cal) + ' kcal altında kaldın', losing
+        ? 'Çok düşük günler kas kaybını ve ertesi günkü açlığı artırır. Hedefe yakın kalmak, daha az yemekten daha iyi sonuç verir.'
+        : 'Kas almak için kalori fazlası gerekiyor; eksik günler kazanımı yavaşlatır.');
+    }
+    // protein
+    if (pR >= 0.9){
+      add('good', 'Protein tamam · ' + n0(t.p) + ' / ' + n0(gP) + ' g', losing
+        ? 'Yağ yakarken kası koruyan ve kas yapımını mümkün kılan en önemli makro bu. Her gün bunu tutturman en büyük fark.'
+        : 'Kas yapımı için en önemli makro bu; her gün tutturman yeterli.');
+    } else if (done){
+      add('warn', 'Protein ' + n0(gP - t.p) + ' g eksik', 'Yağ yakarken kası koruyan en önemli şey protein; makrolar arasında önce bunu tamamla. Hızlı seçenekler: 150 g tavuk göğsü ≈ 46 g, 1 kutu ton balığı ≈ 25 g, 200 g lor ≈ 24 g, 1 kase yoğurt ≈ 10 g.');
+    } else {
+      add('info', n0(gP - t.p) + ' g protein kaldı', 'Kalan öğünlerde önce proteini kapat: tavuk, et, balık, yumurta akı, lor, yoğurt.');
+    }
+    // yağ ve karbonhidrat
+    var fatOver = gF && t.f - gF >= 10 && fR > 1.2;
+    var carbLow = done && gK && kR < 0.75;
+    var trainTxt = trainDay
+      ? 'Bugün antrenman günü; karbonhidratın çoğunu antrenmandan 1–3 saat önce ve sonra ye: pirinç, bulgur, yulaf, patates, makarna, meyve.'
+      : 'Dinlenme günü olduğu için bugünkü etkisi küçük; antrenman günlerinde karbonhidratı hedefe yaklaştır.';
+    if (fatOver){
+      var ex = t.f - gF, exK = ex * 9;
+      var top = (d.nutrition || []).filter(function(n){ return num(n.fat) >= 8; }).sort(function(a, b){ return num(b.fat) - num(a.fat); }).slice(0, 2);
+      var topTxt = top.length ? '</p><p>En çok yağ gelen: ' + top.map(function(n){ var nm = String(n.name || '').split(' (')[0]; if (nm.length > 30) nm = nm.slice(0, 29) + '…'; return nm + ' ' + n0(n.fat) + ' g'; }).join(', ') + '. Öneri: ' + fatSwapTip(top[0].name) + '.' : '';
+      var calNote = calR <= 1.07
+        ? 'Toplam kalori hedefte kaldığı için yağ yakımını bozmaz; yağ yakımını toplam kalori belirler, makroların dağılımı değil.'
+        : 'Kalori fazlasının büyük kısmı buradan geliyor.';
+      if (carbLow){
+        add('warn', 'Yağ ' + n0(ex) + ' g fazla, karbonhidrat ' + n0(gK - t.k) + ' g eksik',
+          'Fazla yağdan gelen yaklaşık ' + n0(exK) + ' kcal, ' + n0(exK / 4) + ' g karbonhidratın yerini aldı. ' + calNote +
+          '</p><p>Etkisi antrenmanda olur: kaslardaki karbonhidrat deposu (glikojen) tam dolmaz, ağır setlerde daha erken yorulursun, tekrar sayın ve pump düşer. Uzun vadede bu, kas kazanımını yavaşlatabilir.</p><p>' + trainTxt + topTxt);
+      } else {
+        add('warn', 'Yağ ' + n0(ex) + ' g fazla (≈' + n0(exK) + ' kcal)', calNote + ' Yağ gramı başına 9 kcal olduğu için en kolay kalori kaçağıdır; bu kalori protein ya da karbonhidrata gitseydi daha tok ve antrenmanda daha güçlü olurdun.' + topTxt);
+      }
+    } else if (carbLow){
+      add('warn', 'Karbonhidrat ' + n0(gK - t.k) + ' g eksik', 'Kaslardaki karbonhidrat deposu (glikojen) tam dolmaz; ağır setlerde daha erken yorulursun ve tekrar sayın düşer.</p><p>' + trainTxt);
+    } else if (done && gF && fR < 0.6){
+      add('warn', 'Yağ düşük · ' + n0(t.f) + ' / ' + n0(gF) + ' g', 'Ara sıra sorun değil. Uzun süre kilo başına 0,5 g’ın altında kalırsa hormon dengesi etkilenebilir; yumurta, zeytinyağı, kuruyemiş ya da yağlı balık ekle.');
+    } else if (done && gK && kR > 1.3 && calOk){
+      add('info', 'Karbonhidrat fazla, kalori hedefte', 'Kalori hedefteyse yağ yakımını etkilemez; antrenman için bol enerji demek. Sadece protein yerini almasın.');
+    }
+    var macroIssue = fatOver || carbLow;
+    var head;
+    if (!done) head = 'Gün devam ediyor: ' + n0(Math.max(0, gC - t.cal)) + ' kcal' + (pR < 1 ? ' ve ' + n0(Math.max(0, gP - t.p)) + ' g protein' : '') + ' kaldı.';
+    else if (calOk && pR >= 0.9) head = 'Kalori ve protein hedefte, bugün ' + (losing ? 'yağ yakımı ve kas için' : 'kas için') + ' iyi bir gün.' + (macroIssue ? (fatOver ? ' Sadece dağılım yağa kaydı.' : ' Sadece karbonhidrat düşük kaldı.') : ' Dağılım da yerinde.');
+    else if (calR > 1.07) head = 'Bugün hedefin biraz üstüne çıktın.';
+    else if (pR < 0.9) head = 'Kalori ' + (calOk ? 'hedefte' : 'düşük') + ', protein eksik kaldı.';
+    else head = 'Bugünün özeti';
+    return '<section class="nut-insight"><div class="ni-head">' + icon('sparkle') + '<span>' + head + '</span></div>' + items.join('') + '</section>';
+  }
   function renderNutritionSummary(scope){
     var s = state.settings;
     if (scope === 'day'){
@@ -5968,6 +6076,7 @@
           '</div></div>' +
         '<div class="nut-macros">' + MACROS.map(function(m){ return macroRow(m, t[m.key], s[m.goal]); }).join('') + '</div>' +
       '</section>';
+      html += nutritionInsightHtml(key, t);
       if (!(s.profile && s.profile.appliedAt)) html += '<button type="button" class="calc-cta calc-cta-nut" data-action="open-calc">' + icon('sparkle') + '<span><b>Kalori hedefin sana göre mi?</b><small>1 dakikada yaşına, kilona ve hedefine göre hesaplayalım</small></span>' + icon('chevronR') + '</button>';
       html += foodAddBar(key);
       html += renderMealsCard(key);
@@ -6968,6 +7077,12 @@
   ];
   var CALC_CARDIO_MET = 6; // orta tempo bisiklet, eliptik, tempolu yürüyüş eğimde
   var CALC_RATES = { cut:[0.5, 0.75, 1], bulk:[0.25, 0.5] };
+  var CALC_GOALS = [
+    { k:'cut', t:'Yağ yakmak', d:'Öncelik kilo vermek; kası korurken yağ yakarsın' },
+    { k:'recomp', t:'Yağ yakıp kas kazanmak', d:'Küçük açık ve çok yüksek protein. Kilo yavaş düşer, vücut şekli daha hızlı değişir' },
+    { k:'maintain', t:'Kilomu korumak', d:'Ne vermek ne almak' },
+    { k:'bulk', t:'Kas almak', d:'Kontrollü kalori fazlası ile kilo almak' }
+  ];
   function calcLogStats(){
     var today = parseKey(todayKey()), stepsArr = [], wDays = 0, durArr = [], cardioMin = 0, cardioDays = 0;
     for (var i = 1; i <= 28; i++){
@@ -7056,7 +7171,7 @@
     var obsSane = obs.ok && Math.abs(obs.tdee - tdeeF) / tdeeF < 0.35;
     var useObs = obsSane && pr.useObserved !== false;
     var tdee = useObs ? obs.tdee : tdeeF;
-    var weekly = pr.goal === 'cut' ? -(pr.rate / 100) * kg : pr.goal === 'bulk' ? (pr.rate / 100) * kg : 0;
+    var weekly = pr.goal === 'cut' ? -(pr.rate / 100) * kg : pr.goal === 'bulk' ? (pr.rate / 100) * kg : pr.goal === 'recomp' ? -0.0025 * kg : 0;
     var delta = weekly * 7700 / 7;
     var kcal = Math.round((tdee + delta) / 10) * 10;
     var floor = pr.sex === 'f' ? 1200 : 1500;
@@ -7064,7 +7179,8 @@
     var bmi = kg / Math.pow(h / 100, 2);
     var refKg = (!lbm && bmi >= 30) ? 25 * Math.pow(h / 100, 2) : kg; // obezitede protein, BMI 25'teki kiloya göre
     var protein;
-    if (pr.goal === 'cut') protein = lbm ? 2.6 * lbm : 2.2 * refKg;
+    if (pr.goal === 'recomp') protein = lbm ? 2.8 * lbm : 2.4 * refKg;
+    else if (pr.goal === 'cut') protein = lbm ? 2.6 * lbm : 2.2 * refKg;
     else if (pr.goal === 'bulk') protein = lbm ? 2.3 * lbm : 2.0 * refKg;
     else protein = lbm ? 2.1 * lbm : 1.8 * refKg;
     protein = Math.round(protein / 5) * 5;
@@ -7080,8 +7196,9 @@
     var n0 = function(x){ return Math.round(x).toLocaleString('tr-TR'); };
     var dec = function(x){ return String(x).replace('.', ','); };
     var goalTxt = pr.goal === 'cut' ? 'Haftada vücut ağırlığının %' + dec(pr.rate) + '’i, yaklaşık ' + fmt1(Math.abs(r.weekly)) + ' kg yağ vermek için. 1 kg yağ ≈ 7.700 kcal'
+      : pr.goal === 'recomp' ? 'Haftada vücut ağırlığının %0,25’i, yaklaşık ' + fmt1(Math.abs(r.weekly)) + ' kg. Kas yapımını engellemeyecek kadar küçük bir açık; tartı yavaş düşer, bel ölçün ve kuvvetin daha iyi gösterge olur. Yeni başlayanlarda, ara verip dönenlerde ve yağ oranı yüksek olanlarda en iyi çalışır; her antrenmanda ağırlığı ya da tekrarı artırmaya çalışmak şart'
       : pr.goal === 'bulk' ? 'Haftada vücut ağırlığının %' + dec(pr.rate) + '’i, yaklaşık ' + fmt1(r.weekly) + ' kg almak için. Bu, harcamanın %' + Math.round(r.delta / r.tdee * 100) + '’i kadar fazla' : 'Kilonu korumak için açık ya da fazla yok';
-    var protTxt = pr.goal === 'cut' ? 'Kalori açığında kas kaybını en aza indirmek için yüksek tutuldu' : pr.goal === 'bulk' ? 'Kas yapımı için yeterli olan aralığın üst tarafı' : 'Kası korumak için yeterli seviye';
+    var protTxt = pr.goal === 'recomp' ? 'Kalori açığındayken kas yapabilmek için araştırmalardaki en yüksek seviyede tutuldu' : pr.goal === 'cut' ? 'Kalori açığında kas kaybını en aza indirmek için yüksek tutuldu' : pr.goal === 'bulk' ? 'Kas yapımı için yeterli olan aralığın üst tarafı' : 'Kası korumak için yeterli seviye';
     var protBase = r.lbm ? 'yağsız kütlenin kilosu başına ' + fmt1(r.protein / r.lbm) + ' g' : (r.refKg !== r.kg ? 'kilon yüksek olduğu için ' + fmt1(r.refKg) + ' kg’lık hedef kilo üzerinden, kilo başına ' + fmt1(r.protein / r.refKg) + ' g' : 'kilo başına ' + fmt1(r.protein / r.kg) + ' g');
     var h = '<div class="calc-res">' +
       '<div class="calc-big"><b>' + n0(r.kcal) + '</b><span>kcal / gün</span></div>' +
@@ -7100,7 +7217,7 @@
         (r.cardioMin ? '<div class="calc-row"><span>Kardiyo · haftada ' + n0(r.cardioMin) + ' dk</span><b>+' + n0(r.cardioDay) + '</b></div>' : '') +
         '<div class="calc-row is-sum"><span>Formüle göre günlük harcama</span><b>' + n0(r.tdeeF) + '</b></div>' +
         (r.useObs ? '<div class="calc-row is-sum is-obs"><span>Kayıtlarına göre gerçek harcama</span><b>' + n0(r.obs.tdee) + '</b></div>' : '') +
-        '<div class="calc-row"><span>' + (pr.goal === 'cut' ? 'Yağ yakmak için açık' : pr.goal === 'bulk' ? 'Kas almak için fazla' : 'Koruma') + '</span><b>' + (r.delta < 0 ? '−' : '+') + n0(Math.abs(r.delta)) + '</b></div>' +
+        '<div class="calc-row"><span>' + (pr.goal === 'cut' || pr.goal === 'recomp' ? 'Yağ yakmak için açık' : pr.goal === 'bulk' ? 'Kas almak için fazla' : 'Koruma') + '</span><b>' + (r.delta < 0 ? '−' : '+') + n0(Math.abs(r.delta)) + '</b></div>' +
       '</div>' +
       '<ol class="calc-steps">' +
         '<li><b>Dinlenme metabolizması</b> ' + r.bmrName + ' formülüyle hesaplandı' + (r.lbm ? ', ' + fmt1(r.lbm) + ' kg yağsız kütlen üzerinden.' : '. Ölçülen değere en yakın sonucu veren formül bu.') + '</li>' +
@@ -7118,7 +7235,7 @@
           ? 'Kayıtlarından çıkan harcama (' + n0(r.obs.tdee) + ' kcal) formülden çok farklı. Bazı öğünler girilmemiş olabilir, bu yüzden şimdilik formülü kullanıyorum.'
           : '<b>Formüller kişiden kişiye ±%10 şaşar.</b> En doğru sonuç kendi verinden çıkar: 2–4 hafta boyunca yediklerini her gün gir ve haftada en az 2–3 kez tartıl, gerçek harcamanı hesaplayayım. Şu an ' + r.obs.calDays + '/14 gün yemek, ' + r.obs.wDays + '/5 tartı kaydın var.') + '</div>' +
       '<button type="button" class="btn btn-primary btn-block" data-action="calc-apply">' + icon('check') + ' Hedeflerime uygula</button>' +
-      '<p class="calc-src">Kaynaklar: Frankenfield ve ark. 2005 (dinlenme metabolizması formülleri), IOM 2005 (aktivite seviyeleri), 2024 Adult Compendium of Physical Activities (MET değerleri), Helms ve ark. 2014 (yağ yakımı hızı, makrolar), Iraki ve ark. 2019 (kas alımı hızı), Morton ve ark. 2018 (protein), Hall 2008 (kilo değişiminin enerji karşılığı). Hamileysen, emziriyorsan ya da tıbbi bir durumun varsa doktoruna danış.</p>' +
+      '<p class="calc-src">Kaynaklar: Frankenfield ve ark. 2005 (dinlenme metabolizması formülleri), IOM 2005 (aktivite seviyeleri), 2024 Adult Compendium of Physical Activities (MET değerleri), Helms ve ark. 2014 (yağ yakımı hızı, makrolar), Iraki ve ark. 2019 (kas alımı hızı), Barakat ve ark. 2020 (yağ yakarken kas kazanmak), Morton ve ark. 2018 (protein), Hall 2008 (kilo değişiminin enerji karşılığı). Hamileysen, emziriyorsan ya da tıbbi bir durumun varsa doktoruna danış.</p>' +
     '</div>';
     return h;
   }
@@ -7139,7 +7256,7 @@
       '<div class="calc-q">Haftada kaç gün ağırlık antrenmanı yapıyorsun?</div>' + seg('trainDays', [[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']]) +
       '<div class="calc-grid">' + inp('session', 'Bir antrenman', 'dk', '60') + inp('cardioMin', 'Kardiyo', 'dk / hafta', '0') + '</div>' +
       '<div class="calc-q">Antrenmanların ne kadar yoğun?</div>' + list('met', CALC_MET) +
-      '<div class="calc-q">Hedefin ne?</div>' + seg('goal', [['cut', 'Yağ yakmak'], ['maintain', 'Korumak'], ['bulk', 'Kas almak']]) +
+      '<div class="calc-q">Hedefin ne?</div>' + list('goal', CALC_GOALS) +
       (pr.goal === 'cut' ? '<div class="calc-q">Ne kadar hızlı?</div>' + seg('rate', [[0.5, 'Yavaş · %0,5'], [0.75, 'Orta · %0,75'], [1, 'Hızlı · %1']]) + '<div class="calc-hint">Haftada vücut ağırlığının yüzdesi. Yavaş gitmek kas kaybını azaltır; yağ oranın düşükse yavaşı seç.</div>' : '') +
       (pr.goal === 'bulk' ? '<div class="calc-q">Ne kadar hızlı?</div>' + seg('rate', [[0.25, 'Temiz · %0,25'], [0.5, 'Hızlı · %0,5']]) + '<div class="calc-hint">Haftada vücut ağırlığının yüzdesi. Antrenmanda yeniysen %0,5, birkaç yıllıksan %0,25 daha uygun.</div>' : '') +
       '<div id="calc-res">' + calcResultHtml() + '</div>' +
