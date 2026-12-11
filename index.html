@@ -2026,6 +2026,20 @@
   .mp-notes p{ margin:0 0 6px; }
   .mp-modal .btn-block{ margin-top:14px; }
 
+  .mp-day{ margin-top:14px; padding:14px 16px; border-radius:20px; background:var(--surface); box-shadow:0 1px 2px rgba(29,28,26,.06); }
+  .mp-day-title{ font-size:15px; font-weight:600; }
+  .mp-day-sub{ font-size:12.5px; line-height:1.45; color:var(--text-dim); margin-top:4px; }
+  .mp-day table{ width:100%; border-collapse:collapse; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .mp-day th, .mp-day td{ padding:8px 0; text-align:right; font-size:14px; border-bottom:1px solid var(--border); }
+  .mp-day tr:last-child th, .mp-day tr:last-child td{ border-bottom:0; }
+  .mp-day thead th{ font-size:12px; font-weight:600; color:var(--text-faint); padding-top:0; }
+  .mp-day tbody th{ text-align:left; font-weight:500; color:var(--text-dim); }
+  .mp-day td{ font-weight:600; width:22%; }
+  .mp-day td.is-ok{ color:var(--good); }
+  .mp-day td.is-over{ color:#C2622A; }
+  .mp-day td.is-under{ color:var(--text); }
+  .mp-day td.is-goal{ color:var(--text-faint); font-weight:500; }
+
 </style>
 </head>
 <body>
@@ -6411,7 +6425,7 @@
         '<button type="button" class="' + (useRem ? 'is-on' : '') + '" data-action="mp-basis" data-v="rem">Bugün kalana göre</button>' +
         '<button type="button" class="' + (!useRem ? 'is-on' : '') + '" data-action="mp-basis" data-v="day">Bütün güne göre</button>' +
       '</div>' +
-      '<div class="mp-target">Hedef: <b>' + n0(R.cal) + ' kcal</b> · P ' + n0(R.p) + ' · K ' + n0(R.k) + ' · Y ' + n0(Math.max(0, R.f)) + (useRem && eaten.cal ? '<span>Bugün yediğin ' + n0(eaten.cal) + ' kcal düşüldü</span>' : '') + '</div>' +
+      '<div class="mp-target">' + (useRem ? 'Bugün kalan' : 'Günlük hedef') + ': <b>' + n0(mp.res && useRem ? num(s.goalCalories) - mp.res.keptCal : R.cal) + ' kcal</b>' + (useRem && eaten.cal ? '<span>Bugün yediklerin düşüldü' + (mp.res && mp.res.replaced.length ? '; plandaki öğündekiler hariç' : '') + '</span>' : '') + '</div>' +
       '<button type="button" class="btn btn-primary btn-block" data-action="mp-calc">' + icon('sparkle') + ' Gramajları hesapla</button>';
     if (mp.error) h += '<div class="mp-err">' + esc(mp.error) + '</div>';
     if (mp.res){
@@ -6430,24 +6444,43 @@
         '<div class="calc-row"><span>Karbonhidrat</span><b>' + n0(T.k) + ' / ' + n0(R.k) + ' g ' + gap(T.k, R.k, 'g') + '</b></div>' +
         '<div class="calc-row"><span>Yağ</span><b>' + n0(T.f) + ' / ' + n0(Math.max(0, R.f)) + ' g ' + gap(T.f, Math.max(0, R.f), 'g') + '</b></div>' +
       '</div>';
+      var G = { cal:num(s.goalCalories), p:num(s.goalProtein), k:num(s.goalCarb), f:num(s.goalFat) };
+      var cell = function(v, g, u){ var d = v - g, tol = u === 'kcal' ? 50 : 8; var cls = Math.abs(d) <= tol ? 'ok' : d > 0 ? 'over' : 'under'; return '<td class="is-' + cls + '">' + n0(v) + '</td>'; };
+      var showBefore = r.before.cal > 0;
+      h += '<div class="mp-day"><div class="mp-day-title">Günün toplamı bu planla</div>' +
+        (r.replaced.length ? '<div class="mp-day-sub">' + esc(MEALS.filter(function(m){ return r.meals.some(function(x){ return x.key === m.key; }); }).map(function(m){ return m.label; }).join(' ve ')) + ' öğünündeki ' + esc(r.replacedTxt) + ' (' + n0(r.replacedCal) + ' kcal) bu planla değişir.</div>' : '') +
+        '<table><thead><tr><th></th>' + (showBefore ? '<th>Şu an</th>' : '') + '<th>Bu planla</th><th>Hedef</th></tr></thead><tbody>' +
+        [['Kalori', 'cal', 'kcal'], ['Protein', 'p', 'g'], ['Karbonhidrat', 'k', 'g'], ['Yağ', 'f', 'g']].map(function(row){
+          return '<tr><th>' + row[0] + '</th>' + (showBefore ? cell(r.before[row[1]], G[row[1]], row[2]) : '') + cell(r.after[row[1]], G[row[1]], row[2]) + '<td class="is-goal">' + n0(G[row[1]]) + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+        (r.share < 1 ? '<div class="mp-day-sub">Diğer öğünleri yazmadığın için hedefin altında görünüyor; onlar eklenince tamamlanır.</div>' : '') +
+      '</div>';
       if (r.notes.length) h += '<div class="mp-notes">' + r.notes.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
-      h += '<button type="button" class="btn btn-primary btn-block" data-action="mp-add">' + icon('plus') + ' Öğünlerime ekle</button>' +
+      h += '<button type="button" class="btn btn-primary btn-block" data-action="mp-add">' + icon('plus') + ' ' + (r.replaced.length ? 'Öğünlerimi buna göre güncelle' : 'Öğünlerime ekle') + '</button>' +
         '<p class="calc-src">Gramajlar çiğ ağırlıktır; pişmiş tartıyorsan yanındaki değeri kullan. Pişirirken eklediğin yağ ve sosları ayrıca ekle.</p>';
     }
     return h + '</div></div>';
   }
   function mpRun(){
-    var mp = ui.mp, s = state.settings, eaten = dayNutritionTotals(mp.key);
+    var mp = ui.mp, s = state.settings;
     var useRem = mp.basis !== 'day';
+    // planlanan öğünde zaten kayıtlı yemek varsa: plan onların yerine geçer
+    var meals0 = mpParse(mp.text), planKeys = {};
+    meals0.forEach(function(m){ if (m.key) planKeys[m.key] = 1; });
+    var dayAll = (state.days[mp.key] || {}).nutrition || [];
+    var replaced = dayAll.filter(function(n){ return n.meal && planKeys[n.meal]; });
+    var keptN = dayAll.filter(function(n){ return !(n.meal && planKeys[n.meal]); });
+    var sumN = function(arr){ var t = { cal:0, p:0, f:0, k:0 }; arr.forEach(function(n){ t.cal += num(n.calories); t.p += num(n.protein); t.f += num(n.fat); t.k += num(n.carb); }); return t; };
+    var eaten = sumN(keptN);
     var R = useRem
       ? { cal:num(s.goalCalories) - eaten.cal, p:Math.max(0, num(s.goalProtein) - eaten.p), k:Math.max(0, num(s.goalCarb) - eaten.k), f:num(s.goalFat) - eaten.f }
       : { cal:num(s.goalCalories), p:num(s.goalProtein), k:num(s.goalCarb), f:num(s.goalFat) };
     mp.res = null; mp.error = '';
-    var meals = mpParse(mp.text);
+    var meals = meals0;
     if (!meals.length){ mp.error = 'Yazdığın yemeklerde tanıdığım bir malzeme bulamadım. Örneğin "öğlen tavuk pilav, akşam köfte patates" gibi yaz.'; return; }
     if (R.cal < 200){ mp.error = 'Bugünkü hedefine göre ' + Math.max(0, Math.round(R.cal)) + ' kcal kalmış; hesaplanacak yer yok. "Bütün güne göre"yi seçip yarını planlayabilirsin.'; return; }
     // yazılan öğünler günün ne kadarı? (kalan ana öğünlere göre pay)
-    var mainKeys = ['kahvalti', 'ogle', 'aksam'], dayN = (state.days[mp.key] || {}).nutrition || [];
+    var mainKeys = ['kahvalti', 'ogle', 'aksam'], dayN = keptN;
     var open = useRem ? mainKeys.filter(function(k){ return !dayN.some(function(n){ return n.meal === k; }); }).length : 3;
     var written = meals.length, share = Math.min(1, written / Math.max(open, written, 1));
     var Rfull = R;
@@ -6482,9 +6515,11 @@
     }
     if (T.k < R.k - 30 && T.cal < R.cal - 100) notes.push('Karbonhidrat ' + Math.round(R.k - T.k) + ' g eksik kalıyor; bir öğüne pirinç, makarna, patates ya da ekmek eklersen tamamlanır.');
     if (T.f > Math.max(R.f, 0) + 8) notes.push('Yağ hedefin aşılıyor; yağlı malzemeleri (yumurta, peynir, kıyma) azaltmak ya da yağsız pişirmek iyi olur.');
-    if (share < 1) notes.push((useRem ? 'Bugün henüz ' + open + ' ana öğünün' : 'Günde 3 ana öğün') + ' var, sen ' + written + ' tanesini yazdın; bu yüzden ' + (written === 1 ? 'bu öğüne' : 'bu öğünlere') + ' hedefin yaklaşık ' + (written === 1 ? (open === 2 ? 'yarısını' : 'üçte birini') : 'üçte ikisini') + ' koydum. Kalan ' + Math.round(Rfull.cal - T.cal) + ' kcal diğer öğünlerin için.');
+    if (share < 1) notes.push((useRem ? 'Bugün henüz ' + open + ' ana öğünün' : 'Günde 3 ana öğün') + ' var, sen ' + written + ' tanesini yazdın; bu yüzden ' + (written === 1 ? 'bu öğüne' : 'bu öğünlere') + ' hedefin yaklaşık ' + (written === 1 ? (open === 2 ? 'yarısını' : 'üçte birini') : 'üçte ikisini') + ' koydum. Günün toplamına göre diğer öğünlerin için ' + Math.max(0, Math.round(num(s.goalCalories) - eaten.cal - T.cal)).toLocaleString('tr-TR') + ' kcal kalıyor.');
     if (T.cal > R.cal + 120) notes.push('Yazdığın malzemelerin en küçük porsiyonları bile hedefi aşıyor; bir öğünü daha hafif seçebilirsin.');
-    mp.res = { meals:meals, T:T, notes:notes, R:R, share:share };
+    var before = sumN(dayAll), after = { cal:eaten.cal + T.cal, p:eaten.p + T.p, k:eaten.k + T.k, f:eaten.f + T.f };
+    mp.res = { meals:meals, T:T, notes:notes, R:R, share:share, before:before, after:after, replaced:replaced.map(function(n){ return n.id; }),
+      replacedTxt: replaced.length ? replaced.map(function(n){ return String(n.name || '').split(' (')[0].split(',')[0]; }).join(', ') : '', replacedCal: sumN(replaced).cal, useRem:useRem, keptCal:eaten.cal };
     s.lastMealPlanText = mp.text;
   }
   function renderNutritionSummary(scope){
@@ -8401,7 +8436,9 @@
     }
     if (action === 'mp-add'){
       var mpr = ui.mp && ui.mp.res; if (!mpr) return;
-      var mpKey = ui.mp.key, mpIds = [];
+      var mpKey = ui.mp.key, mpIds = [], mpDay = dayOf(mpKey);
+      var mpRemoved = mpDay.nutrition.filter(function(n){ return mpr.replaced.indexOf(n.id) >= 0; });
+      mpDay.nutrition = mpDay.nutrition.filter(function(n){ return mpr.replaced.indexOf(n.id) < 0; });
       mpr.meals.forEach(function(m){
         m.items.forEach(function(it){
           var e = pushNutrition(mpKey, { name:it.dbName + ', ' + it.amt, calories:it.kcal, protein:it.p, fat:it.f, carb:it.k });
@@ -8409,7 +8446,7 @@
         });
       });
       ui.mp = null; scheduleSave(); renderAll();
-      showUndoToast('Öğünlerine eklendi', function(){ var dd = dayOf(mpKey); dd.nutrition = dd.nutrition.filter(function(n){ return mpIds.indexOf(n.id) < 0; }); scheduleSave(); renderAll(); });
+      showUndoToast(mpRemoved.length ? 'Öğünlerin plana göre güncellendi' : 'Öğünlerine eklendi', function(){ var dd = dayOf(mpKey); dd.nutrition = dd.nutrition.filter(function(n){ return mpIds.indexOf(n.id) < 0; }).concat(mpRemoved); scheduleSave(); renderAll(); });
       return;
     }
     if (action === 'add-suggestion'){
