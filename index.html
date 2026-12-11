@@ -1903,6 +1903,15 @@
   .food-unit small{ display:block; font-size:11px; font-weight:500; color:var(--text-faint); }
   .food-unit.is-on{ background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(29,28,26,.12); }
 
+  .rc-saved{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+  .rc-sv{ display:flex; align-items:center; gap:4px; background:var(--surface); border-radius:16px; padding:4px 6px 4px 4px; box-shadow:0 1px 2px rgba(29,28,26,.05); }
+  .rc-sv-main{ flex:1; min-width:0; text-align:left; border:0; background:transparent; padding:10px 10px; cursor:pointer; font-family:inherit; color:var(--text); }
+  .rc-sv-name{ display:block; font-size:15px; font-weight:600; }
+  .rc-sv-sub{ display:block; font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .rc-editing{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-radius:14px; background:var(--surface-2,#ECEAE6); font-size:13.5px; font-weight:600; margin-bottom:10px; }
+  .rc-editing button{ border:0; background:transparent; color:var(--text); font:600 13px sans-serif; font-family:inherit; text-decoration:underline; cursor:pointer; }
+
+  #rc-text{ width:100%; box-sizing:border-box; }
 </style>
 </head>
 <body>
@@ -3131,7 +3140,18 @@
 
   function renderFoodRecipe(){
     var fr = ui.food;
-    var html = '<div class="form"><div class="field"><label for="rc-text">Malzemeler, her satıra bir tane</label>' +
+    var saved = state.recipes || [], pre = '';
+    if (saved.length && !fr.recipeRows){
+      pre = '<div class="food-group-title">Kayıtlı tariflerin</div><div class="rc-saved">' + saved.map(function(r){
+        return '<div class="rc-sv"><button type="button" class="rc-sv-main" data-action="food-select-recipe" data-id="' + r.id + '" data-amount="1">' +
+            '<span class="rc-sv-name">' + esc(r.name) + '</span><span class="rc-sv-sub">' + 'Porsiyonu ' + r0(r.per.cal) + ' kcal, ' + fmt1(r.per.p) + ' g protein</span></button>' +
+          (r.text ? '<button type="button" class="pe-ib" data-action="food-edit-recipe" data-id="' + r.id + '" aria-label="' + esc(r.name) + ' tarifini düzenle">' + icon('edit') + '</button>' : '') +
+          '<button type="button" class="pe-ib is-del" data-action="delete-recipe" data-id="' + r.id + '" aria-label="' + esc(r.name) + ' tarifini sil">' + icon('trash') + '</button></div>';
+      }).join('') + '</div><div class="food-group-title">Yeni tarif</div>';
+    }
+    var editing = fr.editRecipeId && saved.some(function(r){ return r.id === fr.editRecipeId; });
+    if (editing && fr.recipeRows) pre = '<div class="rc-editing">“' + esc(fr.recipeName || '') + '” tarifini düzenliyorsun<button type="button" data-action="food-edit-cancel">Vazgeç</button></div>';
+    var html = pre + '<div class="form"><div class="field"><label for="rc-text">Malzemeler, her satıra bir tane</label>' +
       '<textarea id="rc-text" rows="6" placeholder="500 gr tavuk göğsü&#10;2 yemek kaşığı zeytinyağı&#10;1 adet kuru soğan&#10;1,5 su bardağı pirinç">' + esc(fr.recipeText || '') + '</textarea></div>' +
       '<button type="button" class="btn btn-primary btn-block" data-action="food-parse-recipe">Hesapla</button></div>';
     if (!fr.recipeRows) return html + '<p class="food-hint">Tarifi olduğu gibi yapıştırabilirsin. Miktarları çiğ ağırlıkla yaz; “yemek kaşığı”, “su bardağı”, “adet” gibi ölçüleri anlarım.</p>';
@@ -3163,7 +3183,7 @@
       '<div id="rc-live">' + recipeLiveHtml() + '</div>' +
       '<div class="field"><label for="rc-name">Tarifin adı</label><input id="rc-name" type="text" value="' + esc(fr.recipeName || '') + '" placeholder="Örn. Tavuklu pilav"></div>' +
       '<div class="rc-actions"><button type="button" class="btn btn-primary" data-action="food-add-recipe">' + icon('plus') + ' Yediğimi ekle</button>' +
-      '<button type="button" class="btn btn-ghost" data-action="food-save-recipe">Tarifi kaydet</button></div></div>';
+      '<button type="button" class="btn btn-ghost" data-action="food-save-recipe">' + (editing ? 'Tarifi güncelle' : 'Tarifi kaydet') + '</button></div></div>';
     return html;
   }
   function recipeLiveHtml(){
@@ -3334,7 +3354,13 @@
     if (action === 'set-food-mode'){ fr.mode = btn.getAttribute('data-mode'); fr.sel = null; renderAll(); return true; }
     if (action === 'food-select'){ var f = foodById(btn.getAttribute('data-id')); if (!f) return true; var a = num(btn.getAttribute('data-amount'), 0); fr.sel = { foodId:f.id, amount: a || ((f.portions || [])[0] || {}).g || 100 }; var fUs = foodUnits(f), fAd = -1; fUs.forEach(function(u, i){ if (fAd < 0 && /^adet/i.test(u.name)) fAd = i; }); if (fAd >= 0){ fr.sel.ui = fAd; if (!a) fr.sel.amount = fUs[fAd].g; } renderAll(); return true; }
     if (action === 'food-unit'){ var fuF = foodById(fr.sel.foodId), fuI = Number(btn.getAttribute('data-ui')); fr.sel.ui = fuI; var fuU = fuF ? foodSelUnit(fuF, fr.sel) : null; if (fuU) fr.sel.amount = fuU.g; renderAll(); return true; }
-    if (action === 'food-select-recipe'){ fr.sel = { recipeId: btn.getAttribute('data-id'), amount: num(btn.getAttribute('data-amount'), 1) || 1 }; renderAll(); return true; }
+    if (action === 'food-edit-recipe'){
+      var er = (state.recipes || []).filter(function(r){ return r.id === btn.getAttribute('data-id'); })[0]; if (!er || !er.text) return true;
+      fr.editRecipeId = er.id; fr.recipeText = er.text; fr.recipeName = er.name; fr.servings = er.servings; fr.eat = 1; fr.recipeRows = parseRecipe(er.text);
+      renderAll(); return true;
+    }
+    if (action === 'food-edit-cancel'){ fr.editRecipeId = null; fr.recipeRows = null; fr.recipeText = ''; fr.recipeName = ''; renderAll(); return true; }
+    if (action === 'food-select-recipe'){ fr.mode = 'search'; fr.sel = { recipeId: btn.getAttribute('data-id'), amount: num(btn.getAttribute('data-amount'), 1) || 1 }; renderAll(); return true; }
     if (action === 'food-unselect'){ fr.sel = null; renderAll(); return true; }
     if (action === 'food-portion'){ fr.sel.amount = num(btn.getAttribute('data-g'), 100); renderAll(); return true; }
     if (action === 'food-step'){
@@ -3370,8 +3396,10 @@
       if (action === 'food-save-recipe'){
         if (!nm){ var ni = document.getElementById('rc-name'); if (ni){ ni.focus(); ni.setAttribute('aria-invalid', 'true'); } return true; }
         state.recipes = state.recipes || [];
-        var rcp = { id:newId(), name:nm, servings:serv, per:{ cal:t.cal/serv, p:t.p/serv, f:t.f/serv, c:t.c/serv }, text: fr.recipeText };
-        state.recipes.push(rcp);
+        var rcOld = fr.editRecipeId ? state.recipes.filter(function(r){ return r.id === fr.editRecipeId; })[0] : null;
+        var rcp = { id: rcOld ? rcOld.id : newId(), name:nm, servings:serv, per:{ cal:t.cal/serv, p:t.p/serv, f:t.f/serv, c:t.c/serv }, text: fr.recipeText };
+        if (rcOld) state.recipes = state.recipes.map(function(r){ return r.id === rcOld.id ? rcp : r; }); else state.recipes.push(rcp);
+        fr.editRecipeId = null;
         fr.mode = 'search'; fr.sel = { recipeId:rcp.id, amount:eat }; fr.recipeRows = null; fr.recipeText = ''; fr.recipeName = '';
         scheduleSave(); renderAll(); showFoodNotice(nm + ' tariflerine kaydedildi'); return true;
       }
