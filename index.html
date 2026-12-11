@@ -1976,6 +1976,23 @@
   .ni-item p + p{ margin-top:8px; }
   .ni-item p{ margin:3px 0 0; font-size:13.5px; line-height:1.5; color:var(--text-dim); }
 
+  .sg-sec{ border-top:1px solid var(--border); padding:14px 0 8px; }
+  .sg-title{ font-size:14.5px; font-weight:600; color:var(--text); }
+  .sg-sub{ font-size:12.5px; color:var(--text-faint); margin-top:2px; }
+  .sg-swap{ margin-top:10px; padding:12px 14px; border-radius:14px; background:var(--surface-2,#ECEAE6); }
+  .sg-from{ font-size:14px; font-weight:600; color:var(--text); }
+  .sg-from span{ font-weight:500; color:#C2622A; margin-left:4px; }
+  .sg-to{ display:flex; align-items:center; gap:6px; margin-top:4px; font-size:14px; font-weight:600; color:var(--good); }
+  .sg-to svg{ width:14px; height:14px; flex:none; }
+  .sg-gain{ margin-top:5px; font-size:13px; line-height:1.45; color:var(--text-dim); }
+  .sg-opt{ position:relative; margin-top:10px; padding:12px 56px 12px 14px; border-radius:14px; background:var(--surface-2,#ECEAE6); }
+  .sg-items{ font-size:14px; line-height:1.45; color:var(--text); }
+  .sg-items b{ font-weight:600; }
+  .sg-items i{ font-style:normal; color:var(--text-faint); margin:0 2px; }
+  .sg-mac{ margin-top:4px; font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .sg-add{ position:absolute; right:10px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:0; background:var(--ink,#1D1C1A); color:#fff; display:grid; place-items:center; cursor:pointer; }
+  .sg-add svg{ width:18px; height:18px; }
+
 </style>
 </head>
 <body>
@@ -5989,6 +6006,158 @@
     for (var i = 0; i < tips.length; i++) if (tips[i][0].test(n)) return tips[i][1];
     return 'aynı yemeğin daha yağsız bir versiyonunu seç';
   }
+
+  /* ---------- Somut yemek önerileri: sadece markette, kasapta kolay bulunan şeyler ---------- */
+  // [besin id, kısa ad, adım gramı, en az adım, en çok adım, birim adı (yoksa gram yazılır)]
+  var SUG_PROT = [
+    ['a-tavuk-gogsu-izgara-derisiz', 'tavuk göğsü (ızgara)', 50, 2, 5, null],
+    ['a-ton-baligi-konserve-suda-suzulmus', 'ton balığı (suda, süzülmüş)', 120, 1, 2, 'kutu'],
+    ['a-lor-peyniri', 'lor peyniri', 50, 1, 4, null],
+    ['a-yumurta-haslanmis', 'haşlanmış yumurta', 50, 1, 4, 'adet'],
+    ['a-yumurta-aki-cig', 'yumurta akı', 33, 3, 8, 'adet'],
+    ['a-hindi-fume-dilimli', 'hindi füme', 10, 3, 10, 'dilim'],
+    ['a-dana-kiyma-az-yagli-5-pismis', 'az yağlı (%5) dana kıyma, pişmiş', 50, 2, 4, null],
+    ['a-yuksek-proteinli-yogurt-skyr-tipi', 'proteinli yoğurt', 150, 1, 2, 'kase'],
+    ['a-yogurt-yarim-yagli', 'yoğurt (yarım yağlı)', 200, 1, 2, 'kase'],
+    ['a-kefir-sade', 'kefir', 200, 1, 2, 'bardak'],
+    ['a-sut-yarim-yagli-1-5', 'süt (yarım yağlı)', 200, 1, 2, 'bardak'],
+    ['a-protein-tozu-whey-izolat', 'whey protein', 30, 1, 2, 'ölçek', 'recentOnly']
+  ];
+  var SUG_CARB = [
+    ['b-pirinc-haslanmis', 'pirinç (yağsız haşlanmış)', 50, 2, 6, null],
+    ['b-bulgur-haslanmis', 'bulgur (yağsız haşlanmış)', 50, 2, 6, null],
+    ['b-makarna-haslanmis', 'makarna (haşlanmış)', 50, 2, 6, null],
+    ['b-patates-haslanmis', 'haşlanmış patates', 150, 1, 3, 'adet orta boy'],
+    ['b-yulaf-ezmesi', 'yulaf ezmesi', 20, 2, 5, null],
+    ['b-kepekli-ekmek', 'kepekli ekmek', 25, 1, 4, 'dilim'],
+    ['b-muz', 'muz', 120, 1, 2, 'adet'],
+    ['b-elma', 'elma', 170, 1, 2, 'adet'],
+    ['b-pirinc-patlagi', 'pirinç patlağı', 9, 2, 6, 'adet']
+  ];
+  function sugRecentText(){
+    var today = parseKey(todayKey()), out = [];
+    for (var i = 0; i <= 30; i++){ var d = new Date(today); d.setDate(d.getDate() - i); var dd = state.days[keyForDate(d)]; if (dd) (dd.nutrition || []).forEach(function(n){ out.push(String(n.name || '').toLocaleLowerCase('tr-TR')); }); }
+    return out.join(' | ');
+  }
+  function sugPart(c, steps){
+    var f = foodById(c[0]); if (!f || !steps) return null;
+    var g = c[2] * steps, m = g / 100;
+    var amt = c[5] ? steps + ' ' + c[5] : g + ' g';
+    return { id:c[0], label:c[1], amt:amt, g:g, kcal:f.kcal * m, p:f.p * m, f:f.f * m, k:f.c * m, dbName:f.name };
+  }
+  function mealSuggestions(rem){
+    var target = { cal:rem.cal, p:Math.max(0, rem.p), k:Math.max(0, rem.k), f:rem.f };
+    if (target.cal > 800){ var sc = 750 / target.cal; target = { cal:750, p:target.p * sc, k:target.k * sc, f:target.f * sc }; }
+    var recent = sugRecentText();
+    var isRecent = function(c){ var key = foodById(c[0]); if (!key) return false; var base = key.name.split(' (')[0].toLocaleLowerCase('tr-TR'); return recent.indexOf(base) >= 0; };
+    var prots = SUG_PROT.filter(function(c){ return foodById(c[0]) && (c[6] !== 'recentOnly' || isRecent(c)); });
+    var carbs = SUG_CARB.filter(function(c){ return foodById(c[0]); });
+    var res = [];
+    var evalCombo = function(pc, a, cc, b){
+      var parts = [pc && sugPart(pc, a), cc && sugPart(cc, b)].filter(Boolean);
+      if (!parts.length) return;
+      var t = parts.reduce(function(x, y){ return { kcal:x.kcal + y.kcal, p:x.p + y.p, f:x.f + y.f, k:x.k + y.k }; }, { kcal:0, p:0, f:0, k:0 });
+      if (t.kcal < target.cal * 0.55 || t.kcal > target.cal * 1.12) return;
+      var e = Math.pow((t.p - target.p) / Math.max(target.p, 20), 2) * 3 +
+              Math.pow((t.k - target.k) / Math.max(target.k, 30), 2) * 2 +
+              Math.pow((t.kcal - target.cal) / target.cal, 2) * 3;
+      var fCap = Math.max(target.f, 0) + 3; if (t.f > fCap) e += Math.pow((t.f - fCap) / 8, 2);
+      if (pc && isRecent(pc)) e -= 0.12;
+      if (cc && isRecent(cc)) e -= 0.08;
+      res.push({ e:e, parts:parts, t:t, pk:pc ? pc[0] : '', ck:cc ? cc[0] : '' });
+    };
+    prots.forEach(function(pc){ for (var a = pc[3]; a <= pc[4]; a++){ evalCombo(pc, a, null, 0); carbs.forEach(function(cc){ for (var b = cc[3]; b <= cc[4]; b++) evalCombo(pc, a, cc, b); }); } });
+    carbs.forEach(function(cc){ for (var b = cc[3]; b <= cc[4]; b++) evalCombo(null, 0, cc, b); });
+    res.sort(function(x, y){ return x.e - y.e; });
+    var out = [], usedP = {}, usedC = {};
+    for (var i = 0; i < res.length && out.length < 3; i++){
+      var r = res[i];
+      if ((r.pk && usedP[r.pk]) || (r.ck && usedC[r.ck])) continue;
+      usedP[r.pk] = 1; usedC[r.ck] = 1; out.push(r);
+    }
+    return { target:target, list:out, scaled: rem.cal > 800 };
+  }
+  // bunun yerine: aynı proteini (ya da aynı karbonhidratı) daha az yağla veren değişimler
+  var SWAPS = [
+    [/sahanda|yağda|sucuklu yumurta|omlet/, 'a-yumurta-haslanmis', 'haşlanmış yumurta', 'p', 'yağsız pişir: haşla ya da yapışmaz tavada yağsız yap'],
+    [/yumurta akı/, null],
+    [/yumurta/, 'half-aki', null, 'p', 'omlet ya da haşlamada sarıların yarısını ayır; protein aynı kalır, yağın çoğu sarıda'],
+    [/%5|az yağlı|yağsız kıyma/, null],
+    [/kıyma|köfte|burger|kebap|beyti/, 'a-dana-kiyma-az-yagli-5-pismis', 'az yağlı (%5) kıyma', 'p', 'kasaptan %5 yağlı kıyma çektir; köfteyi de ondan yap'],
+    [/tavuk.*derili|tavuk but/, 'a-tavuk-gogsu-izgara-derisiz', 'derisiz tavuk göğsü', 'p', 'derisiz tavuk göğsüne geç'],
+    [/sucuk|salam|sosis|pastırma/, 'a-hindi-fume-dilimli', 'hindi füme', 'p', 'şarküteride hindi füme al'],
+    [/ton balığı.*yağlı/, 'a-ton-baligi-konserve-suda-suzulmus', 'suda ton balığı', 'p', 'yağlı yerine suda ton balığı al'],
+    [/kaşar/, 'a-kasar-peyniri-light', 'light kaşar', 'g', 'light kaşar al'],
+    [/beyaz peynir.*tam yağlı|tulum|ezine/, 'a-lor-peyniri', 'lor peyniri', 'g', 'kahvaltıda peynirin bir kısmını lorla değiştir'],
+    [/yoğurt.*tam yağlı|süzme yoğurt.*tam/, 'a-yogurt-yarim-yagli', 'yarım yağlı yoğurt', 'g', 'yarım yağlı ya da light yoğurt al'],
+    [/süt.*tam yağlı|^süt\b/, 'a-sut-yarim-yagli-1-5', 'yarım yağlı süt', 'g', 'yarım yağlı süt al'],
+    [/kızartma|cips/, 'b-patates-firin', 'fırında patates (yağsız)', 'k', 'kızartma yerine fırın ya da airfryer'],
+    [/pilav/, 'b-pirinc-haslanmis', 'yağsız haşlanmış pirinç', 'k', 'pilavı yağsız haşla ya da yağı yarıya indir']
+  ];
+  function swapSuggestions(day){
+    var out = [];
+    (day.nutrition || []).forEach(function(n){
+      var nm = String(n.name || '').toLocaleLowerCase('tr-TR');
+      var rule = null;
+      for (var i = 0; i < SWAPS.length; i++) if (SWAPS[i][0].test(nm)){ rule = SWAPS[i]; break; }
+      if (!rule || !rule[1]) return;
+      var nf, nk, desc;
+      if (rule[1] === 'half-aki'){
+        var aki = foodById('a-yumurta-aki-cig'); if (!aki) return;
+        var akiG = (num(n.protein) / 2) / aki.p * 100;
+        nf = num(n.fat) / 2 + aki.f * akiG / 100; nk = num(n.calories) / 2 + aki.kcal * akiG / 100;
+        desc = 'yarısını yumurta akı yap (yaklaşık ' + Math.max(1, Math.round(akiG / 33)) + ' akı)';
+      } else {
+        var f = foodById(rule[1]); if (!f) return;
+        var g;
+        if (rule[3] === 'g'){
+          var gm = String(n.name || '').match(/(\d+(?:[.,]\d+)?)\s*(?:g|gr|ml)\b(?!.*\d+\s*(?:g|gr|ml)\b)/i);
+          if (!gm) return; g = Math.round(num(gm[1].replace(',', '.')));
+        } else {
+          var basis = rule[3] === 'k' ? num(n.carb) : num(n.protein);
+          var per = rule[3] === 'k' ? f.c : f.p; if (!(basis > 3) || !(per > 0)) return;
+          g = Math.round(basis / per * 100 / 10) * 10;
+        }
+        nf = f.f * g / 100; nk = f.kcal * g / 100;
+        desc = g + ' g ' + rule[2];
+      }
+      var saveF = num(n.fat) - nf, saveK = num(n.calories) - nk;
+      if (saveF < 5 && saveK < 60) return;
+      var short = String(n.name || '').split(' (')[0].split(',')[0]; if (short.length > 28) short = short.slice(0, 27) + '…';
+      out.push({ name:short, fat:num(n.fat), desc:desc, saveF:saveF, saveK:saveK, basis:rule[3], tip:rule[4] });
+    });
+    out.sort(function(a, b){ return b.saveK - a.saveK; });
+    return out.slice(0, 3);
+  }
+  function suggestionsHtml(key, t){
+    var s = state.settings, d = state.days[key] || {};
+    var rem = { cal:num(s.goalCalories) - t.cal, p:num(s.goalProtein) - t.p, k:num(s.goalCarb) - t.k, f:num(s.goalFat) - t.f };
+    var n0 = function(x){ return Math.round(x).toLocaleString('tr-TR'); };
+    var html = '';
+    var fatHigh = num(s.goalFat) && t.f >= num(s.goalFat) * 0.9, calHigh = t.cal > num(s.goalCalories) * 1.03;
+    var sw = (fatHigh || calHigh) ? swapSuggestions(d) : [];
+    if (sw.length){
+      html += '<div class="sg-sec"><div class="sg-title">Bunun yerine</div>' + sw.map(function(x){
+        return '<div class="sg-swap"><div class="sg-from">' + esc(x.name) + ' <span>' + n0(x.fat) + ' g yağ</span></div>' +
+          '<div class="sg-to">' + icon('chevronR') + '<span>' + esc(x.desc) + '</span></div>' +
+          '<div class="sg-gain">' + (x.basis === 'k' ? 'Aynı karbonhidrat' : x.basis === 'g' ? 'Aynı miktar' : 'Aynı protein') + ', ' + n0(x.saveF) + ' g daha az yağ, ' + n0(x.saveK) + ' kcal daha az. ' + esc(x.tip.charAt(0).toLocaleUpperCase('tr-TR') + x.tip.slice(1)) + '.</div></div>';
+      }).join('') + '</div>';
+    }
+    if (rem.cal >= 150){
+      var ms = mealSuggestions(rem);
+      ui.nutSug = { key:key, list:ms.list };
+      if (ms.list.length){
+        html += '<div class="sg-sec"><div class="sg-title">' + (ms.scaled ? 'Sıradaki öğünde şunu yiyebilirsin' : 'Kalan ' + n0(rem.cal) + ' kcal için şunu yiyebilirsin') + '</div>' +
+          '<div class="sg-sub">Kalan makrolarına en uygun olanlar' + (ms.scaled ? ', yaklaşık 750 kcal’lik bir öğün' : '') + '. Son günlerde yediklerin öne çıkar.</div>' +
+          ms.list.map(function(r, i){
+            return '<div class="sg-opt"><div class="sg-items">' + r.parts.map(function(pt){ return '<b>' + esc(pt.amt) + '</b> ' + esc(pt.label); }).join(' <i>+</i> ') + '</div>' +
+              '<div class="sg-mac">' + n0(r.t.kcal) + ' kcal · P ' + n0(r.t.p) + ' · K ' + n0(r.t.k) + ' · Y ' + n0(r.t.f) + '</div>' +
+              '<button type="button" class="sg-add" data-action="add-suggestion" data-i="' + i + '" aria-label="Öneriyi ekle">' + icon('plus') + '</button></div>';
+          }).join('') + '</div>';
+      }
+    }
+    return html;
+  }
   function nutritionInsightHtml(key, t){
     var s = state.settings, d = state.days[key] || {};
     if (!(t.cal > 0) || !s.goalCalories) return '';
@@ -6032,7 +6201,7 @@
     if (fatOver){
       var ex = t.f - gF, exK = ex * 9;
       var top = (d.nutrition || []).filter(function(n){ return num(n.fat) >= 8; }).sort(function(a, b){ return num(b.fat) - num(a.fat); }).slice(0, 2);
-      var topTxt = top.length ? '</p><p>En çok yağ gelen: ' + top.map(function(n){ var nm = String(n.name || '').split(' (')[0]; if (nm.length > 30) nm = nm.slice(0, 29) + '…'; return nm + ' ' + n0(n.fat) + ' g'; }).join(', ') + '. Öneri: ' + fatSwapTip(top[0].name) + '.' : '';
+      var topTxt = top.length ? '</p><p>En çok yağ gelen: ' + top.map(function(n){ var nm = String(n.name || '').split(' (')[0]; if (nm.length > 30) nm = nm.slice(0, 29) + '…'; return nm + ' ' + n0(n.fat) + ' g'; }).join(', ') + '.' : '';
       var calNote = calR <= 1.07
         ? 'Toplam kalori hedefte kaldığı için yağ yakımını bozmaz; yağ yakımını toplam kalori belirler, makroların dağılımı değil.'
         : 'Kalori fazlasının büyük kısmı buradan geliyor.';
@@ -6057,7 +6226,7 @@
     else if (calR > 1.07) head = 'Bugün hedefin biraz üstüne çıktın.';
     else if (pR < 0.9) head = 'Kalori ' + (calOk ? 'hedefte' : 'düşük') + ', protein eksik kaldı.';
     else head = 'Bugünün özeti';
-    return '<section class="nut-insight"><div class="ni-head">' + icon('sparkle') + '<span>' + head + '</span></div>' + items.join('') + '</section>';
+    return '<section class="nut-insight"><div class="ni-head">' + icon('sparkle') + '<span>' + head + '</span></div>' + items.join('') + suggestionsHtml(key, t) + '</section>';
   }
   function renderNutritionSummary(scope){
     var s = state.settings;
@@ -7960,6 +8129,14 @@
       return;
     }
     if (action === 'open-settings'){ ui.settingsOpen = true; renderAll(); return; }
+    if (action === 'add-suggestion'){
+      var sg = ui.nutSug && ui.nutSug.list[Number(btn.getAttribute('data-i'))]; if (!sg) return;
+      var sgKey = ui.nutSug.key, sgIds = [];
+      sg.parts.forEach(function(pt){ var e = pushNutrition(sgKey, { name:pt.dbName + ', ' + pt.amt + (pt.amt.indexOf(' g') < 0 ? ' (' + Math.round(pt.g) + ' g)' : ''), calories:pt.kcal, protein:pt.p, fat:pt.f, carb:pt.k }); sgIds.push(e.id); });
+      scheduleSave(); renderAll();
+      showUndoToast('Öneri eklendi', function(){ var dd = dayOf(sgKey); dd.nutrition = dd.nutrition.filter(function(n){ return sgIds.indexOf(n.id) < 0; }); scheduleSave(); renderAll(); });
+      return;
+    }
     if (action === 'open-calc'){ ui.settingsOpen = false; ui.calcOpen = true; renderAll(); return; }
     if (action === 'close-calc'){ ui.calcOpen = false; renderAll(); return; }
     if (action === 'calc-set'){
