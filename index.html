@@ -6425,7 +6425,7 @@
         '<button type="button" class="' + (useRem ? 'is-on' : '') + '" data-action="mp-basis" data-v="rem">Bugün kalana göre</button>' +
         '<button type="button" class="' + (!useRem ? 'is-on' : '') + '" data-action="mp-basis" data-v="day">Bütün güne göre</button>' +
       '</div>' +
-      '<div class="mp-target">' + (useRem ? 'Bugün kalan' : 'Günlük hedef') + ': <b>' + n0(mp.res && useRem ? num(s.goalCalories) - mp.res.keptCal : R.cal) + ' kcal</b>' + (useRem && eaten.cal ? '<span>Bugün yediklerin düşüldü' + (mp.res && mp.res.replaced.length ? '; plandaki öğündekiler hariç' : '') + '</span>' : '') + '</div>' +
+      '<div class="mp-target">' + (useRem ? 'Bugün kalan' : 'Günlük hedef') + ': <b>' + n0(mp.res && useRem ? num(s.goalCalories) - mp.res.keptCal : R.cal) + ' kcal</b>' + (!useRem && eaten.cal && mp.key === todayKey() ? '<span>Bugün yediklerini saymıyor; bugünü planlıyorsan “Bugün kalana göre”yi seç</span>' : '') + (useRem && eaten.cal ? '<span>Bugün yediklerin düşüldü' + (mp.res && mp.res.replaced.length ? '; plandaki öğündekiler hariç' : '') + '</span>' : '') + '</div>' +
       '<button type="button" class="btn btn-primary btn-block" data-action="mp-calc">' + icon('sparkle') + ' Gramajları hesapla</button>';
     if (mp.error) h += '<div class="mp-err">' + esc(mp.error) + '</div>';
     if (mp.res){
@@ -6435,7 +6435,7 @@
           m.items.map(function(it){ return '<div class="mp-it' + (it.fixed ? ' is-fixed' : '') + (it.auto ? ' is-auto' : '') + '"><span>' + esc(it.name) + (it.auto ? ' <em>eklendi</em>' : '') + (it.cooked ? '<small>' + esc(it.cooked) + '</small>' : '') + '</span><b>' + esc(it.amt) + '</b></div>'; }).join('') +
           '<div class="mp-meal-mac">' + n0(m.t.cal) + ' kcal · P ' + n0(m.t.p) + ' · K ' + n0(m.t.k) + ' · Y ' + n0(m.t.f) + '</div></div>';
       }).join('');
-      if (r.share < 1) R = r.R;
+      R = r.R;
       var T = r.T, gap = function(a, b, u){ var d = Math.round(a - b); return Math.abs(d) < (u === 'kcal' ? 40 : 6) ? '<em class="ok">tam</em>' : '<em>' + (d > 0 ? '+' : '−') + Math.abs(d) + ' ' + u + '</em>'; };
       h += '<div class="mp-sum">' +
         '<div class="calc-row is-sum"><span>' + (r.share < 1 ? 'Bu öğünlerin hedefi: ' + n0(R.cal) + ' kcal' : 'Toplam') + '</span><b>' + n0(T.cal) + ' kcal</b></div>' +
