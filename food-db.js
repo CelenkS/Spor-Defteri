@@ -212,6 +212,7 @@ window.FOOD_DB = [{"id":"a-dana-kiyma-az-yagli-5-cig","name":"Dana kıyma, az ya
 {"label":"1 çay kaşığı","g":3}]},
 {"id":"a-krema-sivi-35-yag","name":"Krema (sıvı, %35 yağ)","aliases":["krema","sivi krema","cooking cream","heavy cream"],"cat":"Süt ürünleri ve yumurta","kcal":340,"p":2.1,"f":35.0,"c":3.0,"portions":[{"label":"1 yemek kaşığı","g":15},
 {"label":"1 kutu küçük","g":200}]},
+{"id":"a-mutfak-kremasi-18","name":"Mutfak kreması (%18 yağ)","aliases":["mutfak kremasi","yemeklik krema","sut kremasi","pisirme kremasi","light krema","krema"],"cat":"Süt ürünleri ve yumurta","kcal":190,"p":2.6,"f":18.0,"c":4.5,"unit":"ml","portions":[{"label":"1 yemek kaşığı","g":15},{"label":"1 kutu","g":200}]},
 {"id":"a-kaymak","name":"Kaymak","aliases":["kaymak","manda kaymagi","clotted cream"],"cat":"Süt ürünleri ve yumurta","kcal":587,"p":1.6,"f":63.5,"c":2.3,"portions":[{"label":"1 yemek kaşığı","g":15},
 {"label":"1 porsiyon","g":30}]},
 {"id":"a-yogurt-tam-yagli","name":"Yoğurt (tam yağlı)","aliases":["yogurt","yoghurt","plain yogurt","tam yagli yogurt"],"cat":"Süt ürünleri ve yumurta","kcal":62,"p":3.5,"f":3.3,"c":4.7,"portions":[{"label":"1 kase","g":200},
