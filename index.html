@@ -2390,6 +2390,75 @@
   .wg-steps b{ font-weight:600; }
   .wg-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
 
+  /* fotoğraftan yemek tanıma */
+  .food-add-bar{ grid-template-columns:1.3fr 46px 1fr 1fr !important; }
+  .food-add-bar .fab-photo{ padding:0 !important; }
+  .food-add-bar .fab-photo svg{ width:19px; height:19px; }
+  .food-modes .period-btn{ padding-left:4px; padding-right:4px; font-size:13px; }
+  .ph-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:14px 6px 4px; }
+  .ph-frame{ position:relative; width:112px; height:112px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); margin-bottom:14px; }
+  .ph-frame > svg{ width:34px; height:34px; }
+  .ph-frame span, .ph-scan span{ position:absolute; width:26px; height:26px; border:2.5px solid currentColor; }
+  .ph-frame span{ color:var(--text); }
+  .ph-frame span:nth-child(1), .ph-scan span:nth-child(1){ top:0; left:0; border-right:0; border-bottom:0; border-top-left-radius:12px; }
+  .ph-frame span:nth-child(2), .ph-scan span:nth-child(2){ top:0; right:0; border-left:0; border-bottom:0; border-top-right-radius:12px; }
+  .ph-frame span:nth-child(3), .ph-scan span:nth-child(3){ bottom:0; left:0; border-right:0; border-top:0; border-bottom-left-radius:12px; }
+  .ph-frame span:nth-child(4), .ph-scan span:nth-child(4){ bottom:0; right:0; border-left:0; border-top:0; border-bottom-right-radius:12px; }
+  .ph-empty-t{ font-size:18px; font-weight:600; letter-spacing:-.01em; }
+  .ph-empty-s{ font-size:13.5px; color:var(--text-dim); line-height:1.45; margin:6px 0 16px; max-width:32ch; }
+  .ph-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+  .ph-pick{ justify-content:center; cursor:pointer; }
+  .ph-pick svg{ width:17px; height:17px; }
+  .ph-tips{ list-style:none; margin:16px 0 0; padding:12px 14px; width:100%; text-align:left; background:var(--surface-2); border-radius:14px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--text-dim); line-height:1.4; }
+  .ph-tips li{ position:relative; padding-left:14px; }
+  .ph-tips li::before{ content:''; position:absolute; left:0; top:.55em; width:5px; height:5px; border-radius:50%; background:var(--text-faint); }
+  .ph-hero{ position:relative; border-radius:20px; overflow:hidden; aspect-ratio:4/3; background:#111; margin-bottom:12px; }
+  .ph-hero img{ width:100%; height:100%; object-fit:cover; display:block; transition:filter .4s; }
+  .ph-hero.is-busy img{ filter:brightness(.72) saturate(.9); }
+  .ph-dish{ position:absolute; left:0; right:0; bottom:0; padding:34px 16px 13px; color:#fff; font-size:19px; font-weight:600; letter-spacing:-.01em; line-height:1.2;
+    background:linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); text-shadow:0 1px 8px rgba(0,0,0,.35); }
+  .ph-retake{ position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(20,20,20,.45); color:#fff; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .ph-retake svg{ width:16px; height:16px; }
+  .ph-scan{ position:absolute; inset:9%; color:#fff; pointer-events:none; }
+  .ph-scan i{ position:absolute; left:4%; right:4%; top:0; height:2px; border-radius:2px; background:#fff;
+    box-shadow:0 0 14px 3px rgba(255,255,255,.55); animation:phScan 1.9s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  @keyframes phScan{ from{ top:3%; } to{ top:96%; } }
+  .ph-status{ display:flex; align-items:center; justify-content:center; gap:9px; font-size:13.5px; color:var(--text-dim); padding:4px 0 8px; }
+  .ph-dot{ width:8px; height:8px; border-radius:50%; background:var(--text); animation:phPulse 1s ease-in-out infinite alternate; }
+  @keyframes phPulse{ from{ opacity:.25; transform:scale(.8); } to{ opacity:1; transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce){ .ph-scan i{ animation:none; top:50%; } .ph-dot{ animation:none; } }
+  .ph-total{ background:var(--surface-2); border-radius:18px; padding:14px 16px 13px; margin-bottom:6px; }
+  .ph-kcal{ display:flex; align-items:baseline; gap:6px; }
+  .ph-kcal b{ font-size:44px; line-height:1; }
+  .ph-kcal span{ font-size:14px; color:var(--text-dim); }
+  .ph-split{ display:flex; gap:3px; height:7px; margin:12px 0 10px; }
+  .ph-split i{ border-radius:4px; min-width:4px; }
+  .ph-split .is-p, .ph-macros i.is-p{ background:var(--protein); }
+  .ph-split .is-c, .ph-macros i.is-c{ background:var(--carb); }
+  .ph-split .is-f, .ph-macros i.is-f{ background:var(--fat); }
+  .ph-macros{ display:flex; justify-content:space-between; gap:6px; font-size:12px; color:var(--text-dim); flex-wrap:wrap; }
+  .ph-macros span{ display:flex; align-items:center; gap:5px; }
+  .ph-macros i{ width:8px; height:8px; border-radius:50%; }
+  .ph-macros b{ color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
+  .ph-items{ margin-top:4px; }
+  .ph-item{ display:grid; grid-template-columns:minmax(0,1fr) auto 46px 28px; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .ph-item-n{ font-size:14px; font-weight:600; line-height:1.25; }
+  .ph-item-s{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-faint); margin-top:3px; }
+  .ph-conf{ width:7px; height:7px; border-radius:50%; flex:none; background:var(--text-faint); }
+  .ph-conf.c3{ background:var(--protein); } .ph-conf.c2{ background:var(--fat); } .ph-conf.c1{ background:var(--push); }
+  .ph-step{ display:flex; align-items:center; background:var(--surface-2); border-radius:12px; height:36px; }
+  .ph-step button{ width:30px; height:36px; border:0; background:none; color:var(--text); font-size:18px; line-height:1; }
+  .ph-step label{ display:flex; align-items:baseline; gap:1px; }
+  .ph-step input{ width:38px; border:0; background:none; text-align:right; font:inherit; font-size:14px; font-weight:600; color:var(--text); padding:0; font-variant-numeric:tabular-nums; }
+  .ph-step small{ font-size:11px; color:var(--text-faint); }
+  .ph-item-k{ display:flex; flex-direction:column; align-items:flex-end; font-variant-numeric:tabular-nums; }
+  .ph-item-k b{ font-size:15px; font-weight:600; }
+  .ph-item-k small{ font-size:10.5px; color:var(--text-faint); }
+  .ph-note{ margin:10px 2px 10px; font-size:12.5px; }
+  .ph-hint-row{ display:flex; gap:8px; margin-bottom:12px; }
+  .ph-hint-row input{ flex:1; min-width:0; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:12px; padding:0 12px; font:inherit; font-size:14px; }
+
 </style>
 </head>
 <body>
@@ -3730,10 +3799,145 @@
       '<button type="button" class="btn btn-primary btn-block" data-action="add-nutrition-entry" data-key="' + ui.food.key + '">' + icon('plus') + ' ' + mealLabel(ui.food.meal) + ' öğününe ekle</button></div>';
   }
 
-  var FOOD_MODES = [ {key:'search', label:'Ara'}, {key:'recipe', label:'Tarif'}, {key:'out', label:'Dışarıda'}, {key:'quick', label:'Elle'} ];
+  /* --- fotoğraftan yemek tanıma ---
+     Yapay zeka fotoğraftaki yiyecekleri ayırır ve gramını tahmin eder. Besin değerini mümkünse kendi
+     veritabanımızdan alıyoruz (100 g değeri, modelin tahminine ±%30 yakınsa); değilse modelin 100 g
+     tahmini kalır. En büyük hata kaynağı porsiyon (gram) tahmini, bu yüzden her kalemin gramı düzenlenebilir. */
+  function photoDownscale(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){
+        var max = 1280, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.85));
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Fotoğraf açılamadı')); };
+      im.src = url;
+    });
+  }
+  async function aiAnalyzePhoto(dataUrl, hint){
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'content-type':'application/json', 'x-api-key': window.anthropicApiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({
+        model: AI_MODEL, max_tokens: 1200,
+        system: 'Türkiye\'deki bir kalori takip uygulaması için yemek fotoğrafı analiz ediyorsun. Fotoğraftaki her yiyecek ve içeceği ayrı kalem yap: pilav ile tavuk ayrı; ekmek, sos, salata, içecek görünüyorsa onlar da ayrı. ' +
+          'Gramı tahmin ederken ölçek ipuçlarını kullan: standart yemek tabağı yaklaşık 26 cm, çatal yaklaşık 19 cm, yemek kaşığı, el, bardak. Yiğinin yüksekliğini ve yoğunluğunu hesaba kat. ' +
+          'Pişirme yöntemine (kızartma, ızgara, haşlama, fırın) göre pişmiş haldeki değerleri ver. Görünmeyen pişirme yağı için makul bir pay ekle ve bunu nota yaz. Emin olamadığın yerde Türkiye\'deki tipik porsiyonu varsay. ' +
+          'Fotoğrafta yiyecek yoksa items boş dizi olsun. Yalnızca şu JSON\'u döndür, başka metin yazma: ' +
+          '{"dish":"Türkçe kısa yemek adı","items":[{"name":"Türkçe ad, pişirme şekliyle","query":"veritabanı araması için 1-3 kelime, pişmiş hali, örn. pirinç pilavı, tavuk göğsü ızgara","grams":0,"kcal100":0,"p100":0,"f100":0,"c100":0,"conf":"yuksek|orta|dusuk"}],"note":"varsayımların, tek cümle"}. ' +
+          'Besin değerleri 100 g başına; kcal100 ≈ 4·p100 + 4·c100 + 9·f100 olsun.',
+        messages: [{ role:'user', content: [
+          { type:'image', source:{ type:'base64', media_type:'image/jpeg', data: dataUrl.split(',')[1] } },
+          { type:'text', text: hint ? ('Ek bilgi: ' + hint) : 'Bu fotoğraftaki yemeği analiz et.' }
+        ] }]
+      })
+    });
+    if (!res.ok) throw new Error('API hatası (' + res.status + ')');
+    var data = await res.json();
+    var txt = (data.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
+    var m = txt.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Sonuç okunamadı');
+    var j = JSON.parse(m[0]);
+    var items = (j.items || []).map(function(it){
+      var ai = { kcal:num(it.kcal100), p:num(it.p100), f:num(it.f100), c:num(it.c100) };
+      var row = { name:String(it.name || 'Yemek'), grams:Math.max(0, Math.round(num(it.grams))), per:ai, src:'ai', conf: /yuksek|yüksek/i.test(it.conf) ? 3 : /dusuk|düşük/i.test(it.conf) ? 1 : 2 };
+      var cands = it.query ? searchFoods(String(it.query), { limit:4 }) : [];
+      for (var i = 0; i < cands.length; i++){
+        var f = cands[i];
+        if (f.unit === 'ml' || !ai.kcal) continue;
+        if (Math.abs(f.kcal - ai.kcal) / ai.kcal <= 0.3){ row.per = { kcal:f.kcal, p:f.p, f:f.f, c:f.c }; row.src = 'db'; row.foodId = f.id; row.dbName = f.name; break; }
+      }
+      return row;
+    }).filter(function(r){ return r.per.kcal > 0 && r.grams > 0; });
+    return { dish: j.dish ? String(j.dish) : '', items: items, note: j.note ? String(j.note) : '' };
+  }
+  function photoItemMacros(it){ var k = it.grams / 100; return { cal:it.per.kcal * k, p:it.per.p * k, f:it.per.f * k, c:it.per.c * k }; }
+  function photoTotals(items){
+    return items.reduce(function(t, it){ var m = photoItemMacros(it); t.cal += m.cal; t.p += m.p; t.f += m.f; t.c += m.c; return t; }, { cal:0, p:0, f:0, c:0 });
+  }
+  function photoTotalsHtml(items){
+    var t = photoTotals(items), e = t.p * 4 + t.c * 4 + t.f * 9 || 1;
+    var seg = function(v, cls){ return '<i class="' + cls + '" style="flex:' + Math.max(0.001, v) + '"></i>'; };
+    return '<div class="ph-total"><div class="ph-kcal"><b class="dnum">' + r0(t.cal) + '</b><span>kcal</span></div>' +
+      '<div class="ph-split">' + seg(t.p * 4 / e, 'is-p') + seg(t.c * 4 / e, 'is-c') + seg(t.f * 9 / e, 'is-f') + '</div>' +
+      '<div class="ph-macros"><span><i class="is-p"></i>Protein <b>' + fmt1(t.p) + ' g</b></span><span><i class="is-c"></i>Karb. <b>' + fmt1(t.c) + ' g</b></span><span><i class="is-f"></i>Yağ <b>' + fmt1(t.f) + ' g</b></span></div></div>';
+  }
+  function renderFoodPhoto(){
+    var fr = ui.food, ph = fr.photo || {};
+    if (!window.anthropicApiKey) return '<p class="food-hint">Fotoğraftan tanıma için yapay zeka bağlantısı gerekiyor; bu kurulumda kapalı. Ara ya da Elle sekmesini kullanabilirsin.</p>';
+    var file = function(cap, label, cls){
+      return '<label class="btn ' + cls + ' ph-pick">' + (cap ? icon('camera') + ' ' : '') + label +
+        '<input type="file" accept="image/*"' + (cap ? ' capture="environment"' : '') + ' class="ph-file" hidden></label>';
+    };
+    if (!ph.img){
+      return '<div class="ph-empty">' +
+        '<div class="ph-frame" aria-hidden="true"><span></span><span></span><span></span><span></span>' + icon('camera') + '</div>' +
+        '<div class="ph-empty-t">Tabağının fotoğrafını çek</div>' +
+        '<p class="ph-empty-s">Yiyecekleri tek tek ayırıp gramını tahmin ederim. Değerleri mümkün olduğunca kendi besin veritabanımızdan alırım.</p>' +
+        '<div class="ph-btns">' + file(true, 'Fotoğraf çek', 'btn-primary') + file(false, 'Galeriden seç', 'btn-ghost') + '</div>' +
+        '<ul class="ph-tips"><li>Tabağın tamamı görünsün, mümkünse 45° açıdan.</li><li>Aydınlık ortamda, flaşsız çek.</li><li>Yanında çatal ya da kaşık olursa miktar daha iyi tahmin edilir.</li></ul>' +
+      '</div>';
+    }
+    var hero = '<div class="ph-hero' + (ph.busy ? ' is-busy' : '') + '"><img src="' + ph.img + '" alt="Yemek fotoğrafı">' +
+      (ph.busy ? '<div class="ph-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>' : '') +
+      (!ph.busy && ph.dish ? '<div class="ph-dish">' + esc(ph.dish) + '</div>' : '') +
+      (ph.busy ? '' : '<button type="button" class="ph-retake" data-action="ph-reset" aria-label="Başka fotoğraf">' + icon('close') + '</button>') + '</div>';
+    if (ph.busy) return hero + '<div class="ph-status" role="status"><span class="ph-dot"></span>Yiyecekler ayrılıyor, miktarlar tahmin ediliyor…</div>';
+    if (ph.err) return hero + '<p class="food-hint">' + esc(ph.err) + '</p><div class="ph-btns">' + file(true, 'Tekrar çek', 'btn-primary') + '<button type="button" class="btn btn-ghost" data-action="ph-analyze">Yeniden dene</button></div>';
+    if (!ph.items) return hero;
+    if (!ph.items.length) return hero + '<p class="food-hint">Bu fotoğrafta yiyecek bulamadım. Tabağı daha yakından çekmeyi dene.</p><div class="ph-btns">' + file(true, 'Tekrar çek', 'btn-primary') + '</div>';
+    var CONF = ['', 'düşük güven', 'orta güven', 'yüksek güven'];
+    var rows = ph.items.map(function(it, i){
+      var m = photoItemMacros(it);
+      return '<div class="ph-item"><div class="ph-item-main"><div class="ph-item-n">' + esc(it.name) + '</div>' +
+          '<div class="ph-item-s"><span class="ph-conf c' + it.conf + '" title="' + CONF[it.conf] + '"></span>' + (it.src === 'db' ? 'veritabanı' : 'tahmin') + ' · ' + r0(it.per.kcal) + ' kcal/100 g</div></div>' +
+        '<div class="ph-step"><button type="button" data-action="ph-g" data-i="' + i + '" data-d="-10" aria-label="10 gram azalt">−</button>' +
+          '<label><input class="ph-g" data-i="' + i + '" type="text" inputmode="numeric" value="' + it.grams + '" aria-label="' + esc(it.name) + ' gram"><small>g</small></label>' +
+          '<button type="button" data-action="ph-g" data-i="' + i + '" data-d="10" aria-label="10 gram artır">+</button></div>' +
+        '<div class="ph-item-k"><b>' + r0(m.cal) + '</b><small>kcal</small></div>' +
+        '<button type="button" class="del-btn" data-action="ph-remove" data-i="' + i + '" aria-label="Çıkar">' + icon('close') + '</button></div>';
+    }).join('');
+    return hero + '<div id="ph-total">' + photoTotalsHtml(ph.items) + '</div>' +
+      '<div class="ph-items">' + rows + '</div>' +
+      '<p class="food-hint ph-note">' + (ph.note ? esc(ph.note) + ' ' : '') + 'Fotoğraftan gram tahmini sapabilir; özellikle pilav, makarna ve soslu yemeklerde gramı kontrol et.</p>' +
+      '<div class="ph-hint-row"><input id="ph-hint" type="text" placeholder="Düzeltme: tavuk 200 g, yağsız" value="' + esc(ph.hint || '') + '"><button type="button" class="btn btn-ghost btn-sm" data-action="ph-analyze">Yeniden hesapla</button></div>' +
+      '<button type="button" class="btn btn-primary btn-block" data-action="ph-add">' + icon('plus') + ' ' + mealLabel(fr.meal) + ' öğününe ekle</button>';
+  }
+  function photoRun(){
+    var fr = ui.food; if (!fr || !fr.photo || !fr.photo.img) return;
+    var ph = fr.photo, img = ph.img;
+    ph.busy = true; ph.err = null; renderAll();
+    aiAnalyzePhoto(img, ph.hint).then(function(out){
+      if (!ui.food || ui.food.photo !== ph) return;
+      ph.busy = false; ph.items = out.items; ph.dish = out.dish; ph.note = out.note; renderAll();
+    }).catch(function(e){
+      if (!ui.food || ui.food.photo !== ph) return;
+      ph.busy = false; ph.err = 'Analiz yapılamadı: ' + (e && e.message ? e.message : 'bağlantı hatası') + '.'; renderAll();
+    });
+  }
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || !ui.food) return;
+    if (t.classList && t.classList.contains('ph-file') && t.files && t.files[0]){
+      var file = t.files[0];
+      photoDownscale(file).then(function(img){ if (!ui.food) return; ui.food.photo = { img:img }; photoRun(); })
+        .catch(function(err){ showFoodNotice(err.message); });
+      return;
+    }
+    if (t.classList && t.classList.contains('ph-g') && ui.food.photo && ui.food.photo.items){
+      var it = ui.food.photo.items[+t.getAttribute('data-i')], v = num(t.value, NaN);
+      if (it && isFinite(v) && v >= 0) it.grams = Math.round(v);
+      renderAll();
+    }
+  });
+  var FOOD_MODES = [ {key:'search', label:'Ara'}, {key:'photo', label:'Fotoğraf'}, {key:'recipe', label:'Tarif'}, {key:'out', label:'Dışarıda'}, {key:'quick', label:'Elle'} ];
   function foodAddBar(key){
     return '<div class="food-add-bar">' +
       '<button type="button" class="btn btn-primary" data-action="open-food" data-key="' + key + '" data-mode="search">' + icon('search') + ' Yemek ekle</button>' +
+      '<button type="button" class="btn btn-ghost fab-photo" data-action="open-food" data-key="' + key + '" data-mode="photo" aria-label="Fotoğrafla ekle">' + icon('camera') + '</button>' +
       '<button type="button" class="btn btn-ghost" data-action="open-food" data-key="' + key + '" data-mode="recipe">Tarif</button>' +
       '<button type="button" class="btn btn-ghost" data-action="open-food" data-key="' + key + '" data-mode="out">Dışarıda</button>' +
     '</div>';
@@ -3742,7 +3946,7 @@
     var fr = ui.food;
     var d = parseKey(fr.key);
     var dayT = dayNutritionTotals(fr.key);
-    var body = fr.mode === 'recipe' ? renderFoodRecipe() : fr.mode === 'out' ? renderFoodOut() : fr.mode === 'quick' ? renderFoodQuick() : renderFoodSearch();
+    var body = fr.mode === 'recipe' ? renderFoodRecipe() : fr.mode === 'out' ? renderFoodOut() : fr.mode === 'quick' ? renderFoodQuick() : fr.mode === 'photo' ? renderFoodPhoto() : renderFoodSearch();
     return '<div class="modal-overlay" data-action="close-food"><div class="modal food-modal" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="food-title">' +
       '<div class="modal-head"><div><div class="modal-title" id="food-title">Yemek ekle</div><div class="modal-sub">' + (fr.key === todayKey() ? 'Bugün' : d.getDate() + ' ' + MONTHS[d.getMonth()]) + ', şu ana kadar ' + r0(dayT.cal) + ' / ' + r0(state.settings.goalCalories) + ' kcal</div></div>' +
       '<button class="icon-btn" data-action="close-food" aria-label="Kapat">' + icon('close') + '</button></div>' +
@@ -3931,6 +4135,18 @@
       fr.aiBusy = true; renderAll();
       aiEstimateFoods(txt).then(function(out){ fr.aiBusy = false; fr.outItems = out.items; fr.outNote = out.note; renderAll(); }).catch(foodAiError);
       return true;
+    }
+    if (action === 'ph-reset'){ fr.photo = null; renderAll(); return true; }
+    if (action === 'ph-analyze'){ var phH = document.getElementById('ph-hint'); if (fr.photo){ if (phH) fr.photo.hint = phH.value.trim(); photoRun(); } return true; }
+    if (action === 'ph-g'){ var phI = fr.photo && fr.photo.items[num(btn.getAttribute('data-i'))]; if (phI){ phI.grams = Math.max(0, phI.grams + num(btn.getAttribute('data-d'))); renderAll(); } return true; }
+    if (action === 'ph-remove'){ fr.photo.items.splice(num(btn.getAttribute('data-i')), 1); renderAll(); return true; }
+    if (action === 'ph-add'){
+      var phItems = (fr.photo && fr.photo.items || []).filter(function(it){ return it.grams > 0; });
+      if (!phItems.length) return true;
+      var phLast;
+      phItems.forEach(function(it){ var m = photoItemMacros(it); phLast = pushNutrition(fr.key, { name: it.name + ', ' + it.grams + ' g', calories:m.cal, protein:m.p, fat:m.f, carb:m.c, grams:it.grams, foodId: it.foodId || undefined, est: it.src === 'ai' ? 1 : undefined, photo:1 }); });
+      var phKey = fr.key; fr.photo = null; ui.food = null;
+      scheduleSave(); renderAll(); foodToast(phItems.length + ' kalem eklendi', phKey, phLast.id); return true;
     }
     if (action === 'out-remove'){ fr.outItems.splice(num(btn.getAttribute('data-i')), 1); if (!fr.outItems.length) fr.outItems = null; renderAll(); return true; }
     if (action === 'food-add-out'){
@@ -9292,6 +9508,8 @@
     if (!docRef){ saveMode = 'local'; renderHeaderStatus(); return; }
     var out = s;
     try { out = Object.assign({}, s, { widget: widgetSummary() }); } catch(eWg){ out = s; }
+    /* Firestore undefined değerleri reddeder; JSON turu bunları temizler */
+    try { out = JSON.parse(JSON.stringify(out)); } catch(eJs){}
     docRef.set(out).then(function(){
       saveMode = 'saved'; renderHeaderStatus();
     }).catch(function(errWrite){
