@@ -2327,6 +2327,37 @@
   .chl-empty{ margin:0; }
   @media (prefers-reduced-motion: reduce){ .wx-ic *, .wx-cloudg{ animation:none !important; } }
 
+  /* kardiyo türü animasyonları */
+  .ca-stage{ position:relative; border-radius:18px; margin:6px 0 12px; overflow:hidden;
+    background:linear-gradient(180deg, var(--surface-2, rgba(127,127,127,.08)), transparent 85%); }
+  .ca-stage .ca-svg{ width:100%; max-width:280px; height:auto; display:block; margin:0 auto; }
+  .ca-stage-lbl{ position:absolute; left:14px; top:10px; font-size:12px; font-weight:600; color:var(--text-dim); }
+  .ca-svg{ overflow:hidden; }
+  .ca-fig{ stroke:var(--text); stroke-width:7; stroke-linecap:round; fill:none; }
+  .ca-far{ stroke:var(--text-faint); stroke-width:7; stroke-linecap:round; fill:none; opacity:.55; }
+  .ca-head{ fill:var(--text); }
+  .ca-ground{ stroke:var(--border); stroke-width:3; stroke-linecap:round; }
+  .ca-ground.is-moving{ stroke-dasharray:16 12; }
+  .ca-tire{ fill:none; stroke:var(--text-dim); stroke-width:4; }
+  .ca-spokes line{ stroke:var(--text-faint); stroke-width:1.5; }
+  .ca-frame{ fill:none; stroke:var(--carb); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; }
+  .ca-eq{ stroke:#8A9096; stroke-width:4.5; stroke-linecap:round; }
+  .ca-eqd{ stroke:#4A4F55; stroke-width:5; stroke-linecap:round; }
+  .ca-crank{ stroke:#4A4F55; stroke-width:4; stroke-linecap:round; }
+  .ca-track{ fill:none; stroke:var(--border); stroke-width:2; stroke-dasharray:3 4; }
+  .ca-chain{ stroke:#8A9096; stroke-width:2; stroke-dasharray:3 2; }
+  .ca-water{ fill:#5AA9E6; opacity:.42; }
+  .ca-wave{ fill:none; stroke:#5AA9E6; stroke-width:3; stroke-linecap:round; }
+  .ca-bub{ fill:#fff; stroke:#5AA9E6; stroke-width:1; }
+  .ca-rope{ fill:none; stroke:var(--c-orange, #E07B39); stroke-width:2.5; stroke-linecap:round; }
+  .ca-shadow{ fill:none; stroke:var(--border); stroke-width:4; stroke-linecap:round; }
+  .ca-step{ fill:none; stroke:var(--text-faint); stroke-width:4; stroke-linejoin:round; }
+  .ca-ball{ fill:#fff; stroke:var(--text); stroke-width:2.5; }
+  .ca-bball{ fill:#E07B39; stroke:#9C4B1C; stroke-width:1.5; }
+  .cd-ic.ca-thumb{ width:56px; height:40px; border-radius:12px; background:var(--surface-2, rgba(127,127,127,.1)); overflow:hidden; }
+  .cd-ic.ca-thumb svg{ width:56px; height:40px; }
+  .cd-row{ grid-template-columns:56px 1fr auto auto; }
+
 </style>
 </head>
 <body>
@@ -2341,6 +2372,7 @@
 <script src="body-map.js"></script>
 <script src="exercise-catalog.js"></script>
 <script src="food-db.js"></script>
+<script src="cardio-anim.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -7964,13 +7996,14 @@
     if (d.cardio.length){
       html += '<div class="cd-list">' + d.cardio.map(function(e){
         var ti = cardioTypeInfo(e.type), pace = cardioPace(e);
-        return '<div class="cd-row"><span class="cd-ic">' + icon('pulse') + '</span>' +
+        return '<div class="cd-row"><span class="cd-ic ca-thumb">' + (window.cardioAnimSvg ? cardioAnimSvg(e.type) : icon('pulse')) + '</span>' +
           '<div class="cd-main"><div class="cd-name">' + esc(ti.label) + '</div><div class="cd-sub">' + e.durationMin + ' dk' + (e.distanceKm ? ', ' + String(e.distanceKm).replace('.', ',') + ' km' : '') + (pace ? ', ' + pace : '') + '</div></div>' +
           '<div class="cd-kcal">' + round(e.calories) + '<small> kcal</small></div>' +
           '<button type="button" class="del-btn" data-action="delete-cardio" data-key="' + key + '" data-id="' + e.id + '" aria-label="' + esc(ti.label) + ' kaydını sil">' + icon('trash') + '</button></div>';
       }).join('') + '</div>';
     }
     html += '<div class="cd-add"><div class="cd-add-title">Kayıt ekle</div>' +
+      (window.cardioAnimSvg ? '<div class="ca-stage" aria-hidden="true">' + cardioAnimSvg(sel) + '<span class="ca-stage-lbl">' + esc(cardioTypeInfo(sel).label) + '</span></div>' : '') +
       '<div class="cd-types" role="radiogroup" aria-label="Kardiyo türü">' + CARDIO_TYPES.map(function(ct){
         return '<button type="button" class="cd-type' + (ct.key === sel ? ' is-on' : '') + '" role="radio" aria-checked="' + (ct.key === sel) + '" data-action="cd-type" data-type="' + ct.key + '">' + ct.label + '</button>';
       }).join('') + '</div>' +
