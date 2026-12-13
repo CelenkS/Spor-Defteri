@@ -2,7 +2,7 @@
 // v2: aynı origin dosyalar için "önce ağ, olmazsa önbellek" (network-first) —
 // böylece her deploy sonrası site her zaman en güncel halini gösterir,
 // sadece internet yokken önbellekteki son bilinen haline düşer.
-var CACHE_NAME = 'spor-defteri-v54';
+var CACHE_NAME = 'spor-defteri-v55';
 var APP_SHELL = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ var APP_SHELL = [
   './exercise-catalog.js',
   './food-db.js',
   './cardio-anim.js',
+  './spor-widget.js',
   './fonts/barlow-condensed-600.woff2',
   './fonts/barlow-condensed-700.woff2',
   './fonts/outfit-latin.woff2',

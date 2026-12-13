@@ -2358,6 +2358,38 @@
   .cd-ic.ca-thumb svg{ width:56px; height:40px; }
   .cd-row{ grid-template-columns:56px 1fr auto auto; }
 
+  /* widget kurulumu */
+  .wgp{ display:flex; flex-direction:column; gap:12px; margin-bottom:14px; padding:16px; border-radius:22px;
+    background:radial-gradient(120% 90% at 20% 0%, #5b6b7e 0%, #2b3440 55%, #1a1f26 100%); }
+  .wgp-med{ display:flex; gap:12px; align-items:stretch; background:#191817; color:#F1EFEB; border-radius:20px; padding:14px 14px 12px; }
+  .wgp-pr{ flex:0 0 38%; min-width:0; display:flex; flex-direction:column; }
+  .wgp-pr-h{ display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#D9B060; }
+  .wgp-pr-h svg, .wgp-rect-h svg{ width:12px; height:12px; }
+  .wgp-pr-v{ margin-top:6px; display:flex; align-items:baseline; gap:3px; }
+  .wgp-pr-v b{ font-family:'Outfit',system-ui,sans-serif; font-weight:300; font-size:32px; letter-spacing:-.045em; line-height:1; }
+  .wgp-pr-v small{ font-size:11px; color:#9C978F; }
+  .wgp-pr-n{ font-size:12px; font-weight:600; margin-top:4px; line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .wgp-pr-s{ font-size:10px; color:#9C978F; margin-top:3px; }
+  .wgp-rings{ flex:1; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+  .wgp-ring{ display:flex; flex-direction:column; align-items:center; gap:4px; color:#F1EFEB; }
+  .wgp-ring-c{ position:relative; width:54px; height:54px; }
+  .wgp-ring-c svg{ display:block; }
+  .wgp-ring-c span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; letter-spacing:-.02em; }
+  .wgp-ring i{ font-style:normal; font-size:10px; color:#9C978F; }
+  .wgp-lock{ display:flex; gap:10px; align-items:center; color:#fff; }
+  .wgp-circ{ position:relative; width:58px; height:58px; flex:none; border-radius:50%; background:rgba(255,255,255,.14); backdrop-filter:blur(8px); }
+  .wgp-circ svg{ display:block; }
+  .wgp-circ span{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .wgp-circ span svg{ width:12px; height:12px; }
+  .wgp-circ b{ font-size:14px; font-weight:700; }
+  .wgp-rect{ flex:1; min-width:0; padding:7px 12px; border-radius:16px; background:rgba(255,255,255,.14); backdrop-filter:blur(8px); }
+  .wgp-rect-h{ display:flex; align-items:center; gap:4px; font-size:11px; font-weight:700; }
+  .wgp-rect-v{ font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wgp-rect-s{ font-size:11px; opacity:.72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wg-steps{ margin:0 0 12px; padding-left:20px; display:flex; flex-direction:column; gap:7px; font-size:13.5px; line-height:1.45; color:var(--text); }
+  .wg-steps b{ font-weight:600; }
+  .wg-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+
 </style>
 </head>
 <body>
@@ -8768,6 +8800,7 @@
         '<button type="button" class="btn btn-primary btn-block" data-action="save-settings">Kaydet</button>' +
       '</div>' +
       renderAccountSyncSection() +
+      renderWidgetSection() +
       renderShortcutTokenSection() +
       '</div></div>';
   }
@@ -8818,6 +8851,116 @@
       '<button type="button" class="btn btn-ghost btn-block" data-action="signin-account"' + busyAttr + '>' + icon('check') + ' Giriş Yap</button>' +
       '</div>';
     return html;
+  }
+  /* ---------- ana ekran / kilit ekranı widget'ı (Scriptable) ----------
+     iOS'ta ana ekran widget'ı sadece yerel uygulamalarla yapılabiliyor; PWA'nın böyle bir yetkisi yok.
+     Bu yüzden ücretsiz Scriptable uygulaması üzerinden çalışan bir betik veriyoruz (spor-widget.js).
+     Uygulama her kayıtta belgeye küçük bir "widget" özeti yazar (haftalık antrenman, hedefler, son rekor);
+     betik bunu ve bugünün kaydını Firestore REST ile okur. normalizeState bu alanı okurken atar. */
+  function latestPR(){
+    var names = {};
+    Object.keys(state.days).forEach(function(k){
+      (state.days[k].exercises || []).forEach(function(ex){ if (ex && ex.name && ex.sets && ex.sets.length) names[ex.name.toLowerCase()] = ex.name; });
+    });
+    var real = null, any = null, tk = todayKey();
+    Object.keys(names).forEach(function(lc){
+      var ss = exSessions(names[lc]);
+      if (!ss.length) return;
+      var bw = ss.every(function(s){ return !s.top; });
+      var m = function(s){ return bw ? s.maxReps : s.e1rm; };
+      var run = 0, idx = -1;
+      ss.forEach(function(s, i){ if (m(s) > run + 0.01){ run = m(s); idx = i; } });
+      if (idx < 0) return;
+      var s = ss[idx];
+      if (!bw && !s.best) return;
+      var c = { name:names[lc], key:s.key, bw:bw, w: bw ? 0 : num(s.best.weight), reps: bw ? s.maxReps : num(s.best.reps), e1rm: Math.round(s.e1rm * 10) / 10,
+        isNew: idx > 0 && daysBetween(s.key, tk) <= 7 };
+      if (idx > 0 && (!real || c.key > real.key || (c.key === real.key && c.e1rm > real.e1rm))) real = c;
+      if (!any || c.e1rm > any.e1rm) any = c;
+    });
+    return real || any;
+  }
+  function widgetSummary(){
+    var ws = weekStartOf(new Date()), doneKeys = [];
+    for (var i = 0; i < 7; i++){ var d = new Date(ws); d.setDate(ws.getDate() + i); if (dayWorkoutSummary(d).done) doneKeys.push(keyForDate(d)); }
+    var s = state.settings;
+    return { v:1, at:new Date().toISOString(), week:keyForDate(ws), doneKeys:doneKeys,
+      goals:{ workouts:num(s.workoutGoalPerWeek) || 4, kcal:num(s.goalCalories) || 2400, protein:num(s.goalProtein) || 150, steps:num(s.stepsGoalPerDay) || 8000, water:num(s.waterGoalMl) || 2500 },
+      pr: latestPR() };
+  }
+  var widgetScriptText = null;
+  function widgetScriptFill(t){
+    var fc = window.firebaseConfig || {};
+    return t.replace('__API_KEY__', fc.apiKey || '').replace('__PROJECT__', fc.projectId || '').replace('__APP_URL__', location.origin + location.pathname);
+  }
+  function widgetScriptPromise(){
+    if (widgetScriptText) return Promise.resolve(widgetScriptText);
+    return fetch('spor-widget.js', { cache:'no-cache' }).then(function(r){ if (!r.ok) throw new Error('yok'); return r.text(); })
+      .then(function(t){ widgetScriptText = widgetScriptFill(t); return widgetScriptText; });
+  }
+  function copyText(textOrPromise){
+    if (typeof textOrPromise === 'string'){
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(textOrPromise);
+    } else if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
+      /* Safari: kullanıcı dokunuşu içinde, metni sonradan gelen bir Promise ile yaz */
+      return navigator.clipboard.write([new ClipboardItem({ 'text/plain': textOrPromise.then(function(t){ return new Blob([t], { type:'text/plain' }); }) })]);
+    } else if (textOrPromise && textOrPromise.then){
+      return textOrPromise.then(function(t){ return navigator.clipboard.writeText(t); });
+    }
+    return Promise.reject(new Error('Pano kullanılamıyor'));
+  }
+  function wgRingSvg(pct, color, size, stroke){
+    var r = (size - stroke) / 2 - 1, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, pct));
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="' + stroke + '"/>' +
+      (v > 0 ? '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + (c * v).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' : '') +
+    '</svg>';
+  }
+  function renderWidgetSection(){
+    var w = widgetSummary(), tk = todayKey(), d = state.days[tk] || {};
+    var kcal = dayNutritionTotals(tk).cal, steps = d.steps || 0, wk = w.doneKeys.length, g = w.goals, pr = w.pr;
+    var prVal = pr ? (pr.bw ? '<b>' + pr.reps + '</b><small>tekrar</small>' : '<b>' + fmtW(pr.w) + '</b><small>kg × ' + pr.reps + '</small>') : '<b>—</b>';
+    var ring = function(pct, col, lbl, name){
+      return '<div class="wgp-ring"><div class="wgp-ring-c">' + wgRingSvg(pct, col, 54, 6) + '<span>' + lbl + '</span></div><i>' + name + '</i></div>';
+    };
+    if (!widgetScriptText) widgetScriptPromise().catch(function(){});
+    var preview =
+      '<div class="wgp" aria-label="Widget önizlemesi">' +
+        '<div class="wgp-med">' +
+          '<div class="wgp-pr"><div class="wgp-pr-h">' + icon('trophy') + (pr && pr.isNew ? 'Yeni rekor' : 'En son rekor') + '</div>' +
+            '<div class="wgp-pr-v">' + prVal + '</div>' +
+            '<div class="wgp-pr-n">' + (pr ? esc(pr.name) : 'Henüz rekor yok') + '</div>' +
+            (pr && !pr.bw ? '<div class="wgp-pr-s">1RM ≈ ' + fmtW(pr.e1rm) + ' kg</div>' : '') + '</div>' +
+          '<div class="wgp-rings">' +
+            ring(g.workouts ? wk / g.workouts : 0, '#E58C79', wk + '/' + g.workouts, 'Antrenman') +
+            ring(g.kcal ? kcal / g.kcal : 0, '#D9B060', kcal.toLocaleString('tr-TR'), 'Kalori') +
+            ring(g.steps ? steps / g.steps : 0, '#86C094', steps >= 10000 ? (Math.round(steps / 100) / 10).toLocaleString('tr-TR') + 'B' : steps.toLocaleString('tr-TR'), 'Adım') +
+          '</div>' +
+        '</div>' +
+        '<div class="wgp-lock">' +
+          '<div class="wgp-circ">' + wgRingSvg(g.workouts ? wk / g.workouts : 0, '#fff', 58, 5) + '<span>' + icon('dumbbell') + '<b>' + wk + '/' + g.workouts + '</b></span></div>' +
+          '<div class="wgp-rect"><div class="wgp-rect-h">' + icon('trophy') + (pr && pr.isNew ? 'Yeni rekor' : 'Rekor') + '</div>' +
+            '<div class="wgp-rect-v">' + (pr ? (pr.bw ? pr.reps + ' tekrar' : fmtW(pr.w) + ' kg × ' + pr.reps) + ' ' + esc(pr.name) : 'Henüz yok') + '</div>' +
+            '<div class="wgp-rect-s">' + kcal.toLocaleString('tr-TR') + ' kcal · ' + steps.toLocaleString('tr-TR') + ' adım</div></div>' +
+        '</div>' +
+      '</div>';
+    var howTo = [
+      'App Store\'dan ücretsiz <b>Scriptable</b> uygulamasını indir.',
+      '<b>Betiği kopyala</b>ya bas. Scriptable\'da sağ üstteki <b>+</b> ile yeni betik aç, yapıştır ve adını <b>Spor Defteri</b> yap.',
+      '<b>Bağlantı kodunu kopyala</b>ya bas. Scriptable\'da betiğe bir kez dokunup çalıştır; kod kendiliğinden gelir, <b>Kaydet</b>\'e bas.',
+      'Ana ekranda boş bir yere uzun bas, <b>+</b> → Scriptable → boyutu seç. Widget\'a dokun, Script olarak <b>Spor Defteri</b>\'ni seç.',
+      'Kilit ekranı için: kilit ekranına uzun bas → <b>Özelleştir</b> → Kilit Ekranı → widget alanı → Scriptable.'
+    ];
+    return '<div class="section-title" style="margin-top:22px">Ana ekran ve kilit ekranı widget\'ı</div>' +
+      '<div class="form wg-setup">' + preview +
+        '<ol class="wg-steps">' + howTo.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        '<div class="wg-btns">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-action="wg-copy-script">Betiği kopyala</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="wg-copy-link">Bağlantı kodunu kopyala</button>' +
+        '</div>' +
+        '<div class="hint">Widget\'ı düzenlerken <b>Parameter</b> alanına yazarak ne göstereceğini seçebilirsin. Kilit ekranı yuvarlak: <code>antrenman</code>, <code>kalori</code>, <code>adim</code>, <code>su</code>, <code>protein</code>. Dikdörtgen: <code>rekor</code> ya da <code>gun</code>. Küçük ana ekran: <code>antrenman</code>, <code>rekor</code> ya da <code>gun</code>.</div>' +
+        '<div class="hint">Widget yaklaşık 15 dakikada bir yenilenir (zamanını iOS belirler). Bağlantı kodu hesabına tam erişim verir: kimseyle paylaşma.</div>' +
+      '</div>';
   }
   function renderShortcutTokenSection(){
     var curUser = null;
@@ -9147,7 +9290,9 @@
   }
   function writeStateToFirestore(s){
     if (!docRef){ saveMode = 'local'; renderHeaderStatus(); return; }
-    docRef.set(s).then(function(){
+    var out = s;
+    try { out = Object.assign({}, s, { widget: widgetSummary() }); } catch(eWg){ out = s; }
+    docRef.set(out).then(function(){
       saveMode = 'saved'; renderHeaderStatus();
     }).catch(function(errWrite){
       saveMode = 'local'; renderHeaderStatus();
@@ -9443,6 +9588,21 @@
         btn.textContent = 'Kopyalandı ✓';
         setTimeout(function(){ btn.textContent = cfOrig; }, 1200);
       }
+      return;
+    }
+    if (action === 'wg-copy-script' || action === 'wg-copy-link'){
+      var wgP, wgBtn = btn, wgOrig = btn.textContent;
+      if (action === 'wg-copy-link'){
+        var wgUser = null;
+        try { if (typeof firebase !== 'undefined' && firebase.auth) wgUser = firebase.auth().currentUser; } catch(eWu){}
+        if (!wgUser || !uid || !wgUser.refreshToken){ wgBtn.textContent = 'Önce internete bağlan'; setTimeout(function(){ wgBtn.textContent = wgOrig; }, 1800); return; }
+        wgP = copyText(btoa(JSON.stringify({ u:uid, t:wgUser.refreshToken })));
+        scheduleSave(); /* widget özeti belgeye hemen yazılsın */
+      } else {
+        wgP = copyText(widgetScriptText || widgetScriptPromise());
+      }
+      wgP.then(function(){ wgBtn.textContent = 'Kopyalandı ✓'; }, function(){ wgBtn.textContent = 'Kopyalanamadı'; });
+      setTimeout(function(){ wgBtn.textContent = wgOrig; }, 1800);
       return;
     }
     if (action === 'open-settings'){ ui.settingsOpen = true; renderAll(); return; }
