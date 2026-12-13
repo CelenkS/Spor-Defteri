@@ -1782,6 +1782,8 @@
   .bb-fill{ fill:var(--cat); transition:height .5s ease, y .5s ease; }
   [data-theme="dark"] .bb-bar{ fill:#6E6961; } [data-theme="dark"] .bb-collar{ fill:#8F897F; }
   /* sayılar: Barlow Condensed (SIL OFL 1.1, fonts/BarlowCondensed-OFL.txt) — tekrar, kilo, set, dinlenme */
+  @font-face{ font-family:'Outfit'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'Outfit'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:600; font-display:swap; src:url(fonts/barlow-condensed-600.woff2) format('woff2'); }
   @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/barlow-condensed-700.woff2) format('woff2'); }
   .wk-stp-row input{ font-family:'Barlow Condensed', 'Outfit', sans-serif; font-weight:700; font-size:44px; line-height:1; letter-spacing:.005em; height:52px; }
@@ -2145,6 +2147,37 @@
   .sg-val small{ font-size:13px; color:var(--text-dim); }
   .sg-note{ text-align:center; font-size:12px; color:var(--text-faint); margin:6px 0 0; }
   @media (prefers-reduced-motion: reduce){ .wg-wave1, .wg-wave2, .wg-bub{ animation:none; } .wg-liq, .sg-needle, .sg-tick{ transition:none; } }
+
+  /* şık büyük rakamlar: ince Outfit, sıkı aralık, eşit genişlikte rakam */
+  .wg-big, .sg-val b, .xa-hero-big, .pl-total b, .xa-next-big, .xa-rec-big b, .dnum{
+    font-family:'Outfit', system-ui, sans-serif; font-weight:300; letter-spacing:-.045em; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:'tnum' 1; }
+  .wg-big{ font-size:46px; } .sg-val b{ font-size:46px; } .xa-hero-big{ font-size:60px; font-weight:250; } .xa-next-big{ font-weight:350; font-size:30px; letter-spacing:-.03em; }
+  .wg-big small, .xa-hero-big span{ font-weight:500; letter-spacing:0; }
+  .xa-stats b{ font-family:'Outfit', system-ui, sans-serif; font-weight:500; letter-spacing:-.02em; }
+  /* ağırlık bloğu */
+  .ws-wrap{ display:flex; justify-content:center; }
+  .ws-svg{ width:200px; max-width:70%; height:auto; overflow:visible; }
+  .ws-guide{ fill:#B9BEC4; } .ws-frame{ fill:#5F656B; } .ws-pulley{ fill:#3E4348; } .ws-hub{ fill:#C9CDD1; } .ws-rod{ fill:#9AA0A6; }
+  .ws-pl{ fill:#34383C; stroke:rgba(255,255,255,.08); }
+  .ws-pl.is-sel{ fill:#8A9096; }
+  .ws-n{ font-size:8px; fill:var(--text-faint); font-variant-numeric:tabular-nums; }
+  .ws-pin rect{ fill:#C9CDD1; } .ws-pin circle{ fill:var(--c-orange, #E07B39); }
+  .ws-lift{ animation:ws-rep 2.8s cubic-bezier(.45,0,.4,1) infinite; }
+  @keyframes ws-rep{ 0%,12%{ transform:translateY(0); } 45%,58%{ transform:translateY(-26px); } 92%,100%{ transform:translateY(0); } }
+  .ws-pulley, .ws-hub{ transform-box:fill-box; transform-origin:center; }
+  /* dambıl */
+  .db-wrap{ display:flex; justify-content:center; }
+  .db-svg{ width:100%; max-width:320px; height:auto; overflow:visible; }
+  .db-bar{ fill:#9AA0A6; } .db-head{ fill:#2F3337; } .db-grip{ fill:#6B7177; }
+  .db-lbl{ font-size:12px; font-weight:600; fill:var(--text-dim); }
+  .db-l, .db-r{ animation:db-curl 2.8s cubic-bezier(.45,0,.4,1) infinite; }
+  .db-r{ animation-delay:1.4s; }
+  @keyframes db-curl{ 0%,10%{ transform:translateY(0); } 45%,55%{ transform:translateY(-14px); } 90%,100%{ transform:translateY(0); } }
+  /* halter: hafif kaldırma hareketi */
+  .pl-anim{ animation:pl-lift 3.2s cubic-bezier(.45,0,.4,1) infinite; }
+  @keyframes pl-lift{ 0%,15%{ transform:translateY(0); } 45%,55%{ transform:translateY(-8px); } 85%,100%{ transform:translateY(0); } }
+  .pl-note{ font-size:12px; color:var(--text-faint); }
+  @media (prefers-reduced-motion: reduce){ .ws-lift, .db-l, .db-r, .pl-anim{ animation:none; } }
 
 </style>
 </head>
@@ -4917,18 +4950,80 @@
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pl-svg" role="img" aria-label="Bir taraftaki plakalar: ' + (plates.length ? plates.map(fmt1).join(', ') + ' kg' : 'plaka yok') + '">' + s + '</svg>';
   }
-  function plateCalcHtml(name, a){
-    var def = a && a.next && a.next.w ? a.next.w : (a ? a.last.top : 60);
-    var w = (ui.plate && ui.plate.name === name) ? ui.plate.w : Math.max(20, plateRound(def, 2.5));
-    var pl = plateList(w, 20);
-    var rest = Math.round(((w - 20) / 2 - pl.reduce(function(t, p){ return t + p; }, 0)) * 100) / 100;
-    return '<section class="chart-card xa-card"><div class="chart-head"><h3>Plaka hesabı</h3><span>20 kg bar</span></div>' +
-      '<div class="pl-ctrl"><button type="button" class="icon-btn" data-action="plate-step" data-name="' + esc(name) + '" data-w="' + w + '" data-d="-2.5" aria-label="2,5 kg azalt">−</button>' +
-        '<div class="pl-total"><b>' + fmtW(w) + '</b> kg</div>' +
-        '<button type="button" class="icon-btn" data-action="plate-step" data-name="' + esc(name) + '" data-w="' + w + '" data-d="2.5" aria-label="2,5 kg artır">+</button></div>' +
-      plateSvg(pl) +
-      '<p class="pl-side">' + (w <= 20 ? 'Sadece bar.' : 'Her tarafa: <b>' + pl.map(function(p){ return fmtW(p); }).join(' + ') + '</b> kg' + (rest > 0 ? ' (+' + fmtW(rest) + ' kg tam çıkmıyor)' : '')) + '</p>' +
-    '</section>';
+  /* ekipmana göre ağırlık görseli: halter/kızak plakaları, makine ağırlık bloğu, dambıl çifti */
+  function exLoadType(name){
+    var e = exEquip(name);
+    if (/leg press|hack squat|t-bar|plate loaded/i.test(name)) return 'sled';
+    if (/dambıl/i.test(e) || /dumbbell|dambıl/i.test(name)) return 'db';
+    if (/halter|smith|ez bar/i.test(e) || /bench press|squat|deadlift|barbell|halter/i.test(name)) return 'bar';
+    if (/makine|kablo|machine|cable|pulldown|pushdown|pec deck|row/i.test(e + ' ' + name)) return 'stack';
+    return '';
+  }
+  var LOAD_CFG = {
+    bar:  { step:2.5, min:20, title:'Plaka hesabı' },
+    sled: { step:2.5, min:0,  title:'Plaka hesabı' },
+    stack:{ step:5,   min:5,  title:'Ağırlık bloğu' },
+    db:   { step:2,   min:2,  title:'Dambıl' }
+  };
+  function stackSvg(w){
+    var k = Math.max(1, Math.round(w / 5)), n = Math.min(24, Math.max(12, k + 4)), ph = 8, gap = 2, top = 74;
+    var plates = '', lift = '', H = top + n * (ph + gap) + 14;
+    for (var i = 0; i < n; i++){
+      var y = top + i * (ph + gap), sel = i < k;
+      var r = '<rect x="54" y="' + y + '" width="92" height="' + ph + '" rx="2" class="ws-pl' + (sel ? ' is-sel' : '') + '"/>' +
+        '<text x="44" y="' + (y + ph - 1) + '" class="ws-n" text-anchor="end">' + ((i + 1) * 5) + '</text>';
+      if (sel) lift += r; else plates += r;
+    }
+    var pinY = top + (k - 1) * (ph + gap) + ph / 2;
+    lift += '<rect x="97" y="-120" width="6" height="' + (top + 120) + '" class="ws-rod"/>' +
+      '<g class="ws-pin"><rect x="146" y="' + (pinY - 2.5) + '" width="22" height="5" rx="2.5"/><circle cx="172" cy="' + pinY + '" r="5.5"/></g>';
+    return '<svg viewBox="0 0 200 ' + H + '" class="ws-svg" role="img" aria-label="Ağırlık bloğunda ' + k + ' plaka seçili, ' + (k * 5) + ' kg">' +
+      '<defs><clipPath id="ws-clip"><rect x="0" y="22" width="200" height="' + H + '"/></clipPath></defs>' +
+      '<rect x="60" y="14" width="4" height="' + (H - 18) + '" class="ws-guide"/><rect x="136" y="14" width="4" height="' + (H - 18) + '" class="ws-guide"/>' +
+      '<rect x="40" y="10" width="120" height="8" rx="3" class="ws-frame"/>' +
+      '<g clip-path="url(#ws-clip)">' + plates + '<g class="ws-lift">' + lift + '</g></g>' +
+      '<circle cx="100" cy="16" r="9" class="ws-pulley"/><circle cx="100" cy="16" r="3" class="ws-hub"/>' +
+      '<rect x="36" y="' + (H - 6) + '" width="128" height="6" rx="3" class="ws-frame"/>' +
+    '</svg>';
+  }
+  function dbSvg(w){
+    var f = Math.min(1, Math.sqrt(w / 50)), r = 15 + f * 21, hw = 9 + f * 13;
+    function one(cx){
+      return '<g><rect x="' + (cx - 34) + '" y="57" width="68" height="6" rx="3" class="db-bar"/>' +
+        '<rect x="' + (cx - 34 - hw) + '" y="' + (60 - r) + '" width="' + hw + '" height="' + (2 * r) + '" rx="' + (hw / 2.4) + '" class="db-head"/>' +
+        '<rect x="' + (cx + 34) + '" y="' + (60 - r) + '" width="' + hw + '" height="' + (2 * r) + '" rx="' + (hw / 2.4) + '" class="db-head"/>' +
+        '<rect x="' + (cx - 14) + '" y="55.5" width="28" height="9" rx="4.5" class="db-grip"/>' +
+        '<text x="' + cx + '" y="' + (60 + r + 16) + '" class="db-lbl" text-anchor="middle">' + fmtW(w) + ' kg</text></g>';
+    }
+    return '<svg viewBox="0 0 320 ' + (96 + r) + '" class="db-svg" role="img" aria-label="İki adet ' + fmtW(w) + ' kg dambıl"><g class="db-l">' + one(84) + '</g><g class="db-r">' + one(236) + '</g></svg>';
+  }
+  function loadVizHtml(name, a){
+    var t = exLoadType(name); if (!t) return '';
+    var c = LOAD_CFG[t], bar = t === 'bar' ? (/ez bar/i.test(exEquip(name)) ? 10 : 20) : 0;
+    var def = a && a.next && a.next.w ? a.next.w : (a ? a.last.top : 20);
+    var w = (ui.plate && ui.plate.name === name) ? ui.plate.w : Math.max(c.min, plateRound(def, c.step));
+    var body = '', sub = '', head = '';
+    if (t === 'bar' || t === 'sled'){
+      var pl = plateList(w, bar), rest = Math.round(((w - bar) / 2 - pl.reduce(function(s2, p){ return s2 + p; }, 0)) * 100) / 100;
+      head = t === 'bar' ? bar + ' kg bar' + (/smith/i.test(exEquip(name) + name) ? ' kabul edildi' : '') : 'kızak hariç';
+      body = '<div class="pl-anim">' + plateSvg(pl) + '</div>';
+      sub = (w <= bar ? 'Sadece bar.' : 'Her tarafa: <b>' + pl.map(function(p){ return fmtW(p); }).join(' + ') + '</b> kg' + (rest > 0 ? ' (+' + fmtW(rest) + ' kg tam çıkmıyor)' : '')) +
+        (t === 'sled' ? '<br><span class="pl-note">Kızağın kendi ağırlığı makineye göre değişir, toplama eklenmedi.</span>' : '') +
+        (/smith/i.test(exEquip(name) + name) ? '<br><span class="pl-note">Smith barı makineye göre 7–20 kg arası olabilir.</span>' : '');
+    } else if (t === 'stack'){
+      var k = Math.max(1, Math.round(w / 5));
+      head = 'pim ' + k + '. plakada';
+      body = '<div class="ws-wrap">' + stackSvg(w) + '</div>';
+      sub = 'Pimi <b>' + (k * 5) + ' kg</b> yazan plakaya tak.<br><span class="pl-note">Plakalar 5 kg kabul edildi; bazı makinelerde aralık farklıdır, makinenin üstündeki rakama bak.</span>';
+    } else {
+      head = 'tek dambıl';
+      body = '<div class="db-wrap">' + dbSvg(w) + '</div>';
+      sub = 'Her elde <b>' + fmtW(w) + ' kg</b>, toplam ' + fmtW(w * 2) + ' kg.';
+    }
+    var btn = function(d, lbl){ return '<button type="button" class="icon-btn" data-action="plate-step" data-name="' + esc(name) + '" data-w="' + w + '" data-d="' + d + '" data-min="' + c.min + '" aria-label="' + fmtW(Math.abs(d)) + ' kg ' + lbl + '">' + (d < 0 ? '−' : '+') + '</button>'; };
+    return '<section class="chart-card xa-card load-' + t + '"><div class="chart-head"><h3>' + c.title + '</h3><span>' + head + '</span></div>' +
+      '<div class="pl-ctrl">' + btn(-c.step, 'azalt') + '<div class="pl-total"><b class="dnum">' + fmtW(w) + '</b> kg</div>' + btn(c.step, 'artır') + '</div>' +
+      body + '<p class="pl-side">' + sub + '</p></section>';
   }
   function smallBars(vals, labels, unit, label){
     var W = 320, H = 120, L = 4, R = 4, T = 10, B = 20, n = vals.length;
@@ -4990,7 +5085,7 @@
         return '<div class="xa-tr"><span>' + z[0] + '<i>' + z[1] + '</i></span><b>' + fmtW(plateRound(one * z[2], exIncrement(name))) + '–' + fmtW(plateRound(one * z[3], exIncrement(name))) + ' kg</b><em>%' + Math.round(z[2] * 100) + '–' + Math.round(z[3] * 100) + '</em></div>';
       }).join('') + '</div>';
     }
-    if (!a.bw && exIsBarbell(name)) html += plateCalcHtml(name, a);
+    if (!a.bw) html += loadVizHtml(name, a);
     html += '<p class="hint xa-hint">1RM, Epley formülüyle en iyi setinden tahmin edilir; 10 tekrarın üstündeki setlerde daha az kesindir. Çalışma ağırlıkları NSCA %1RM tablosuna göre.</p>';
     return html + '</div>';
   }
@@ -8783,7 +8878,7 @@
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
     if (action === 'open-wk-analysis'){ ui.wkAnalysisOpen = true; renderAll(); return; }
     if (action === 'close-wk-analysis'){ ui.wkAnalysisOpen = false; renderAll(); return; }
-    if (action === 'plate-step'){ ui.plate = { name:btn.getAttribute('data-name'), w:Math.max(20, Math.min(400, num(btn.getAttribute('data-w')) + num(btn.getAttribute('data-d')))) }; renderAll(); return; }
+    if (action === 'plate-step'){ ui.plate = { name:btn.getAttribute('data-name'), w:Math.max(num(btn.getAttribute('data-min')), Math.min(400, num(btn.getAttribute('data-w')) + num(btn.getAttribute('data-d')))) }; renderAll(); return; }
     if (action === 'close-exercise-history'){ ui.exerciseHistoryName = null; renderAll(); return; }
     if (action === 'open-library'){ ui.libraryOpen = true; ui.librarySearch = ''; renderAll(); return; }
     if (action === 'close-library'){ ui.libraryOpen = false; ui.libraryRegion = null; renderAll(); return; }
