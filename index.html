@@ -2040,6 +2040,66 @@
   .mp-day td.is-under{ color:var(--text); }
   .mp-day td.is-goal{ color:var(--text-faint); font-weight:500; }
 
+  /* hareket analizi */
+  .wk-top-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .wk-top-btns .btn{ min-width:0; justify-content:center; flex-wrap:wrap; }
+  .wk-top-sub{ font-size:11px; font-weight:500; color:var(--text-dim); width:100%; text-align:center; margin-top:-2px; }
+  .xa{ display:grid; gap:12px; margin:4px 0 16px; }
+  .xa-card{ padding-bottom:12px; }
+  .xa-hero{ background:var(--surface); border-radius:var(--r-card,18px); box-shadow:var(--shadow); padding:16px 18px; }
+  .xa-hero-lbl{ font-size:13px; color:var(--text-dim); }
+  .xa-hero-big{ font-family:var(--font-display, inherit); font-size:52px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums; margin:6px 0 4px; letter-spacing:-.01em; }
+  .xa-hero-big span{ font-size:18px; font-weight:600; color:var(--text-dim); margin-left:6px; }
+  .xa-hero-delta{ font-size:13px; font-weight:600; color:var(--text-dim); }
+  .xa-hero-delta.is-up, .xa-item-val em.is-up{ color:var(--c-green); }
+  .xa-hero-delta.is-down, .xa-item-val em.is-down{ color:var(--c-orange); }
+  .xa-hero-sub{ font-size:13px; color:var(--text-dim); margin-top:4px; }
+  .xa-stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; }
+  .xa-stats > div{ background:var(--surface); border-radius:14px; box-shadow:var(--shadow); padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .xa-stats span{ font-size:12px; color:var(--text-dim); }
+  .xa-stats b{ font-size:18px; font-variant-numeric:tabular-nums; }
+  .xa-stats em, .xa-tr em, .xa-item-name em, .xa-mrow em{ font-style:normal; font-size:12px; color:var(--text-faint); }
+  .xa-next{ background:var(--surface); border-radius:var(--r-card,18px); box-shadow:var(--shadow); padding:14px 16px; border-left:4px solid var(--accent); }
+  .xa-next-lbl{ font-size:13px; color:var(--text-dim); }
+  .xa-next-big{ font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .xa-next p{ margin:0; font-size:13px; line-height:1.45; }
+  .xa-table{ background:var(--surface); border-radius:var(--r-card,18px); box-shadow:var(--shadow); padding:2px 14px; }
+  .xa-tr{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; column-gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .xa-tr:last-child{ border-bottom:0; }
+  .xa-tr span{ font-size:14px; display:flex; flex-direction:column; }
+  .xa-tr span i{ font-style:normal; font-size:12px; color:var(--text-faint); }
+  .xa-tr b{ font-size:16px; font-variant-numeric:tabular-nums; text-align:right; }
+  .xa-tr em{ grid-column:2; text-align:right; }
+  .xa-hint{ margin:0; font-size:12px; line-height:1.45; }
+  .xa .ex-h{ margin:6px 0 -4px; }
+  .pl-ctrl{ display:flex; align-items:center; justify-content:center; gap:18px; margin:4px 0; }
+  .pl-ctrl .icon-btn{ font-size:22px; font-weight:600; }
+  .pl-total{ font-size:15px; color:var(--text-dim); min-width:96px; text-align:center; }
+  .pl-total b{ font-size:30px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .pl-svg{ width:100%; height:auto; display:block; }
+  .pl-bar, .pl-sleeve{ fill:#9AA0A6; } .pl-collar{ fill:#6B7177; }
+  .pl-plate{ stroke:rgba(0,0,0,.25); stroke-width:1; }
+  .pl-side{ margin:2px 0 0; font-size:14px; text-align:center; }
+  .xa-rec-big{ font-size:15px; color:var(--text-dim); margin:2px 0 6px; } .xa-rec-big b{ font-size:30px; color:var(--text); }
+  .xa-maps{ margin:0 auto; max-width:360px; }
+  .xa-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--text-dim); margin:8px 0; }
+  .xa-legend span{ display:flex; align-items:center; gap:6px; }
+  .xa-msets{ display:grid; gap:8px; margin:6px 0 10px; }
+  .xa-mrow{ display:grid; grid-template-columns:78px 1fr 34px 52px; align-items:center; gap:8px; font-size:13px; }
+  .xa-mrow b{ text-align:right; font-variant-numeric:tabular-nums; }
+  .xa-mtrack{ position:relative; height:10px; border-radius:5px; background:var(--surface-2, rgba(127,127,127,.12)); overflow:hidden; }
+  .xa-mzone{ position:absolute; top:0; bottom:0; background:rgba(60,154,75,.18); }
+  .xa-mfill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:var(--c-orange); }
+  .xa-mrow.is-ok .xa-mfill{ background:var(--c-green); } .xa-mrow.is-high .xa-mfill{ background:var(--c-blue); }
+  .xa-list{ background:var(--surface); border-radius:var(--r-card,18px); box-shadow:var(--shadow); padding:2px 14px; margin-bottom:10px; }
+  .xa-item{ all:unset; box-sizing:border-box; width:100%; display:grid; grid-template-columns:1fr 64px 86px; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+  .xa-item:last-child{ border-bottom:0; } .xa-item:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .xa-item-name{ font-size:14px; font-weight:600; display:flex; flex-direction:column; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .xa-item-name em{ font-weight:400; }
+  .xa-item-val{ white-space:nowrap; display:flex; flex-direction:column; align-items:flex-end; font-variant-numeric:tabular-nums; }
+  .xa-item-val em{ font-style:normal; font-size:12px; font-weight:600; color:var(--text-faint); }
+  .xa-spark{ width:64px; height:22px; } .xa-spark path{ fill:none; stroke:var(--accent); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+
 </style>
 </head>
 <body>
@@ -4696,13 +4756,295 @@
     '</div>';
     return html;
   }
+  /* ---------- hareket analizi ----------
+     Tahmini 1RM: Epley (1985), w * (1 + tekrar/30). 10 tekrarın üstünde sapma büyür, 12'de kesiyoruz.
+     %1RM - tekrar tablosu: NSCA Essentials of Strength Training and Conditioning (4. baskı).
+     Haftalık set önerisi: Schoenfeld, Ogborn & Krieger 2017 (kas başına haftada 10+ set daha fazla gelişim). */
+  function fmtW(n){ var r = Math.round(num(n) * 100) / 100; if (Math.abs(r * 4 - Math.round(r * 4)) > 1e-6) r = Math.round(r * 10) / 10; return r.toLocaleString('tr-TR', { maximumFractionDigits:2 }); }
+  function e1rm(w, r){ w = num(w); r = num(r); if (!w || !r) return 0; if (r === 1) return w; return w * (1 + Math.min(r, 12) / 30); }
+  function plateRound(w, step){ step = step || 2.5; return Math.round(w / step) * step; }
+  function exEquip(name){ var g = guideFor(name); return g ? String(g.equipment || '') : ''; }
+  function exIsBarbell(name){ return /halter|smith|ez bar/i.test(exEquip(name)) || /bench press|squat|deadlift|barbell|halter/i.test(name); }
+  function exIncrement(name){ return /dambıl/i.test(exEquip(name)) ? 2 : 2.5; }
+  function exSessions(name){
+    return exerciseHistory(name).slice().reverse().map(function(h){
+      var s = { key:h.key, dateObj:h.dateObj, e1rm:0, best:null, top:0, vol:0, sets:h.sets.length, reps:0, maxReps:0 };
+      h.sets.forEach(function(st){
+        var e = e1rm(st.weight, st.reps), r = num(st.reps), w = num(st.weight);
+        if (e > s.e1rm){ s.e1rm = e; s.best = st; }
+        s.top = Math.max(s.top, w); s.vol += r * w; s.reps += r; s.maxReps = Math.max(s.maxReps, r);
+      });
+      return s;
+    });
+  }
+  function daysBetween(a, b){ return Math.round((dateFromKey(b) - dateFromKey(a)) / 86400000); }
+  function exerciseAnalysis(name){
+    var ss = exSessions(name);
+    if (!ss.length) return null;
+    var bw = ss.every(function(s){ return !s.top; });
+    var metric = function(s){ return bw ? s.maxReps : s.e1rm; };
+    var last = ss[ss.length - 1], todayK = todayKey();
+    var a = { sessions:ss, bw:bw, last:last, metric:metric };
+    // rekorlar
+    var bestM = null, heavy = null, vol = null;
+    ss.forEach(function(s){
+      if (!bestM || metric(s) > metric(bestM)) bestM = s;
+      if (!heavy || s.top > heavy.top) heavy = s;
+      if (!vol || s.vol > vol.vol) vol = s;
+    });
+    a.bestM = bestM; a.heavy = heavy; a.volBest = vol;
+    a.repPR = [];
+    var histAll = exerciseHistory(name);
+    if (!bw) [1, 3, 5, 8, 10, 12].forEach(function(r){
+      var best = null;
+      histAll.forEach(function(h){ h.sets.forEach(function(st){
+        if (num(st.reps) >= r && (!best || num(st.weight) > best.w)) best = { w:num(st.weight), reps:num(st.reps), key:h.key };
+      }); });
+      if (best && best.w > 0) a.repPR.push({ r:r, w:best.w, reps:best.reps, key:best.key });
+    });
+    a.repPR = a.repPR.filter(function(p, i, arr){ var n = arr[i+1]; return !(n && n.w === p.w && n.key === p.key && n.reps === p.reps); });
+    // seanstan beri rekor yok mu
+    var runMax = 0, lastPrIdx = 0;
+    ss.forEach(function(s, i){ if (metric(s) > runMax + 0.01){ runMax = metric(s); lastPrIdx = i; } });
+    a.sinceLastPR = ss.length - 1 - lastPrIdx;
+    a.daysSincePR = daysBetween(ss[lastPrIdx].key, last.key);
+    // eğilim: son 14 günün en iyisi, 4-8 hafta öncesinin en iyisiyle
+    var recent = ss.filter(function(s){ return daysBetween(s.key, last.key) <= 14; });
+    var base = ss.filter(function(s){ var d = daysBetween(s.key, last.key); return d >= 28 && d <= 56; });
+    if (!base.length && ss.length >= 3 && daysBetween(ss[0].key, last.key) >= 14) base = [ss[0]];
+    if (base.length){
+      var rM = Math.max.apply(null, recent.map(metric)), bM = Math.max.apply(null, base.map(metric));
+      a.trend = { now:rM, then:bM, pct: bM ? (rM - bM) / bM * 100 : 0, days: daysBetween(base[0].key, last.key) };
+    }
+    // sıklık ve haftalık set (son 28 gün)
+    var in28 = ss.filter(function(s){ return daysBetween(s.key, todayK) < 28; });
+    a.perWeek = in28.length / 4;
+    a.setsPerWeek = in28.reduce(function(t, s){ return t + s.sets; }, 0) / 4;
+    a.daysSinceLast = daysBetween(last.key, todayK);
+    // sonraki seans: çift ilerleme (önce tekrar, sonra ağırlık)
+    if (!bw && last.best){
+      var w = num(last.best.weight), r = num(last.best.reps), inc = exIncrement(name);
+      a.next = r >= 12 ? { w:w + inc, reps:8, why:'12 tekrara ulaştın; ağırlığı ' + fmtW(inc) + ' kg artır, 8 tekrardan yeniden başla.' }
+        : { w:w, reps:r + 1, why:'Aynı ağırlıkta bir tekrar fazlası. 12 tekrara ulaşınca ağırlığı artır.' };
+    } else if (bw){
+      a.next = { w:0, reps:last.maxReps + 1, why:'Bir tekrar fazlasını dene. 15 tekrarı rahat geçince ek ağırlık ya da daha zor bir varyasyon ekle.' };
+    }
+    return a;
+  }
+  function exInsights(name, a){
+    var out = [], u = a.bw ? ' tekrar' : ' kg';
+    if (a.trend){
+      var p = a.trend.pct, wk = Math.max(1, Math.round(a.trend.days / 7));
+      out.push({ title:a.bw ? 'Tekrar gelişimi' : 'Güç gelişimi', value:(p >= 0 ? '+' : '') + fmtW(p) + '%', tone: p > 1 ? 'good' : p < -3 ? 'warn' : 'info',
+        text:'Son ' + wk + ' haftada ' + (a.bw ? 'en iyi tekrarın ' : 'tahmini 1RM\'in ') + fmtW(a.trend.then) + u + ' → ' + fmtW(a.trend.now) + u + '. ' +
+          (p > 1 ? 'Düzenli ilerliyorsun.' : p < -3 ? 'Geriye gidiş var. Uyku, protein ve toplam kaloriyi kontrol et; yorgunluk birikmiş olabilir.' : 'Yerinde sayıyorsun; aşağıdaki öneriye bak.') });
+    } else {
+      out.push({ title:a.bw ? 'Tekrar gelişimi' : 'Güç gelişimi', value:'—', tone:'muted', text:'Eğilim için en az 2 haftaya yayılmış 3 seans gerekiyor. Kaydetmeye devam et.' });
+    }
+    if (a.sessions.length >= 4 && a.sinceLastPR >= 3 && a.daysSincePR >= 14){
+      out.push({ title:'Durağanlık', value:a.sinceLastPR + ' seans', tone:'warn',
+        text:a.daysSincePR + ' gündür rekor yok. Bir hafta ağırlığı %10 düşür (deload), sonra farklı bir tekrar aralığıyla (ör. 5×5 ya da 3×10) devam et. Alternatif bir hareket de işe yarar.' });
+    } else if (a.sinceLastPR === 0 && a.sessions.length > 1){
+      out.push({ title:'Son seans', value:'Rekor', tone:'good', text:'Son antrenmanda bu harekette en iyi performansını yaptın.' });
+    }
+    var f = a.perWeek;
+    out.push({ title:'Sıklık', value:fmtW(f) + ' / hafta', tone: f >= 1 && f <= 3 ? 'good' : f < 1 ? 'warn' : 'info',
+      text:'Son 4 haftada haftada ortalama ' + fmtW(a.setsPerWeek) + ' set. ' + (f < 1 ? 'Gelişim için bir hareketi haftada en az 1, tercihen 2 kez çalış.' : f > 3 ? 'Sık çalışıyorsun; toparlanmana dikkat et.' : 'Bir kası haftada 2 kez çalışmak gelişim için iyi bir aralık.') +
+        (a.daysSinceLast > 10 ? ' Son seans ' + a.daysSinceLast + ' gün önceydi.' : '') });
+    return out;
+  }
+  function plateList(total, bar){
+    var side = (total - bar) / 2, out = [], P = [25, 20, 15, 10, 5, 2.5, 1.25];
+    if (side <= 0) return out;
+    P.forEach(function(p){ while (side >= p - 0.001){ out.push(p); side -= p; } });
+    return out;
+  }
+  var PLATE_STYLE = { 25:['#D8342F',100,14], 20:['#2F6FD8',100,13], 15:['#E9B92E',88,12], 10:['#3C9A4B',76,11], 5:['#F1F1EE',58,9], 2.5:['#2B2B2B',46,8], 1.25:['#A9AEB4',38,7] };
+  function plateSvg(plates){
+    var W = 320, H = 120, cy = 60, x = 70;
+    var s = '<rect x="0" y="' + (cy - 4) + '" width="60" height="8" rx="2" class="pl-bar"/><rect x="58" y="' + (cy - 15) + '" width="10" height="30" rx="2" class="pl-collar"/>' +
+      '<rect x="68" y="' + (cy - 6) + '" width="' + (W - 72) + '" height="12" rx="3" class="pl-sleeve"/>';
+    plates.forEach(function(p){
+      var st = PLATE_STYLE[p], h = st[1], w = st[2];
+      s += '<rect x="' + x + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="3" fill="' + st[0] + '" class="pl-plate"/>';
+      x += w + 2;
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pl-svg" role="img" aria-label="Bir taraftaki plakalar: ' + (plates.length ? plates.map(fmt1).join(', ') + ' kg' : 'plaka yok') + '">' + s + '</svg>';
+  }
+  function plateCalcHtml(name, a){
+    var def = a && a.next && a.next.w ? a.next.w : (a ? a.last.top : 60);
+    var w = (ui.plate && ui.plate.name === name) ? ui.plate.w : Math.max(20, plateRound(def, 2.5));
+    var pl = plateList(w, 20);
+    var rest = Math.round(((w - 20) / 2 - pl.reduce(function(t, p){ return t + p; }, 0)) * 100) / 100;
+    return '<section class="chart-card xa-card"><div class="chart-head"><h3>Plaka hesabı</h3><span>20 kg bar</span></div>' +
+      '<div class="pl-ctrl"><button type="button" class="icon-btn" data-action="plate-step" data-name="' + esc(name) + '" data-w="' + w + '" data-d="-2.5" aria-label="2,5 kg azalt">−</button>' +
+        '<div class="pl-total"><b>' + fmtW(w) + '</b> kg</div>' +
+        '<button type="button" class="icon-btn" data-action="plate-step" data-name="' + esc(name) + '" data-w="' + w + '" data-d="2.5" aria-label="2,5 kg artır">+</button></div>' +
+      plateSvg(pl) +
+      '<p class="pl-side">' + (w <= 20 ? 'Sadece bar.' : 'Her tarafa: <b>' + pl.map(function(p){ return fmtW(p); }).join(' + ') + '</b> kg' + (rest > 0 ? ' (+' + fmtW(rest) + ' kg tam çıkmıyor)' : '')) + '</p>' +
+    '</section>';
+  }
+  function smallBars(vals, labels, unit, label){
+    var W = 320, H = 120, L = 4, R = 4, T = 10, B = 20, n = vals.length;
+    var max = Math.max.apply(null, vals.concat([1])), bw = (W - L - R) / n, inner = Math.min(24, bw - 8);
+    function Y(v){ return T + (1 - v / max) * (H - T - B); }
+    var bars = vals.map(function(v, i){
+      var x = L + bw * i + (bw - inner) / 2, y = Y(v), h = Math.max(0, H - B - y), tip = labels[i] + ': ' + Math.round(v).toLocaleString('tr-TR') + ' ' + unit;
+      return (h > 0 ? '<path d="M' + x.toFixed(1) + ' ' + (H - B) + 'V' + (y + Math.min(4, h)).toFixed(1) + 'q0 -4 4 -4h' + (inner - 8).toFixed(1) + 'q4 0 4 4V' + (H - B) + 'Z" class="wb-bar' + (i === n - 1 ? ' is-sel' : '') + '"/>' : '') +
+        '<text x="' + (L + bw * i + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" class="wb-axis" text-anchor="middle">' + esc(labels[i].split(' ')[0]) + '</text>' +
+        '<rect x="' + (L + bw * i).toFixed(1) + '" y="0" width="' + bw.toFixed(1) + '" height="' + H + '" class="wb-hit" data-tip="' + esc(tip) + '"><title>' + esc(tip) + '</title></rect>';
+    }).join('');
+    return '<div class="wbars" style="--wc:var(--accent)"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" class="wb-base"/>' + bars + '</svg><div class="wb-tip" aria-live="polite"></div></div>';
+  }
+  function weekStartOf(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+  function lastWeeks(n){ var out = [], s = weekStartOf(new Date()); for (var i = n - 1; i >= 0; i--){ var d = new Date(s); d.setDate(d.getDate() - 7 * i); out.push(d); } return out; }
+  function weekLabel(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3); }
+  function exerciseAnalysisHtml(name){
+    var a = exerciseAnalysis(name);
+    if (!a) return '';
+    var u = a.bw ? 'tekrar' : 'kg', html = '<div class="xa">';
+    var M = a.metric(a.last), prev = a.sessions.length > 1 ? a.metric(a.sessions[a.sessions.length - 2]) : null;
+    html += '<div class="xa-hero"><div class="xa-hero-lbl">' + (a.bw ? 'En iyi tekrar (son seans)' : 'Tahmini 1RM') + '</div>' +
+      '<div class="xa-hero-big">' + fmtW(M) + '<span>' + u + '</span></div>' +
+      (prev != null ? '<div class="xa-hero-delta ' + (M > prev ? 'is-up' : M < prev ? 'is-down' : '') + '">' + (M >= prev ? '+' : '') + fmtW(M - prev) + ' ' + u + ' önceki seansa göre</div>' : '') +
+      (!a.bw && a.last.best ? '<div class="xa-hero-sub">Son seansın en iyi seti ' + a.last.best.reps + ' × ' + fmtW(a.last.best.weight) + ' kg</div>' : '') +
+    '</div>';
+    html += '<div class="xa-stats">' +
+      (a.bw ? '' : '<div><span>En ağır</span><b>' + fmtW(a.heavy.top) + ' kg</b><em>' + dlabelShort(a.heavy.key) + '</em></div>') +
+      '<div><span>' + (a.bw ? 'En iyi' : 'En iyi 1RM') + '</span><b>' + fmtW(a.metric(a.bestM)) + ' ' + u + '</b><em>' + dlabelShort(a.bestM.key) + '</em></div>' +
+      (a.bw ? '' : '<div><span>En yüksek hacim</span><b>' + Math.round(a.volBest.vol).toLocaleString('tr-TR') + ' kg</b><em>' + dlabelShort(a.volBest.key) + '</em></div>') +
+      '<div><span>Seans</span><b>' + a.sessions.length + '</b><em>' + dlabelShort(a.sessions[0].key) + '\'dan beri</em></div>' +
+    '</div>';
+    if (a.sessions.length > 1){
+      html += '<section class="chart-card xa-card"><div class="chart-head"><h3>' + (a.bw ? 'En iyi tekrar' : 'Tahmini 1RM') + '</h3><span>' + u + '</span></div>' +
+        lineChart({ points:a.sessions.map(function(s){ return { date:s.key, v:Math.round(a.metric(s) * 10) / 10 }; }), unit:u, color:'var(--accent)', label:name + ' gelişim grafiği', minSpan:a.bw ? 1 : 2.5 }) + '</section>';
+    }
+    if (!a.bw){
+      var wks = lastWeeks(8), vols = wks.map(function(ws){ var we = new Date(ws); we.setDate(we.getDate() + 7);
+        return a.sessions.filter(function(s){ return s.dateObj >= ws && s.dateObj < we; }).reduce(function(t, s){ return t + s.vol; }, 0); });
+      if (vols.some(function(v){ return v > 0; })) html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Haftalık hacim</h3><span>set × tekrar × kg</span></div>' +
+        smallBars(vols, wks.map(weekLabel), 'kg', name + ' haftalık hacim') + '</section>';
+    }
+    html += '<div class="insight-grid xa-ins">' + exInsights(name, a).map(function(x){
+      return '<div class="insight is-' + x.tone + '"><div class="insight-top"><span class="insight-title">' + esc(x.title) + '</span><span class="insight-val">' + esc(x.value) + '</span></div><p>' + esc(x.text) + '</p></div>';
+    }).join('') + '</div>';
+    if (a.next){
+      html += '<div class="xa-next"><div class="xa-next-lbl">Sonraki seans hedefi</div><div class="xa-next-big">' + (a.bw ? a.next.reps + ' tekrar' : a.next.reps + ' × ' + fmtW(a.next.w) + ' kg') + '</div><p>' + esc(a.next.why) + '</p></div>';
+    }
+    if (a.repPR.length){
+      html += '<h3 class="ex-h">Tekrar rekorların</h3><div class="xa-table">' + a.repPR.map(function(p){
+        return '<div class="xa-tr"><span>' + p.r + (p.r === 1 ? ' tekrar' : '+ tekrar') + '</span><b>' + fmtW(p.w) + ' kg</b><em>' + (p.reps !== p.r ? p.reps + ' tekrar, ' : '') + dlabelShort(p.key) + '</em></div>';
+      }).join('') + '</div>';
+    }
+    if (!a.bw && a.bestM.e1rm){
+      var one = a.trend ? a.trend.now : a.last.e1rm;
+      var Z = [['Güç', '3–5 tekrar', 0.85, 0.93], ['Kas gelişimi', '6–12 tekrar', 0.70, 0.85], ['Dayanıklılık', '12–15+ tekrar', 0.60, 0.70]];
+      html += '<h3 class="ex-h">Çalışma ağırlıkların</h3><p class="hint xa-hint">Tahmini 1RM\'in ' + fmtW(one) + ' kg; ağırlıklar ' + fmtW(exIncrement(name)) + ' kg\'a yuvarlandı.</p><div class="xa-table">' + Z.map(function(z){
+        return '<div class="xa-tr"><span>' + z[0] + '<i>' + z[1] + '</i></span><b>' + fmtW(plateRound(one * z[2], exIncrement(name))) + '–' + fmtW(plateRound(one * z[3], exIncrement(name))) + ' kg</b><em>%' + Math.round(z[2] * 100) + '–' + Math.round(z[3] * 100) + '</em></div>';
+      }).join('') + '</div>';
+    }
+    if (!a.bw && exIsBarbell(name)) html += plateCalcHtml(name, a);
+    html += '<p class="hint xa-hint">1RM, Epley formülüyle en iyi setinden tahmin edilir; 10 tekrarın üstündeki setlerde daha az kesindir. Çalışma ağırlıkları NSCA %1RM tablosuna göre.</p>';
+    return html + '</div>';
+  }
+
+  /* ---------- antrenman analizi: toparlanma, haftalık set, güç ---------- */
+  function recoveryMap(){
+    var hl = { front:{}, back:{} }, t = todayKey(), any = false;
+    for (var i = 2; i >= 0; i--){
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var day = state.days[keyForDate(d)]; if (!day) continue;
+      (day.exercises || []).forEach(function(ex){
+        if (!(ex.sets || []).length) return;
+        var g = guideFor(ex.name); if (!g) return;
+        var m = muscleHighlights({ primary:g.primary, secondary:i <= 1 ? g.secondary : [] });
+        ['front','back'].forEach(function(side){ Object.keys(m[side]).forEach(function(slug){
+          if (m[side][slug] !== 'p' && i > 1) return;
+          var lvl = (i <= 1 && m[side][slug] === 'p') ? 'p' : 's';
+          if (hl[side][slug] !== 'p') hl[side][slug] = lvl; any = true;
+        }); });
+      });
+    }
+    var all = {}, tired = {};
+    ['front','back'].forEach(function(side){
+      var map = window.BODY_MAP && window.BODY_MAP[side]; if (!map) return;
+      Object.keys(map.parts).forEach(function(slug){ if (BM_SKIN[slug]) return; all[slug] = 1; if (hl[side][slug] === 'p') tired[slug] = 1; });
+    });
+    var total = Object.keys(all).length;
+    return { hl:hl, total:total, ready:total - Object.keys(tired).length, any:any };
+  }
+  var MUSCLE_GROUPS = ['Göğüs','Sırt','Omuz','Biceps','Triceps','Ön bacak','Arka bacak','Kalça','Baldır','Karın'];
+  function weeklyMuscleSets(days){
+    var out = {};
+    days.forEach(function(d){
+      var day = state.days[keyForDate(d)]; if (!day) return;
+      (day.exercises || []).forEach(function(ex){
+        var n = (ex.sets || []).length; if (!n) return;
+        var g = guideFor(ex.name); if (!g) return;
+        var seen = {};
+        (g.primary || []).forEach(function(m){ var s = shortMuscle(m); if (s && !seen[s]){ seen[s] = 1; out[s] = (out[s] || 0) + n; } });
+        (g.secondary || []).forEach(function(m){ var s = shortMuscle(m); if (s && !seen[s]){ seen[s] = 1; out[s] = (out[s] || 0) + n * 0.5; } });
+      });
+    });
+    return out;
+  }
+  function sparkSvg(vals){
+    if (vals.length < 2) return '';
+    var W = 64, H = 22, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo){ hi += 1; lo -= 1; }
+    var d = vals.map(function(v, i){ return (i ? 'L' : 'M') + (i / (vals.length - 1) * (W - 4) + 2).toFixed(1) + ' ' + (H - 2 - (v - lo) / (hi - lo) * (H - 4)).toFixed(1); }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="xa-spark" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  function renderWorkoutAnalysisModal(){
+    var html = '<div class="modal-overlay" data-action="close-wk-analysis"><div class="modal modal-tall" data-action="modal-noop" role="dialog" aria-modal="true">' +
+      '<div class="modal-head"><div><div class="modal-title">Antrenman analizi</div><div class="modal-sub">Toparlanma, haftalık set ve güç gelişimi</div></div>' +
+      '<button class="icon-btn" data-action="close-wk-analysis">' + icon('close') + '</button></div>';
+    // toparlanma
+    var rc = recoveryMap();
+    html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Toparlanma</h3><span>son 3 gün</span></div>' +
+      '<div class="xa-rec-big"><b>' + rc.ready + '</b> / ' + rc.total + ' kas hazır</div>' +
+      '<div class="ex-maps xa-maps"><div>' + renderBodyMapSvg('front', null, rc.hl.front) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, rc.hl.back) + '<span>Arka</span></div></div>' +
+      '<div class="xa-legend"><span><i class="ex-key is-primary"></i>Toparlanıyor (son 48 saatte ana kas)</span><span><i class="ex-key is-secondary"></i>Hafif yorgun</span></div>' +
+      '<p class="hint xa-hint">' + (rc.any ? 'Ağır çalışılan bir kas genelde 48–72 saatte toparlanır. Renkli kasları bugün tekrar ağır yüklemesen iyi olur.' : 'Son 3 günde set kaydı yok; bütün kaslar dinlenmiş.') + '</p></section>';
+    // haftalık set
+    var wkDays = []; for (var i = 6; i >= 0; i--){ var d = new Date(); d.setDate(d.getDate() - i); wkDays.push(d); }
+    var m28 = []; for (var j = 27; j >= 0; j--){ var d2 = new Date(); d2.setDate(d2.getDate() - j); m28.push(d2); }
+    var ws = weeklyMuscleSets(wkDays), w4 = weeklyMuscleSets(m28);
+    var maxS = Math.max.apply(null, MUSCLE_GROUPS.map(function(g){ return ws[g] || 0; }).concat([22]));
+    html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Kas başına haftalık set</h3><span>son 7 gün</span></div><div class="xa-msets">' +
+      MUSCLE_GROUPS.map(function(g){
+        var v = Math.round((ws[g] || 0) * 2) / 2, avg = (w4[g] || 0) / 4;
+        var st = v < 10 ? 'is-low' : v > 20 ? 'is-high' : 'is-ok';
+        return '<div class="xa-mrow ' + st + '"><span class="xa-mname">' + g + '</span><div class="xa-mtrack"><i class="xa-mzone" style="left:' + (10 / maxS * 100) + '%;width:' + (10 / maxS * 100) + '%"></i><i class="xa-mfill" style="width:' + Math.min(100, v / maxS * 100) + '%"></i></div><b>' + fmtW(v) + '</b><em>ort. ' + fmtW(avg) + '</em></div>';
+      }).join('') + '</div>' +
+      '<p class="hint xa-hint">Yeşil bant 10–20 set. Araştırmalar kas başına haftada 10 ve üstü setin daha fazla gelişim sağladığını gösteriyor (Schoenfeld, 2017). Ana kas 1 set, yardımcı kas yarım set sayılır.</p></section>';
+    // haftalık toplam hacim
+    var weeks = lastWeeks(8), tv = weeks.map(function(wst){ var tot = 0; for (var k = 0; k < 7; k++){ var dd = new Date(wst); dd.setDate(dd.getDate() + k); tot += dayWorkoutSummary(dd).volume || 0; } return tot; });
+    if (tv.some(function(v){ return v > 0; })) html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Haftalık toplam hacim</h3><span>kg</span></div>' + smallBars(tv, weeks.map(weekLabel), 'kg', 'Haftalık toplam hacim') + '</section>';
+    // güç gelişimi
+    var names = exerciseNamesForDays(m28.concat((function(){ var a = []; for (var q = 28; q < 56; q++){ var dq = new Date(); dq.setDate(dq.getDate() - q); a.push(dq); } return a; })()));
+    var rows = names.map(function(n){ var a = exerciseAnalysis(n); return a ? { n:n, a:a } : null; }).filter(Boolean)
+      .sort(function(x, y){ return y.a.sessions.length - x.a.sessions.length; });
+    html += '<h3 class="ex-h">Hareketlere göre gelişim</h3>';
+    if (!rows.length) html += '<div class="empty-state">Son 8 haftada set kaydı yok.</div>';
+    else html += '<div class="xa-list">' + rows.map(function(r){
+      var a = r.a, M = a.metric(a.last), p = a.trend ? a.trend.pct : null;
+      return '<button type="button" class="xa-item" data-action="open-exercise-history" data-name="' + esc(r.n) + '">' +
+        '<span class="xa-item-name">' + esc(r.n) + '<em>' + a.sessions.length + ' seans' + (a.sinceLastPR >= 3 && a.daysSincePR >= 14 ? ', durağan' : '') + '</em></span>' +
+        sparkSvg(a.sessions.slice(-8).map(a.metric)) +
+        '<span class="xa-item-val"><b>' + fmtW(M) + (a.bw ? ' tk' : ' kg') + '</b>' + (p != null ? '<em class="' + (p > 1 ? 'is-up' : p < -3 ? 'is-down' : '') + '">' + (p >= 0 ? '+' : '') + fmtW(p) + '%</em>' : '<em>yeni</em>') + '</span>' +
+      '</button>';
+    }).join('') + '</div><p class="hint xa-hint">Değer, ağırlıklı hareketlerde tahmini 1RM, vücut ağırlığıyla yapılanlarda en iyi tekrardır. Yüzde, son 2 haftanın en iyisinin 4–8 hafta öncesine göre değişimi.</p>';
+    html += '</div></div>';
+    return html;
+  }
   function renderExerciseHistoryModal(name){
     var hist = exerciseHistory(name);
     var histRegion = regionForExercise(name);
     var html = '<div class="modal-overlay" data-action="close-exercise-history"><div class="modal modal-tall" data-action="modal-noop" role="dialog" aria-modal="true">' +
       '<div class="modal-head"><div><div class="modal-title">' + esc(name) + '</div><div class="modal-sub">' + (function(){ var inf = exInfo(name); return inf ? esc((inf.tr ? inf.tr + ', ' : '') + (inf.sub || inf.group || '')) : (histRegion ? esc(histRegion) : 'Hareket'); })() + '</div></div>' +
       '<button class="icon-btn" data-action="close-exercise-history">' + icon('close') + '</button></div>' +
-      renderExerciseGuide(name);
+      renderExerciseGuide(name) + exerciseAnalysisHtml(name);
     if (!hist.length){
       html += '<div class="empty-state">Bu hareket için henüz set kaydı yok.</div>';
     } else {
@@ -5063,6 +5405,7 @@
         (ui.libraryOpen ? renderLibraryModal() : '') +
         (ui.altFor ? renderAlternativesModal() : '') +
         (ui.food ? renderFoodModal() : '') +
+        (ui.wkAnalysisOpen ? renderWorkoutAnalysisModal() : '') +
         (ui.exerciseHistoryName ? renderExerciseHistoryModal(ui.exerciseHistoryName) : '') +
         (ui.compareOpen ? renderCompareModal() : '') +
         (ui.focusOpen ? renderFocusModal() : '') +
@@ -6814,7 +7157,9 @@
 
   /* ---------- Antrenman içeriği ---------- */
   function renderWorkoutContent(){
-    var libBtn = '<button type="button" class="btn btn-ghost btn-block" style="margin-bottom:10px" data-action="open-library">' + icon('bodyMap') + ' Egzersizler</button>';
+    var rcq = recoveryMap();
+    var libBtn = '<div class="wk-top-btns"><button type="button" class="btn btn-ghost" data-action="open-library">' + icon('bodyMap') + ' Egzersizler</button>' +
+      '<button type="button" class="btn btn-ghost" data-action="open-wk-analysis">' + icon('pulse') + ' Analiz <span class="wk-top-sub">' + rcq.ready + '/' + rcq.total + ' kas hazır</span></button></div>';
     if (ui.period === 'month') return libBtn + renderWorkoutMonth();
     if (ui.period === 'week') return libBtn + renderWorkoutWeekList();
     return libBtn + renderWorkoutDayList();
@@ -8316,6 +8661,9 @@
       return;
     }
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
+    if (action === 'open-wk-analysis'){ ui.wkAnalysisOpen = true; renderAll(); return; }
+    if (action === 'close-wk-analysis'){ ui.wkAnalysisOpen = false; renderAll(); return; }
+    if (action === 'plate-step'){ ui.plate = { name:btn.getAttribute('data-name'), w:Math.max(20, Math.min(400, num(btn.getAttribute('data-w')) + num(btn.getAttribute('data-d')))) }; renderAll(); return; }
     if (action === 'close-exercise-history'){ ui.exerciseHistoryName = null; renderAll(); return; }
     if (action === 'open-library'){ ui.libraryOpen = true; ui.librarySearch = ''; renderAll(); return; }
     if (action === 'close-library'){ ui.libraryOpen = false; ui.libraryRegion = null; renderAll(); return; }
