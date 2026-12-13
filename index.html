@@ -2459,6 +2459,28 @@
   .ph-hint-row{ display:flex; gap:8px; margin-bottom:12px; }
   .ph-hint-row input{ flex:1; min-width:0; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:12px; padding:0 12px; font:inherit; font-size:14px; }
 
+  /* Apple Sağlık şeridi ve kurulum */
+  .hs{ margin:10px 0 2px; padding:11px 12px; border-radius:16px; background:var(--surface-2); }
+  .hs-src{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-faint); }
+  .hs-src svg{ width:12px; height:12px; color:#E5536A; }
+  .hs-chips{ display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:7px; }
+  .hs-chip{ display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--text-dim); }
+  .hs-chip svg{ width:14px; height:14px; color:var(--text-dim); }
+  .hs-chip b{ color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
+  .hs-chip em{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:8px; background:var(--surface); color:var(--text-faint); }
+  .hs-chip em.is-good{ color:var(--protein); } .hs-chip em.is-bad{ color:var(--push); }
+  .hs-hrv{ font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:.02em; color:var(--text-dim); border:1.3px solid currentColor; border-radius:5px; padding:0 3px; }
+  .hs-msg{ margin-top:8px; font-size:12.5px; line-height:1.4; color:var(--text-dim); }
+  .hs-msg.is-warn{ color:var(--push); }
+  .hl-lead{ font-size:13.5px; line-height:1.45; color:var(--text-dim); margin:0 0 10px; }
+  .hl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .hl-chips .chip{ flex-direction:row; align-items:center; }
+  .hl-chips .chip svg{ width:13px; height:13px; margin-right:3px; }
+  .hl-steps{ margin:0 0 10px; padding-left:20px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.45; }
+  .hl-steps i{ font-style:normal; color:var(--text-dim); }
+  .hl-tag{ display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:8px; background:var(--surface-2); margin-right:2px; }
+  .hl-url{ background:var(--surface-2); border-radius:12px; padding:9px 11px; font-size:11.5px; line-height:1.5; word-break:break-all; color:var(--text-dim); }
+
 </style>
 </head>
 <body>
@@ -2564,19 +2586,55 @@
     var k = (raw||'').toLowerCase();
     return HEALTH_CARDIO_TYPE_MAP[k] || 'diger';
   }
+  /* Kısayollar sayıyı bazen Türkçe biçimde gönderir: "8.412" (binlik) ya da "72,4" (ondalık) */
+  function healthNum(v, intLike){
+    if (v === null || v === undefined) return null;
+    var t = String(v).trim().replace(/\s+/g, '').replace(/[^0-9.,-]/g, '');
+    if (!t) return null;
+    if (intLike && /^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, '');
+    else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+    else t = t.replace(',', '.');
+    var n = parseFloat(t);
+    return isFinite(n) ? n : null;
+  }
+  /* Apple Sağlık / akıllı saat değerleri: makul aralık dışındakiler yok sayılır */
+  function healthExtraParams(params){
+    var g = function(k){ var v = params.get(k); return (v === null || v === '') ? null : v; };
+    var out = {}, n;
+    n = healthNum(g('uyku'));      if (n !== null){ if (n > 24) n = n / 60; if (n > 0 && n <= 16) out.sleepHours = Math.round(n * 10) / 10; }
+    n = healthNum(g('kilo'));      if (n !== null && n >= 25 && n <= 300) out.kg = Math.round(n * 10) / 10;
+    n = healthNum(g('yag'));       if (n !== null){ if (n > 0 && n < 1) n = n * 100; if (n >= 2 && n <= 70) out.fatPct = Math.round(n * 10) / 10; }
+    n = healthNum(g('nabiz'));     if (n !== null && n >= 25 && n <= 150) out.restingHr = Math.round(n);
+    n = healthNum(g('hrv'));       if (n !== null && n > 0 && n <= 300) out.hrv = Math.round(n);
+    n = healthNum(g('aktifKcal'), true); if (n !== null && n >= 0 && n <= 8000) out.activeKcal = Math.round(n);
+    return out;
+  }
+  function upsertWeightEntry(list, date, ex){
+    var t = list.filter(function(w){ return w && w.date === date; })[0];
+    if (!t){ t = { id:newId(), date:date }; list.push(t); }
+    if (ex.kg != null) t.kg = ex.kg;
+    if (ex.fatPct != null) t.fatPct = ex.fatPct;
+    if (t.kg == null){ var i = list.indexOf(t); list.splice(i, 1); return false; }
+    t.src = 'saglik';
+    return true;
+  }
   function applyHealthImportFromUrl(){
     var params;
     try { params = new URLSearchParams(location.search); } catch(e){ return; }
     var stepsParam = params.get('adim');
     var cTip = params.get('kardiyoTip'), cDk = params.get('kardiyoDk'), cKm = params.get('kardiyoKm'), cKcal = params.get('kardiyoKcal'), cId = params.get('kardiyoId');
-    if (!stepsParam && !(cTip && cDk)) return false;
+    var extra = healthExtraParams(params);
+    if (!stepsParam && !(cTip && cDk) && !Object.keys(extra).length) return false;
     var key = todayKey();
     var d = dayOf(key);
     var changed = false;
     if (stepsParam !== null && stepsParam !== ''){
-      var stepsNum = num(stepsParam, null);
+      var stepsNum = healthNum(stepsParam, true);
       if (stepsNum !== null && isFinite(stepsNum) && stepsNum >= 0){ d.steps = Math.round(stepsNum); changed = true; }
     }
+    ['sleepHours', 'restingHr', 'hrv', 'activeKcal'].forEach(function(k){ if (extra[k] != null){ d[k] = extra[k]; changed = true; } });
+    if (extra.kg != null && upsertWeightEntry(state.weightLog, key, extra)) changed = true;
+    if (changed) d.healthAt = new Date().toISOString();
     if (cTip && cDk){
       var durationMin = num(cDk, 0);
       var alreadyImported = cId && d.cardio.some(function(c){ return c.importId === cId; });
@@ -2590,7 +2648,7 @@
     }
     if (changed){
       scheduleSave();
-      ui.tab = 'cardio'; ui.period = 'day'; ui.dayDetailKind = 'cardio'; ui.dayDetailKey = key;
+      if (cTip && cDk){ ui.tab = 'cardio'; ui.period = 'day'; ui.dayDetailKind = 'cardio'; ui.dayDetailKey = key; }
       saveUiState();
     }
     try { history.replaceState(null, '', location.pathname + location.hash); } catch(e2){}
@@ -2642,9 +2700,10 @@
     if (!acctUid || !acctToken) return null;
     var stepsParam = params.get('adim');
     var cTip = params.get('kardiyoTip'), cDk = params.get('kardiyoDk');
-    if (!stepsParam && !(cTip && cDk)) return null;
+    var extra = healthExtraParams(params);
+    if (!stepsParam && !(cTip && cDk) && !Object.keys(extra).length) return null;
     return {
-      uid: acctUid, token: acctToken, adim: stepsParam,
+      uid: acctUid, token: acctToken, adim: stepsParam, extra: extra,
       kardiyoTip: cTip, kardiyoDk: cDk,
       kardiyoKm: params.get('kardiyoKm'), kardiyoKcal: params.get('kardiyoKcal'), kardiyoId: params.get('kardiyoId')
     };
@@ -2691,13 +2750,30 @@
       var summaryParts = [];
 
       if (p.adim !== null && p.adim !== ''){
-        var stepsNum = num(p.adim, null);
+        var stepsNum = healthNum(p.adim, true);
         if (stepsNum !== null && isFinite(stepsNum) && stepsNum >= 0){
           dayFields.steps = Math.round(stepsNum);
           fieldPaths.push('days.' + seg + '.steps');
           summaryParts.push(dayFields.steps.toLocaleString('tr-TR') + ' adım');
         }
       }
+      var ex = p.extra || {};
+      var EX_LBL = { sleepHours:function(v){ return v.toLocaleString('tr-TR') + ' sa uyku'; }, restingHr:function(v){ return v + ' dinlenik nabız'; },
+        hrv:function(v){ return 'HRV ' + v + ' ms'; }, activeKcal:function(v){ return v.toLocaleString('tr-TR') + ' aktif kcal'; } };
+      Object.keys(EX_LBL).forEach(function(k){
+        if (ex[k] == null) return;
+        dayFields[k] = ex[k]; fieldPaths.push('days.' + seg + '.' + k); summaryParts.push(EX_LBL[k](ex[k]));
+      });
+      var weightList = null;
+      if (ex.kg != null){
+        var wRes = await fetch(docUrl + '?mask.fieldPaths=weightLog', { headers:{ 'Authorization':'Bearer ' + idToken } });
+        if (!wRes.ok && wRes.status !== 404) throw new Error('Kilo kayıtları okunamadı.');
+        var wData = wRes.ok ? await wRes.json() : {};
+        weightList = (wData.fields && wData.fields.weightLog) ? (fsDecodeVal(wData.fields.weightLog) || []) : [];
+        if (upsertWeightEntry(weightList, key, ex)){ fieldPaths.push('weightLog'); summaryParts.push(ex.kg.toLocaleString('tr-TR') + ' kg'); }
+        else weightList = null;
+      }
+      if (Object.keys(dayFields).length){ dayFields.healthAt = new Date().toISOString(); fieldPaths.push('days.' + seg + '.healthAt'); }
 
       if (p.kardiyoTip && p.kardiyoDk){
         var durationMin = num(p.kardiyoDk, 0);
@@ -2731,11 +2807,15 @@
       if (!fieldPaths.length){
         renderAccountImportStatus('ok', 'Zaten güncel, eklenecek yeni bir şey yok.');
       } else {
-        var body = { fields: { days: { mapValue: { fields: {} } } } };
-        body.fields.days.mapValue.fields[key] = { mapValue: { fields: {} } };
-        Object.keys(dayFields).forEach(function(k){
-          body.fields.days.mapValue.fields[key].mapValue.fields[k] = fsEncodeVal(dayFields[k]);
-        });
+        var body = { fields: {} };
+        if (Object.keys(dayFields).length){
+          body.fields.days = { mapValue: { fields: {} } };
+          body.fields.days.mapValue.fields[key] = { mapValue: { fields: {} } };
+          Object.keys(dayFields).forEach(function(k){
+            body.fields.days.mapValue.fields[key].mapValue.fields[k] = fsEncodeVal(dayFields[k]);
+          });
+        }
+        if (weightList) body.fields.weightLog = fsEncodeVal(weightList);
         var maskQuery = fieldPaths.map(function(fp){ return 'updateMask.fieldPaths=' + encodeURIComponent(fp); }).join('&');
         var patchRes = await fetch(docUrl + '?' + maskQuery, {
           method:'PATCH',
@@ -4271,6 +4351,7 @@
       pause:'<rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor"/>',
       skip:'<path d="M5 5v14l9-7-9-7Z" fill="currentColor"/><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor"/>',
       swap:'<path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="currentColor"/>',
       sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7Z" fill="currentColor"/>',
       search:'<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
       edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -4492,6 +4573,9 @@
         routineDone: Array.isArray(day.routineDone) ? day.routineDone.filter(function(x){ return typeof x === 'string'; }) : [],
         mood: (typeof day.mood === 'number' && day.mood >= 1 && day.mood <= 5) ? day.mood : 0
       };
+      /* Apple Sağlık / saatten gelenler: sadece varsa tut */
+      ['restingHr', 'hrv', 'activeKcal'].forEach(function(hk){ if (typeof day[hk] === 'number' && day[hk] > 0) out.days[k][hk] = day[hk]; });
+      if (typeof day.healthAt === 'string') out.days[k].healthAt = day.healthAt;
     });
     return out;
   }
@@ -6877,6 +6961,85 @@
       });
     }); });
   }
+  /* ---------- Apple Sağlık / akıllı saat şeridi ----------
+     Dinlenik nabız ve HRV kişinin kendi 7 günlük ortalamasıyla karşılaştırılır; tek başına mutlak değer
+     anlamlı değil. HRV'nin ortalamanın belirgin altına inmesi ya da dinlenik nabzın ~5 atım üstüne çıkması
+     yorgunluk işareti sayılır (HRV ile yönlendirilen antrenman çalışmaları, ör. Plews ve ark. 2013). */
+  function healthBaseline(k, field){
+    var vals = [];
+    for (var i = 1; i <= 7; i++){ var dd = parseKey(k); dd.setDate(dd.getDate() - i); var x = state.days[keyForDate(dd)]; if (x && x[field]) vals.push(x[field]); }
+    return vals.length >= 4 ? vals.reduce(function(a, b){ return a + b; }, 0) / vals.length : null;
+  }
+  function healthStripHtml(k){
+    var d = state.days[k] || {};
+    if (!d.activeKcal && !d.restingHr && !d.hrv) return '';
+    var chips = [], warn = 0, good = 0;
+    var delta = function(v, base, unit, lowerIsGood){
+      if (base == null) return '';
+      var df = Math.round(v - base); if (!df) return '<em>ortalama</em>';
+      var better = lowerIsGood ? df < 0 : df > 0;
+      return '<em class="' + (better ? 'is-good' : 'is-bad') + '">' + (df > 0 ? '+' : '−') + Math.abs(df) + unit + '</em>';
+    };
+    if (d.activeKcal) chips.push('<span class="hs-chip">' + icon('flame') + '<b>' + d.activeKcal.toLocaleString('tr-TR') + '</b> aktif kcal</span>');
+    if (d.restingHr){
+      var rb = healthBaseline(k, 'restingHr');
+      if (rb != null && d.restingHr >= rb + 5) warn++; else if (rb != null && d.restingHr <= rb - 2) good++;
+      chips.push('<span class="hs-chip">' + icon('pulse') + '<b>' + d.restingHr + '</b> dinlenik nabız' + delta(d.restingHr, rb, '', true) + '</span>');
+    }
+    if (d.hrv){
+      var hb = healthBaseline(k, 'hrv');
+      if (hb != null && d.hrv <= hb * 0.88) warn++; else if (hb != null && d.hrv >= hb * 1.05) good++;
+      chips.push('<span class="hs-chip"><i class="hs-hrv">HRV</i><b>' + d.hrv + '</b> ms' + delta(d.hrv, hb, '', false) + '</span>');
+    }
+    var at = d.healthAt ? new Date(d.healthAt) : null;
+    var msg = warn ? 'Toparlanma göstergelerin kendi ortalamanın gerisinde. Bugün ağırlığı ya da seti biraz azaltmak mantıklı.'
+      : good ? 'Toparlanma göstergelerin ortalamanın üstünde; ağır antrenman için iyi bir gün.' : '';
+    return '<div class="hs">' +
+      '<div class="hs-top"><span class="hs-src">' + icon('heart') + 'Apple Sağlık' + (at ? ' · ' + pad2(at.getHours()) + ':' + pad2(at.getMinutes()) : '') + '</span></div>' +
+      '<div class="hs-chips">' + chips.join('') + '</div>' +
+      (msg ? '<div class="hs-msg' + (warn ? ' is-warn' : '') + '">' + msg + '</div>' : '') +
+    '</div>';
+  }
+
+  /* ---------- Ayarlar: Apple Sağlık ve saat bağlantısı (Kısayollar) ---------- */
+  var HEALTH_METRICS = [
+    { k:'adim', label:'Adım', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Adımlar</i>, Başlangıç Tarihi <i>bugün</i>. Ardından <b>İstatistikleri Hesapla</b>: <i>Toplam</i>.' },
+    { k:'aktifKcal', label:'Aktif enerji (saat)', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Aktif Enerji</i>, Başlangıç Tarihi <i>bugün</i>. Ardından <b>İstatistikleri Hesapla</b>: <i>Toplam</i>.' },
+    { k:'uyku', label:'Uyku', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Uyku Analizi</i>, Başlangıç Tarihi <i>son 1 gün</i>, Değer <i>Uykuda</i>. Ardından <b>İstatistikleri Hesapla</b>: <i>Toplam</i> (Süre). Dakika ya da saat gelmesi fark etmez.' },
+    { k:'nabiz', label:'Dinlenik nabız', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Dinlenik Kalp Atış Hızı</i>, Sırala <i>Başlangıç Tarihi, en yeni</i>, Sınır <i>1</i>.' },
+    { k:'hrv', label:'Kalp atış hızı değişkenliği (HRV)', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Kalp Atış Hızı Değişkenliği</i>, en yeni, Sınır <i>1</i>.' },
+    { k:'kilo', label:'Kilo (tartı)', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Ağırlık</i>, en yeni, Sınır <i>1</i>. Akıllı tartın Sağlık\'a yazıyorsa otomatik gelir.' },
+    { k:'yag', label:'Yağ oranı (tartı)', how:'<b>Sağlık Örneklerini Bul</b>: Tür <i>Vücut Yağ Yüzdesi</i>, en yeni, Sınır <i>1</i>.' }
+  ];
+  function renderHealthLinkSection(){
+    var sel = ui.hlSel || (ui.hlSel = { adim:1, aktifKcal:1, uyku:1, nabiz:1, hrv:1, kilo:1 });
+    var curUser = null;
+    try { if (typeof firebase !== 'undefined' && firebase.auth) curUser = firebase.auth().currentUser; } catch(e){}
+    var base = location.origin + location.pathname + '?hesap=' + (uid || 'UID') + '&anahtar=' + ((curUser && curUser.refreshToken) || 'ANAHTAR');
+    var picked = HEALTH_METRICS.filter(function(m){ return sel[m.k]; });
+    var tmpl = picked.map(function(m){ return '&' + m.k + '=[' + m.label.replace(/ \(.*\)/, '') + ']'; }).join('');
+    var ready = !!(curUser && uid);
+    return '<div class="section-title" style="margin-top:22px">Apple Sağlık ve akıllı saat</div>' +
+      '<div class="form hl">' +
+        '<p class="hl-lead">Saatinin (Apple Watch; ya da Garmin, Huawei, Samsung gibi Sağlık\'a yazan saatler) ve tartının verilerini iPhone\'daki <b>Kısayollar</b> ile her gün otomatik çekebilirsin. Ne gelsin?</p>' +
+        '<div class="hl-chips">' + HEALTH_METRICS.map(function(m){
+          return '<button type="button" class="chip' + (sel[m.k] ? ' is-active' : '') + '" data-action="hl-toggle" data-k="' + m.k + '" aria-pressed="' + !!sel[m.k] + '">' + (sel[m.k] ? icon('check') : '') + esc(m.label) + '</button>';
+        }).join('') + '</div>' +
+        '<ol class="hl-steps">' +
+          '<li>Kısayollar\'da <b>Otomasyon</b> → <b>Yeni Otomasyon</b> → <b>Günün Saati</b> (örn. 22:30), <b>Hemen Çalıştır</b>\'ı seç.</li>' +
+          picked.map(function(m){ return '<li><span class="hl-tag">' + esc(m.label) + '</span> ' + m.how + '</li>'; }).join('') +
+          '<li><b>URL</b> eylemi ekle: aşağıdaki adresi yapıştır, köşeli parantezli yerlere yukarıdaki sonuçları değişken olarak koy.</li>' +
+          '<li><b>URL\'leri Aç</b> eylemiyle bitir. Sabah ilk açılışta her şey yerinde olur.</li>' +
+        '</ol>' +
+        '<div class="hl-url"><code>' + esc(location.origin + location.pathname + '?hesap=…&anahtar=…' + tmpl) + '</code></div>' +
+        '<div class="steps-input-row" style="margin-top:8px">' +
+          '<input type="text" readonly id="hl-base" value="' + esc(ready ? base + tmpl.replace(/\[[^\]]*\]/g, '') : '') + '" placeholder="Önce internete bağlan">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-action="copy-field" data-target="hl-base"' + (ready ? '' : ' disabled') + '>Kopyala</button>' +
+        '</div>' +
+        '<div class="hint">Kopyalanan adreste hesap bilgilerin hazır; Kısayol\'da her <code>=</code> işaretinin arkasına ilgili değişkeni eklemen yeterli. Saatte bitirdiğin koşu ve bisiklet antrenmanları için ayrıca <b>Apple Watch Antrenmanı → Bittiğinde</b> otomasyonu kurup <code>kardiyoTip</code>, <code>kardiyoDk</code>, <code>kardiyoKm</code>, <code>kardiyoKcal</code> gönderebilirsin.</div>' +
+        '<div class="hint">Bu adres hesabına tam erişim sağlar, kimseyle paylaşma.</div>' +
+      '</div>';
+  }
   function renderTrackers(){
     var d = dayOf(todayKey()), s = state.settings;
     var sg = s.stepsGoalPerDay || 8000, wg = s.waterGoalMl || 2500, lg = s.sleepGoalHours || 8;
@@ -6893,7 +7056,7 @@
         tile('steps', '--steps', 'footprints', 'Adım', st ? st.toLocaleString('tr-TR') : '0', '', 'hedef ' + trkK(sg), sg ? st / sg * 100 : 0) +
         tile('water', '--carb', 'droplet', 'Su', wa ? (Math.round(wa / 100) / 10).toLocaleString('tr-TR') : '0', 'L', 'hedef ' + (wg / 1000).toLocaleString('tr-TR') + ' L', wg ? wa / wg * 100 : 0) +
         tile('sleep', '--sleep', 'moon', 'Uyku', sl ? sl.toLocaleString('tr-TR') : '–', sl ? 'sa' : '', 'hedef ' + lg + ' sa', lg ? sl / lg * 100 : 0) +
-      '</div><div class="trk-panel">';
+      '</div>' + healthStripHtml(todayKey()) + '<div class="trk-panel">';
     if (open === 'steps'){
       var kcal = st ? stepsCalories(st) : 0, km = stepsKm(st), left = Math.max(0, sg - st);
       html += '<div class="trk-head"><div><b>' + (st ? st.toLocaleString('tr-TR') + ' adım' : 'Bugün henüz adım yok') + '</b><span>' +
@@ -9016,6 +9179,7 @@
         '<button type="button" class="btn btn-primary btn-block" data-action="save-settings">Kaydet</button>' +
       '</div>' +
       renderAccountSyncSection() +
+      renderHealthLinkSection() +
       renderWidgetSection() +
       renderShortcutTokenSection() +
       '</div></div>';
@@ -9808,6 +9972,7 @@
       }
       return;
     }
+    if (action === 'hl-toggle'){ var hlK = btn.getAttribute('data-k'); ui.hlSel[hlK] = ui.hlSel[hlK] ? 0 : 1; renderAll(); return; }
     if (action === 'wg-copy-script' || action === 'wg-copy-link'){
       var wgP, wgBtn = btn, wgOrig = btn.textContent;
       if (action === 'wg-copy-link'){
