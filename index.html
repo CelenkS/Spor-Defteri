@@ -2224,6 +2224,109 @@
   .ch-pct{ font-size:12px; color:var(--text-faint); margin-top:6px; }
   @media (prefers-reduced-motion: reduce){ .ch-heart.is-on svg, .ch-ecg{ animation:none; } .ch-liq, .odo-col{ transition:none; } }
 
+  /* hava durumu */
+  .wxm-grid{ display:grid; gap:12px; margin:12px 0; }
+  @media (min-width:700px){ .wxm-grid{ grid-template-columns:1.3fr 1fr; } }
+  .wx{ position:relative; overflow:hidden; border-radius:var(--r-card,22px); padding:16px 18px 12px; color:#fff; box-shadow:var(--shadow); }
+  .wx-sky-sun{ background:linear-gradient(160deg,#4FA3F7 0%,#2C74D8 60%,#2563C2 100%); }
+  .wx-sky-partly{ background:linear-gradient(160deg,#6AA8E6 0%,#3F78C4 70%,#3567AE 100%); }
+  .wx-sky-night{ background:linear-gradient(160deg,#25305E 0%,#141B3C 70%,#0E1430 100%); }
+  .wx-sky-cloud, .wx-sky-fog{ background:linear-gradient(160deg,#8C9BB0 0%,#5F6E86 100%); }
+  .wx-sky-rain{ background:linear-gradient(160deg,#5D6E8A 0%,#3B4862 100%); }
+  .wx-sky-storm{ background:linear-gradient(160deg,#454B63 0%,#23263A 100%); }
+  .wx-sky-snow{ background:linear-gradient(160deg,#A9C2DD 0%,#6F8DB3 100%); }
+  .wx-head{ display:flex; justify-content:space-between; align-items:center; font-size:13px; opacity:.92; }
+  .wx-place{ display:flex; align-items:center; gap:6px; font-weight:500; } .wx-place svg{ width:14px; height:14px; }
+  .wx-now{ display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:10px; margin:6px 0 10px; }
+  .wx-temp{ font-size:64px; line-height:.9; font-weight:250; } .wx-temp sup{ font-size:28px; vertical-align:top; position:relative; top:4px; font-weight:300; }
+  .wx-meta{ display:flex; flex-direction:column; gap:2px; font-size:12.5px; opacity:.9; min-width:0; } .wx-meta b{ font-size:15px; font-weight:600; opacity:1; }
+  .wx-hours{ display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:2px; padding:10px 0 8px; border-top:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18); }
+  .wx-h{ display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; } .wx-h span{ opacity:.8; } .wx-h b{ font-weight:500; } .wx-h em{ font-style:normal; font-size:10px; color:#BFE3FF; min-height:12px; }
+  .wx-tips p{ margin:10px 0 0; font-size:13.5px; line-height:1.45; }
+  .wx-src{ font-size:10px; opacity:.6; text-align:right; margin-top:8px; }
+  .wx-top{ display:flex; align-items:center; gap:12px; }
+  .wx-intro{ display:flex; flex-direction:column; gap:3px; font-size:13px; opacity:.95; } .wx-intro b{ font-size:16px; }
+  .wx-edit{ margin-top:12px; display:grid; gap:8px; }
+  .wx-edit-row{ display:flex; gap:8px; }
+  .wx-edit input{ flex:1; min-width:0; height:44px; border-radius:12px; border:0; padding:0 12px; font-size:16px; font-family:inherit; background:rgba(255,255,255,.92); color:#1E2430; }
+  .wx-btn{ height:44px; padding:0 16px; border:0; border-radius:12px; background:rgba(255,255,255,.95); color:#1E2B45; font-weight:600; font-family:inherit; font-size:14px; cursor:pointer; }
+  .wx-link{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  .wx-link svg{ width:15px; height:15px; } .wx-link.is-small{ font-size:12.5px; }
+  .wx-link:focus-visible, .wx-btn:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .wx-results{ display:grid; gap:6px; }
+  .wx-res{ all:unset; cursor:pointer; background:rgba(255,255,255,.16); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; } .wx-res span{ font-size:12px; opacity:.8; }
+  .wx-msg{ margin:0; font-size:13px; } .wx-msg.is-err{ color:#FFE1D6; margin-top:8px; }
+  .chl .wx-btn{ background:var(--text); color:var(--surface); height:38px; }
+  .chl .wx-link{ color:var(--text-dim); }
+  /* animasyonlu hava simgeleri */
+  .wx-ic{ display:block; overflow:visible; }
+  .wx-ic-big{ width:72px; height:72px; } .wx-ic-md{ width:44px; height:44px; } .wx-ic-sm{ width:26px; height:26px; }
+  .wx-sun{ fill:#FFD34D; filter:drop-shadow(0 0 6px rgba(255,200,60,.8)); }
+  .wx-rays line{ stroke:#FFD34D; stroke-width:3; stroke-linecap:round; }
+  .wx-rays{ animation:wx-spin 18s linear infinite; }
+  @keyframes wx-spin{ to{ transform:rotate(360deg); } }
+  .wx-moon{ fill:#F4EBC8; filter:drop-shadow(0 0 6px rgba(255,240,200,.5)); }
+  .wx-star{ fill:#fff; animation:wx-tw 2.4s ease-in-out infinite; } .wx-star.s2{ animation-delay:.8s; } .wx-star.s3{ animation-delay:1.6s; }
+  @keyframes wx-tw{ 50%{ opacity:.2; } }
+  .wx-cloud{ fill:#F7F9FC; } .wx-cloud.is-dark{ fill:#C9D2DF; }
+  .wx-cloudg{ animation:wx-drift 6s ease-in-out infinite; }
+  @keyframes wx-drift{ 50%{ translate:3px 0; } }
+  .wx-drops line{ stroke:#9ED4FF; stroke-width:2.6; stroke-linecap:round; animation:wx-fall 1s linear infinite; }
+  .wx-drops .d2{ animation-delay:.33s; } .wx-drops .d3{ animation-delay:.66s; }
+  @keyframes wx-fall{ 0%{ transform:translateY(-4px); opacity:0; } 30%{ opacity:1; } 100%{ transform:translateY(8px); opacity:0; } }
+  .wx-flakes circle{ fill:#fff; animation:wx-fall 1.8s linear infinite; } .wx-flakes .d2{ animation-delay:.6s; } .wx-flakes .d3{ animation-delay:1.2s; }
+  .wx-bolt{ fill:#FFD84D; animation:wx-flash 2.6s steps(1) infinite; }
+  @keyframes wx-flash{ 0%,60%{ opacity:1; } 62%{ opacity:.15; } 66%{ opacity:1; } 70%{ opacity:.15; } 74%,100%{ opacity:1; } }
+  .wx-fog line{ stroke:#E8EDF3; stroke-width:3; stroke-linecap:round; animation:wx-drift 4s ease-in-out infinite; }
+  /* ruh hali */
+  .mood{ background:var(--surface); border-radius:var(--r-card,22px); box-shadow:var(--shadow); padding:16px; }
+  .mood-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .mood-head b{ font-size:15px; font-weight:600; } .mood-head span{ font-size:13px; color:var(--text-dim); }
+  .mood-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:12px 0 6px; }
+  .mood-opt{ border:0; border-radius:16px; height:62px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    background:linear-gradient(160deg,#5B7FB8,#344C7A); opacity:.55; transition:opacity .25s, transform .25s; }
+  .mood-opt:nth-child(1){ background:linear-gradient(160deg,#4A5068,#262A3D); } .mood-opt:nth-child(2){ background:linear-gradient(160deg,#5F708C,#3B4862); }
+  .mood-opt:nth-child(3){ background:linear-gradient(160deg,#8C9BB0,#5F6E86); } .mood-opt:nth-child(4){ background:linear-gradient(160deg,#6AA8E6,#3F78C4); } .mood-opt:nth-child(5){ background:linear-gradient(160deg,#4FA3F7,#2563C2); }
+  .mood-opt.is-on{ opacity:1; transform:translateY(-3px); box-shadow:0 8px 16px rgba(40,70,130,.3); }
+  .mood-opt:not(.is-on) .wx-ic *{ animation-play-state:paused; }
+  .mood-opt:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+  .mood-text{ margin:8px 0 0; font-size:13.5px; line-height:1.45; } .mood-text.is-faint{ color:var(--text-dim); }
+  .mood-week{ display:flex; justify-content:space-between; margin-top:12px; }
+  .mood-dot{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; color:var(--text-faint); } .mood-dot em{ font-style:normal; }
+  .mood-dot i{ width:12px; height:12px; border-radius:50%; background:var(--surface-2, rgba(127,127,127,.15)); }
+  .mood-dot.lv1 i{ background:#3A3F55; } .mood-dot.lv2 i{ background:#5F708C; } .mood-dot.lv3 i{ background:#9AA6B8; } .mood-dot.lv4 i{ background:#5E9BE0; } .mood-dot.lv5 i{ background:#F2B83B; }
+  /* meydan okumalar */
+  .chl{ display:grid; gap:10px; margin-bottom:12px; }
+  .chl-card{ position:relative; display:grid; grid-template-columns:62px 1fr; gap:12px; background:var(--surface); border-radius:var(--r-card,20px); box-shadow:var(--shadow); padding:14px; }
+  .chl-badge{ width:62px; height:62px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(160deg,#7C8CF0,#4E5BC4); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 12px rgba(78,91,196,.25); }
+  .chl-card.is-done .chl-badge{ background:linear-gradient(160deg,#F5C451,#D9901F); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 6px 12px rgba(217,144,31,.3); }
+  .chl-card.is-broken .chl-badge{ background:linear-gradient(160deg,#A3A8B3,#737985); }
+  .chl-badge b{ font-size:26px; line-height:1; } .chl-badge span{ font-size:11px; opacity:.9; }
+  .chl-main{ min-width:0; padding-right:22px; }
+  .chl-title{ display:flex; align-items:center; gap:6px; font-weight:600; font-size:15px; } .chl-title svg{ width:16px; height:16px; color:var(--text-dim); flex:none; }
+  .chl-diff{ display:flex; align-items:center; gap:3px; margin:4px 0 8px; font-size:12px; color:var(--text-dim); }
+  .chl-diff i{ width:7px; height:7px; border-radius:50%; background:var(--surface-2, rgba(127,127,127,.2)); } .chl-diff i.on{ background:#6C7AE0; } .chl-diff span{ margin-left:4px; }
+  .chl-bar{ height:7px; border-radius:4px; background:var(--surface-2, rgba(127,127,127,.16)); overflow:hidden; }
+  .chl-bar i{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#8E9BF5,#5562CF); transition:width .8s cubic-bezier(.2,.9,.25,1); }
+  .chl-card.is-done .chl-bar i{ background:linear-gradient(90deg,#F5C451,#D9901F); }
+  .chl-foot{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; margin-top:6px; font-size:12px; color:var(--text-dim); }
+  .chl-n{ font-weight:600; color:var(--text); font-variant-numeric:tabular-nums; }
+  .chl-st{ display:inline-flex; align-items:center; gap:4px; } .chl-st svg{ width:13px; height:13px; }
+  .chl-st.is-ok{ color:var(--c-green); } .chl-st.is-done{ color:#C47F12; font-weight:600; } .chl-st.is-broken{ color:var(--c-orange); }
+  .chl-acts{ display:flex; gap:14px; align-items:center; margin-top:10px; }
+  .chl-x{ position:absolute; top:10px; right:10px; border:0; background:none; color:var(--text-faint); width:28px; height:28px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .chl-x svg{ width:14px; height:14px; }
+  .chl-new{ border:1.5px dashed var(--border); background:none; border-radius:16px; height:48px; font-family:inherit; font-size:14px; font-weight:600; color:var(--text-dim); display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+  .chl-new svg{ width:16px; height:16px; }
+  .chl-avail{ display:grid; gap:6px; }
+  .chl-av{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:44px 1fr auto; gap:10px; align-items:center; background:var(--surface); border-radius:16px; box-shadow:var(--shadow); padding:10px 12px; }
+  .chl-av:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+  .chl-av-badge{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; background:linear-gradient(160deg,#7C8CF0,#4E5BC4); }
+  .chl-av-t{ display:flex; flex-direction:column; min-width:0; } .chl-av-t b{ font-size:14px; } .chl-av-t em{ font-style:normal; font-size:12px; color:var(--text-dim); }
+  .chl-av-go{ font-size:13px; font-weight:600; padding:7px 12px; border-radius:10px; background:var(--surface-2, rgba(127,127,127,.12)); }
+  .chl-empty{ margin:0; }
+  @media (prefers-reduced-motion: reduce){ .wx-ic *, .wx-cloudg{ animation:none !important; } }
+
 </style>
 </head>
 <body>
@@ -4077,6 +4180,7 @@
       routineGroups: normalizeRoutineGroups(s.routineGroups),
       routines: normalizeRoutines(s.routines),
       recipes: Array.isArray(s.recipes) ? s.recipes.filter(function(r){ return r && r.id && r.per; }) : [],
+      challenges: Array.isArray(s.challenges) ? s.challenges.filter(function(c){ return c && typeof c.id === 'string' && typeof c.start === 'string'; }) : [],
       days: {}
     };
     PLAN_TYPES.forEach(function(t){ if (!Array.isArray(out.exercisePlans[t])) out.exercisePlans[t] = []; });
@@ -4105,7 +4209,8 @@
         sleepHours: (typeof day.sleepHours === 'number' && day.sleepHours > 0) ? day.sleepHours : null,
         focusMin: (typeof day.focusMin === 'number' && day.focusMin > 0) ? day.focusMin : 0,
         skippedTasks: Array.isArray(day.skippedTasks) ? day.skippedTasks.filter(function(x){ return typeof x === 'string'; }) : [],
-        routineDone: Array.isArray(day.routineDone) ? day.routineDone.filter(function(x){ return typeof x === 'string'; }) : []
+        routineDone: Array.isArray(day.routineDone) ? day.routineDone.filter(function(x){ return typeof x === 'string'; }) : [],
+        mood: (typeof day.mood === 'number' && day.mood >= 1 && day.mood <= 5) ? day.mood : 0
       };
     });
     return out;
@@ -5978,16 +6083,210 @@
   }
 
   /* ---------- Ana Sayfa ---------- */
+  /* ---------- hava durumu (Open-Meteo, anahtarsız) ----------
+     Konum yalnızca telefonda saklanır; hava verisi için Open-Meteo'ya enlem/boylam gönderilir. */
+  var WX_KEY = 'spor-defteri-weather';
+  var wxState = { loading:false, error:null, data:null, results:null, searching:false };
+  try { wxState.data = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch(e){}
+  var WX_DESC = { 0:'Açık', 1:'Çoğunlukla açık', 2:'Parçalı bulutlu', 3:'Kapalı', 45:'Sisli', 48:'Kırağılı sis', 51:'Hafif çisenti', 53:'Çisenti', 55:'Yoğun çisenti', 56:'Dondurucu çisenti', 57:'Dondurucu çisenti',
+    61:'Hafif yağmur', 63:'Yağmurlu', 65:'Kuvvetli yağmur', 66:'Dondurucu yağmur', 67:'Dondurucu yağmur', 71:'Hafif kar', 73:'Karlı', 75:'Yoğun kar', 77:'Kar taneleri',
+    80:'Hafif sağanak', 81:'Sağanak', 82:'Şiddetli sağanak', 85:'Kar sağanağı', 86:'Yoğun kar sağanağı', 95:'Gök gürültülü fırtına', 96:'Dolulu fırtına', 99:'Dolulu fırtına' };
+  function wxKind(code, isDay){
+    code = num(code);
+    if (code >= 95) return 'storm';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if (code === 45 || code === 48) return 'fog';
+    if (code === 3) return 'cloud';
+    if (code === 1 || code === 2) return isDay ? 'partly' : 'partlyNight';
+    return isDay ? 'sun' : 'moon';
+  }
+  var WX_CLOUD = 'M20 48 H46 C52 48 56 44 56 38.5 C56 33 52 29 46.5 29 C45 22 39 17 32 17 C25 17 19.5 22 18.5 28.5 C13 29 9 33 9 38.5 C9 44 13.5 48 20 48 Z';
+  function wxIcon(kind, cls){
+    var sun = function(cx, cy, r){ var rays = ''; for (var i = 0; i < 8; i++){ var a = i * Math.PI / 4; rays += '<line x1="' + (cx + Math.cos(a) * (r + 4)).toFixed(1) + '" y1="' + (cy + Math.sin(a) * (r + 4)).toFixed(1) + '" x2="' + (cx + Math.cos(a) * (r + 9)).toFixed(1) + '" y2="' + (cy + Math.sin(a) * (r + 9)).toFixed(1) + '"/>'; }
+      return '<g class="wx-rays" style="transform-origin:' + cx + 'px ' + cy + 'px">' + rays + '</g><circle class="wx-sun" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'; };
+    var moon = function(cx, cy){ return '<path class="wx-moon" d="M' + (cx + 4) + ' ' + (cy - 15) + ' A16 16 0 1 0 ' + (cx + 15) + ' ' + (cy + 6) + ' A12.5 12.5 0 0 1 ' + (cx + 4) + ' ' + (cy - 15) + ' Z"/>'; };
+    var cloud = function(dark, x, y, s){ return '<g class="wx-cloudg" transform="translate(' + (x || 0) + ' ' + (y || 0) + ') scale(' + (s || 1) + ')"><path class="wx-cloud' + (dark ? ' is-dark' : '') + '" d="' + WX_CLOUD + '"/></g>'; };
+    var body = '';
+    if (kind === 'sun') body = sun(32, 32, 12);
+    else if (kind === 'moon') body = moon(30, 32) + '<circle class="wx-star s1" cx="48" cy="16" r="1.6"/><circle class="wx-star s2" cx="54" cy="30" r="1.1"/><circle class="wx-star s3" cx="44" cy="44" r="1.2"/>';
+    else if (kind === 'partly') body = sun(24, 22, 10) + cloud(false, 6, 8, .85);
+    else if (kind === 'partlyNight') body = '<g transform="translate(-6 -8) scale(.8)">' + moon(30, 32) + '</g>' + cloud(false, 6, 8, .85);
+    else if (kind === 'cloud') body = cloud(true, -6, -4, .7) + cloud(false, 2, 4, .9);
+    else if (kind === 'rain') body = cloud(true, 0, -6, 1) + '<g class="wx-drops"><line class="d1" x1="22" y1="46" x2="19" y2="54"/><line class="d2" x1="33" y1="46" x2="30" y2="54"/><line class="d3" x1="44" y1="46" x2="41" y2="54"/></g>';
+    else if (kind === 'storm') body = cloud(true, 0, -8, 1) + '<path class="wx-bolt" d="M34 38 L25 51 H32 L28 62 L41 46 H34 L38 38 Z"/>';
+    else if (kind === 'snow') body = cloud(false, 0, -6, 1) + '<g class="wx-flakes"><circle class="d1" cx="22" cy="50" r="2"/><circle class="d2" cx="33" cy="50" r="2"/><circle class="d3" cx="44" cy="50" r="2"/></g>';
+    else body = cloud(false, 0, -8, 1) + '<g class="wx-fog"><line x1="12" y1="48" x2="52" y2="48"/><line x1="8" y1="55" x2="44" y2="55"/></g>';
+    return '<svg viewBox="0 0 64 64" class="wx-ic ' + (cls || '') + '" aria-hidden="true">' + body + '</svg>';
+  }
+  function wxFetch(force){
+    var loc = state.settings.weatherLoc;
+    if (!loc || wxState.loading) return;
+    var d = wxState.data;
+    if (!force && d && d.lat === loc.lat && d.lon === loc.lon && Date.now() - d.at < 30 * 60000) return;
+    wxState.loading = true; wxState.error = null;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=2';
+    fetch(url).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){
+      wxState.data = { lat:loc.lat, lon:loc.lon, at:Date.now(), j:j };
+      try { localStorage.setItem(WX_KEY, JSON.stringify(wxState.data)); } catch(e){}
+    }).catch(function(){ wxState.error = 'Hava durumu alınamadı. İnternet bağlantını kontrol et.'; })
+      .then(function(){ wxState.loading = false; if (ui.tab === 'home') renderAll(); });
+  }
+  function wxSearch(q){
+    q = String(q || '').trim(); if (q.length < 2) return; ui.wxQuery = q;
+    wxState.searching = true; wxState.results = null; renderAll();
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=tr&name=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
+      wxState.results = (j.results || []).map(function(x){ return { lat:Math.round(x.latitude * 100) / 100, lon:Math.round(x.longitude * 100) / 100, name:x.name, sub:[x.admin1, x.country].filter(Boolean).join(', ') }; });
+    }).catch(function(){ wxState.results = []; }).then(function(){ wxState.searching = false; renderAll(); });
+  }
+  function wxUseLocation(){
+    if (!navigator.geolocation){ wxState.error = 'Bu cihaz konum vermiyor; şehir adını yaz.'; renderAll(); return; }
+    wxState.loading = true; renderAll();
+    navigator.geolocation.getCurrentPosition(function(p){
+      wxState.loading = false;
+      state.settings.weatherLoc = { lat:Math.round(p.coords.latitude * 100) / 100, lon:Math.round(p.coords.longitude * 100) / 100, name:'Bulunduğun konum' };
+      scheduleSave(); wxFetch(true); renderAll();
+    }, function(){ wxState.loading = false; wxState.error = 'Konum izni verilmedi. Şehir adını yazarak seçebilirsin.'; ui.wxEdit = true; renderAll(); }, { timeout:10000, maximumAge:3600000 });
+  }
+  function wxTips(cur, hours, daily){
+    var t = cur.temperature_2m, out = [], kind = wxKind(cur.weather_code, cur.is_day);
+    var rainSoon = hours.slice(0, 6).some(function(h){ return h.p >= 60; });
+    if (kind === 'rain' || kind === 'storm' || kind === 'snow' || rainSoon) out.push('Yağış var ya da bekleniyor: kardiyoyu içeride yap (bisiklet, eliptik, merdiven) ya da yağmurluk al.');
+    else if (t >= 30) out.push('Çok sıcak. Yürüyüşü sabah erken ya da akşam yap, bugün suyuna 500 ml ekle.');
+    else if (t <= 2) out.push('Soğuk. Dışarıda yürüyüp koşacaksan katmanlı giyin, ısınmayı 10 dakikaya çıkar.');
+    else if (cur.wind_speed_10m >= 35) out.push('Rüzgar sert (' + Math.round(cur.wind_speed_10m) + ' km/sa); dışarıda tempolu koşu yerine yürüyüş daha rahat olur.');
+    else {
+      var left = Math.max(0, stepsGoal() - stepsOf(todayKey()));
+      out.push('Yürüyüş için güzel hava.' + (left ? ' Adım hedefine ' + left.toLocaleString('tr-TR') + ' adım kaldı, yaklaşık ' + Math.round(left / 100) + ' dakika.' : ''));
+    }
+    if (cur.is_day && daily && daily.uv_index_max && daily.uv_index_max[0] >= 7) out.push('UV indeksi yüksek (' + Math.round(daily.uv_index_max[0]) + '). Öğle saatlerinde güneş kremi sür.');
+    return out;
+  }
+  function renderWeatherCard(){
+    var loc = state.settings.weatherLoc, html = '';
+    var editor = function(){
+      return '<div class="wx-edit"><div class="wx-edit-row"><input id="wx-city" type="text" placeholder="Şehir, örn. İstanbul" autocomplete="off" enterkeyhint="search" aria-label="Şehir adı" value="' + esc(ui.wxQuery || '') + '">' +
+        '<button type="button" class="wx-btn" data-action="wx-search">Ara</button></div>' +
+        '<button type="button" class="wx-link" data-action="wx-geo">' + icon('target') + ' Konumumu kullan</button>' +
+        (wxState.searching ? '<p class="wx-msg">Aranıyor…</p>' : '') +
+        (wxState.results ? (wxState.results.length ? '<div class="wx-results">' + wxState.results.map(function(r, i){ return '<button type="button" class="wx-res" data-action="wx-pick" data-i="' + i + '"><b>' + esc(r.name) + '</b><span>' + esc(r.sub) + '</span></button>'; }).join('') + '</div>' : '<p class="wx-msg">Sonuç bulunamadı.</p>') : '') +
+        (loc ? '<button type="button" class="wx-link" data-action="wx-edit-close">Vazgeç</button>' : '') + '</div>';
+    };
+    if (!loc || ui.wxEdit){
+      return '<section class="wx wx-sky-partly">' +
+        '<div class="wx-top"><div>' + wxIcon('partly', 'wx-ic-big') + '</div><div class="wx-intro"><b>Hava durumu</b><span>Konumunu seç, havaya göre antrenman ve su önerisi vereyim.</span></div></div>' +
+        (wxState.error ? '<p class="wx-msg is-err">' + esc(wxState.error) + '</p>' : '') + editor() + '</section>';
+    }
+    wxFetch(false);
+    var d = wxState.data && wxState.data.lat === loc.lat && wxState.data.lon === loc.lon ? wxState.data.j : null;
+    if (!d){
+      return '<section class="wx wx-sky-cloud"><div class="wx-top">' + wxIcon('cloud', 'wx-ic-big') + '<div class="wx-intro"><b>' + esc(loc.name) + '</b><span>' + (wxState.error ? esc(wxState.error) : 'Hava durumu alınıyor…') + '</span></div></div>' +
+        (wxState.error ? '<button type="button" class="wx-btn" data-action="wx-retry">Tekrar dene</button>' : '') + '</section>';
+    }
+    var cur = d.current, kind = wxKind(cur.weather_code, cur.is_day);
+    var nowIso = cur.time ? cur.time.slice(0, 13) : '', hrs = [], idx = 0;
+    for (var i = 0; i < d.hourly.time.length; i++){ if (d.hourly.time[i].slice(0, 13) >= nowIso){ idx = i; break; } }
+    for (var j2 = idx + 1; j2 < Math.min(d.hourly.time.length, idx + 9); j2++) hrs.push({ t:d.hourly.time[j2].slice(11, 13), temp:d.hourly.temperature_2m[j2], code:d.hourly.weather_code[j2], p:d.hourly.precipitation_probability ? d.hourly.precipitation_probability[j2] || 0 : 0, day:d.hourly.is_day ? d.hourly.is_day[j2] : 1 });
+    var sky = kind === 'moon' || kind === 'partlyNight' ? 'night' : kind === 'sun' ? 'sun' : kind === 'partly' ? 'partly' : kind;
+    var tips = wxTips(cur, hrs, d.daily);
+    html = '<section class="wx wx-sky-' + sky + '">' +
+      '<div class="wx-head"><span class="wx-place">' + icon('target') + esc(loc.name) + '</span><button type="button" class="wx-link is-small" data-action="wx-edit">Değiştir</button></div>' +
+      '<div class="wx-now">' + wxIcon(kind, 'wx-ic-big') +
+        '<div class="wx-temp dnum">' + Math.round(cur.temperature_2m) + '<sup>°</sup></div>' +
+        '<div class="wx-meta"><b>' + esc(WX_DESC[cur.weather_code] || '') + '</b><span>En yüksek ' + Math.round(d.daily.temperature_2m_max[0]) + '°, en düşük ' + Math.round(d.daily.temperature_2m_min[0]) + '°</span><span>Hissedilen ' + Math.round(cur.apparent_temperature) + '° · rüzgar ' + Math.round(cur.wind_speed_10m) + ' km/sa</span></div></div>' +
+      '<div class="wx-hours">' + hrs.map(function(h){ return '<div class="wx-h"><span>' + h.t + '</span>' + wxIcon(wxKind(h.code, h.day), 'wx-ic-sm') + '<b>' + Math.round(h.temp) + '°</b>' + (h.p >= 30 ? '<em>%' + h.p + '</em>' : '<em></em>') + '</div>'; }).join('') + '</div>' +
+      '<div class="wx-tips">' + tips.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      '<div class="wx-src">Veri: Open-Meteo</div>' +
+    '</section>';
+    return html;
+  }
+
+  /* ---------- bugün nasıl hissediyorsun ---------- */
+  var MOODS = [
+    { v:1, kind:'storm', label:'Fırtınalı', text:'Çok zor bir gün. Kendine yüklenme; 20 dakikalık yürüyüş bile moraline iyi gelir. Bu akşam erken uyumaya çalış.' },
+    { v:2, kind:'rain', label:'Yağmurlu', text:'Moralin düşük. Antrenmanı hafif tut, ilk setlerde kendini zorlama. Su ve öğünlerini aksatma.' },
+    { v:3, kind:'cloud', label:'Bulutlu', text:'İdare eder. Isınmaya başlayınca genelde enerji gelir; programına sadık kal.' },
+    { v:4, kind:'partly', label:'Parçalı güneşli', text:'İyisin. Bugün programını tam yapmak için güzel bir gün.' },
+    { v:5, kind:'sun', label:'Güneşli', text:'Enerjin yerinde. Bir harekette rekor denemek için iyi bir gün olabilir.' }
+  ];
+  function renderMoodCard(){
+    var k = todayKey(), d = dayOf(k), m = d.mood || 0, cur = MOODS.filter(function(x){ return x.v === m; })[0];
+    var week = []; for (var i = 6; i >= 0; i--){ var dt = new Date(); dt.setDate(dt.getDate() - i); var dd = state.days[keyForDate(dt)]; week.push({ d:dt, v:(dd && dd.mood) || 0 }); }
+    return '<section class="mood"><div class="mood-head"><b>Bugün nasıl hissediyorsun?</b>' + (cur ? '<span>' + esc(cur.label) + '</span>' : '') + '</div>' +
+      '<div class="mood-row" role="radiogroup" aria-label="Ruh hali">' + MOODS.map(function(x){
+        return '<button type="button" class="mood-opt' + (x.v === m ? ' is-on' : '') + '" role="radio" aria-checked="' + (x.v === m) + '" aria-label="' + esc(x.label) + '" data-action="set-mood" data-v="' + x.v + '">' + wxIcon(x.kind, 'wx-ic-md') + '</button>';
+      }).join('') + '</div>' +
+      (cur ? '<p class="mood-text">' + esc(cur.text) + '</p>' : '<p class="mood-text is-faint">Seçimini günlük kaydederim; zamanla antrenman ve uykuyla ilişkisini görürsün.</p>') +
+      '<div class="mood-week">' + week.map(function(w){ return '<span class="mood-dot lv' + w.v + '" title="' + w.d.getDate() + ' ' + MONTHS[w.d.getMonth()] + '"><i></i><em>' + WEEKDAYS_SHORT[w.d.getDay()].slice(0, 2) + '</em></span>'; }).join('') + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- meydan okumalar ---------- */
+  var CH_DEFS = [
+    { id:'water21', days:21, title:'21 gün su hedefi', diff:1, ic:'droplet', test:function(k, d){ return (d.water || 0) >= (state.settings.waterGoalMl || 2500); }, hint:'Her gün su hedefini tamamla.' },
+    { id:'sleep7', days:7, title:'7 gün 7+ saat uyku', diff:2, ic:'moon', test:function(k, d){ return (d.sleepHours || 0) >= 7; }, hint:'Her gece en az 7 saat uyu.' },
+    { id:'cardio7', days:7, title:'7 gün 20 dk kardiyo', diff:2, ic:'pulse', test:function(k){ return dayCardioTotals(k).durationMin >= 20; }, hint:'Her gün en az 20 dakika kardiyo.' },
+    { id:'protein14', days:14, title:'14 gün protein hedefi', diff:2, ic:'food', test:function(k){ return dayNutritionTotals(k).p >= num(state.settings.goalProtein) * 0.9; }, hint:'Protein hedefinin en az %90\'ına ulaş.' },
+    { id:'plan14', days:14, title:'14 gün programa sadık kal', diff:2, ic:'dumbbell', test:function(k){ var dt = parseKey(k), s2 = dayWorkoutSummary(dt); return s2.type === 'rest' || s2.done; }, hint:'Planlı antrenman günlerini kaçırma; dinlenme günleri sayılır.' },
+    { id:'steps10k', days:30, title:'30 gün 10.000 adım', diff:3, ic:'footprints', test:function(k, d){ return (d.steps || 0) >= 10000; }, hint:'Her gün en az 10.000 adım.' },
+    { id:'cal30', days:30, title:'30 gün kalori hedefinde', diff:3, ic:'flame', test:function(k){ var c = dayNutritionTotals(k).cal, g = num(state.settings.goalCalories); return c > 800 && Math.abs(c - g) <= g * 0.1; }, hint:'Kalori hedefinin ±%10 içinde kal.' }
+  ];
+  var CH_DIFF = ['', 'Kolay', 'Orta', 'Zor'];
+  function chProgress(ch){
+    var def = CH_DEFS.filter(function(x){ return x.id === ch.id; })[0]; if (!def) return null;
+    var start = parseKey(ch.start), today = todayKey(), n = 0, broken = null, todayOk = false;
+    for (var i = 0; i < def.days; i++){
+      var dt = new Date(start); dt.setDate(dt.getDate() + i); var k = keyForDate(dt);
+      if (k > today) break;
+      var ok = def.test(k, state.days[k] || {});
+      if (k === today){ todayOk = ok; if (ok) n++; break; }
+      if (!ok){ broken = dt; break; }
+      n++;
+    }
+    return { def:def, n:n, broken:broken, todayOk:todayOk, done:n >= def.days };
+  }
+  function renderChallenges(){
+    var list = state.challenges || [], html = '<h2 class="section-title">Meydan okumalar</h2>';
+    var active = list.map(function(c){ var p = chProgress(c); return p ? { c:c, p:p } : null; }).filter(Boolean);
+    html += '<div class="chl">';
+    active.forEach(function(a){
+      var p = a.p, def = p.def, pct = Math.round(p.n / def.days * 100);
+      var status = p.done ? '<span class="chl-st is-done">' + icon('trophy') + ' Tamamladın</span>'
+        : p.broken ? '<span class="chl-st is-broken">' + p.broken.getDate() + ' ' + MONTHS[p.broken.getMonth()] + '\'da seri bozuldu</span>'
+        : p.todayOk ? '<span class="chl-st is-ok">' + icon('check') + ' Bugün tamam</span>' : '<span class="chl-st">Bugün: ' + esc(def.hint) + '</span>';
+      html += '<div class="chl-card' + (p.done ? ' is-done' : p.broken ? ' is-broken' : '') + '">' +
+        '<div class="chl-badge"><b class="dnum">' + def.days + '</b><span>gün</span></div>' +
+        '<div class="chl-main"><div class="chl-title">' + icon(def.ic) + esc(def.title) + '</div>' +
+          '<div class="chl-diff"><i class="' + (def.diff >= 1 ? 'on' : '') + '"></i><i class="' + (def.diff >= 2 ? 'on' : '') + '"></i><i class="' + (def.diff >= 3 ? 'on' : '') + '"></i><span>' + CH_DIFF[def.diff] + '</span></div>' +
+          '<div class="chl-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="chl-foot"><span class="chl-n">' + p.n + ' / ' + def.days + ' gün</span>' + status + '</div>' +
+          (p.broken || p.done ? '<div class="chl-acts">' + (p.broken ? '<button type="button" class="wx-btn" data-action="ch-restart" data-id="' + def.id + '">Yeniden başla</button>' : '') + '<button type="button" class="wx-link" data-action="ch-remove" data-id="' + def.id + '">Kaldır</button></div>' : '<button type="button" class="chl-x" data-action="ch-remove" data-id="' + def.id + '" aria-label="' + esc(def.title) + ' meydan okumasını bırak">' + icon('close') + '</button>') +
+        '</div></div>';
+    });
+    var avail = CH_DEFS.filter(function(d2){ return !list.some(function(c){ return c.id === d2.id; }); });
+    if (!active.length) html += '<p class="hint chl-empty">Kısa bir hedef seç; kayıtlarına göre her gün kendiliğinden işaretlenir.</p>';
+    if (avail.length){
+      html += '<button type="button" class="chl-new" data-action="ch-toggle" aria-expanded="' + !!ui.chOpen + '">' + icon('plus') + ' Yeni meydan okuma</button>';
+      if (ui.chOpen) html += '<div class="chl-avail">' + avail.map(function(d2){
+        return '<button type="button" class="chl-av" data-action="ch-start" data-id="' + d2.id + '"><span class="chl-av-badge dnum">' + d2.days + '</span><span class="chl-av-t"><b>' + esc(d2.title) + '</b><em>' + CH_DIFF[d2.diff] + ' · ' + esc(d2.hint) + '</em></span><span class="chl-av-go">Başla</span></button>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
   function renderHomeContent(){
     var key = homeDayKey();
     var comp = dayCompletion(key);
     var html = renderDayHero(key, comp);
+    html += '<div class="wxm-grid">' + renderWeatherCard() + renderMoodCard() + '</div>';
     html += renderWeekRings(key);
     html += '<div class="cat-grid">' + comp.cats.map(renderCategoryPanel).join('') + '</div>';
     if (key !== todayKey()){
       html += '<p class="hint home-past-hint">Su, adım ve uyku kartları her zaman bugünü gösterir. Geçmiş bir günü düzeltmek için ilgili sekmeye git.</p>';
     }
     html += renderTrackers();
+    html += renderChallenges();
 
     var today = new Date();
     var scopeDays = [today];
@@ -8757,6 +9056,7 @@
     var cres = document.getElementById('calc-res'); if (cres) cres.innerHTML = calcResultHtml();
   });
   document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target && e.target.id === 'wx-city'){ e.preventDefault(); wxSearch(e.target.value); return; }
     if (e.key !== 'Escape') return;
     var overlays = document.querySelectorAll('.modal-overlay');
     var top = overlays[overlays.length - 1];
@@ -8984,6 +9284,16 @@
       return;
     }
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
+    if (action === 'wx-search'){ var wci = document.getElementById('wx-city'); wxSearch(wci && wci.value); return; }
+    if (action === 'wx-geo'){ wxUseLocation(); return; }
+    if (action === 'wx-pick'){ var wr = (wxState.results || [])[num(btn.getAttribute('data-i'))]; if (wr){ state.settings.weatherLoc = { lat:wr.lat, lon:wr.lon, name:wr.name }; wxState.results = null; wxState.error = null; ui.wxEdit = false; scheduleSave(); wxFetch(true); renderAll(); } return; }
+    if (action === 'wx-edit'){ ui.wxEdit = true; wxState.results = null; renderAll(); return; }
+    if (action === 'wx-edit-close'){ ui.wxEdit = false; renderAll(); return; }
+    if (action === 'wx-retry'){ wxFetch(true); renderAll(); return; }
+    if (action === 'set-mood'){ var md0 = dayOf(todayKey()), mv0 = num(btn.getAttribute('data-v')); md0.mood = md0.mood === mv0 ? 0 : mv0; scheduleSave(); renderAll(); return; }
+    if (action === 'ch-toggle'){ ui.chOpen = !ui.chOpen; renderAll(); return; }
+    if (action === 'ch-start' || action === 'ch-restart'){ var cid = btn.getAttribute('data-id'); state.challenges = (state.challenges || []).filter(function(c){ return c.id !== cid; }); state.challenges.push({ id:cid, start:todayKey() }); ui.chOpen = false; scheduleSave(); renderAll(); return; }
+    if (action === 'ch-remove'){ var cid2 = btn.getAttribute('data-id'), snapC = JSON.stringify(state.challenges || []); state.challenges = (state.challenges || []).filter(function(c){ return c.id !== cid2; }); scheduleSave(); renderAll(); showUndoToast('Meydan okuma kaldırıldı', function(){ state.challenges = JSON.parse(snapC); scheduleSave(); renderAll(); }); return; }
     if (action === 'open-wk-analysis'){ ui.wkAnalysisOpen = true; renderAll(); return; }
     if (action === 'close-wk-analysis'){ ui.wkAnalysisOpen = false; renderAll(); return; }
     if (action === 'plate-step'){ ui.plate = { name:btn.getAttribute('data-name'), w:Math.max(num(btn.getAttribute('data-min')), Math.min(400, num(btn.getAttribute('data-w')) + num(btn.getAttribute('data-d')))) }; renderAll(); return; }
