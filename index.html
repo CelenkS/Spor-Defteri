@@ -1008,6 +1008,19 @@
   .cat-label{ flex:1; min-width:0; overflow-wrap:anywhere; }
   .cat-meta{ font-size:12.5px; color:var(--text-faint); flex:none; }
   .home-past-hint{ margin:14px 4px 0; font-size:13px; }
+  /* ana sayfa ince ayar (Aralık 2026): tutarlı boşluk, daha sıkı kartlar */
+  .tab-home .wxm-grid{ margin:14px 0 0; }
+  .tab-home .week-nav{ margin:24px 2px 10px; }
+  .tab-home .cat-grid{ margin-top:12px; }
+  .day-hero-legend{ grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:18px; max-width:none; }
+  .cat-panel{ padding:16px 18px 8px; }
+  .cat-pct{ display:inline-flex; align-items:center; gap:5px; }
+  .cat-pct svg{ width:15px; height:15px; color:var(--cat); }
+  .cat-count{ margin:7px 0 4px; }
+  .cat-item{ padding:9px 2px; }
+  .cat-panel.is-complete .cat-bar{ background:var(--cat); }
+  .cat-empty{ padding:10px 2px 12px; font-size:13.5px; color:var(--text-faint); }
+  @media (min-width:600px) and (max-width:899px){ .tab-home .cat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
 
   .tracker-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 12px; }
   .tracker-grid > div{ min-width:0; }
@@ -1044,19 +1057,26 @@
   @media (min-width: 900px){
     .app-shell.tab-home{ max-width:1120px; }
     .app-shell.tab-home .content{ padding:4px 28px 32px; }
-    .tab-home .day-hero{ display:grid; grid-template-columns:1.1fr auto 1fr; align-items:center; gap:28px; padding:28px 32px; }
+    .tab-home .day-hero{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr); grid-template-areas:'title stack body' 'actions stack body'; align-items:center; gap:18px 36px; padding:26px 32px; }
+    .tab-home .day-hero-title{ grid-area:title; align-self:end; }
+    .tab-home .day-stack{ grid-area:stack; }
+    .tab-home .day-hero-body{ grid-area:body; }
+    .tab-home .day-hero-actions{ grid-area:actions; align-self:start; }
+    .tab-home .day-hero-name{ font-size:46px; }
     .tab-home .day-hero-head{ display:contents; }
     .tab-home .day-stack{ width:150px; }
     .tab-home .day-stack-stone{ height:24px; }
     .tab-home .day-stack-stone:last-child{ height:30px; }
     .tab-home .day-hero-body{ margin:0; flex-direction:column; align-items:stretch; }
     .tab-home .day-hero-legend{ max-width:none; }
-    .tab-home .day-hero-actions{ grid-column:1 / -1; margin-top:0; }
-    .tab-home .cat-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:start; }
+    .tab-home .day-hero-actions{ margin-top:0; }
+    .tab-home .day-hero-legend{ margin-top:14px; row-gap:7px; }
+    .tab-home .cat-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:stretch; gap:14px; }
     .tab-home .tracker-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:start; }
     .tab-home .tracker-grid:last-child{ grid-template-columns:repeat(2, minmax(0,1fr)); }
     .tab-home .ring-week{ gap:10px; }
   }
+  @media (min-width:1500px){ .app-shell.tab-home{ max-width:1240px; } }
 
   /* ========== hareket sayfası ========== */
   .modal-tall{ max-height:92vh; }
@@ -2275,36 +2295,175 @@
   @media (prefers-reduced-motion: reduce){ .ch-heart.is-on svg, .ch-ecg{ animation:none; } .ch-liq, .odo-col{ transition:none; } }
 
   /* hava durumu */
+  /* ---------- hava durumu kartı (Aralık 2026 yenileme) ---------- */
   .wxm-grid{ display:grid; gap:12px; margin:12px 0; }
-  .wx{ position:relative; overflow:hidden; border-radius:var(--r-card,22px); padding:16px 18px 12px; color:#fff; box-shadow:var(--shadow); }
-  .wx-sky-sun{ background:linear-gradient(160deg,#4FA3F7 0%,#2C74D8 60%,#2563C2 100%); }
-  .wx-sky-partly{ background:linear-gradient(160deg,#6AA8E6 0%,#3F78C4 70%,#3567AE 100%); }
-  .wx-sky-night{ background:linear-gradient(160deg,#25305E 0%,#141B3C 70%,#0E1430 100%); }
-  .wx-sky-cloud, .wx-sky-fog{ background:linear-gradient(160deg,#8C9BB0 0%,#5F6E86 100%); }
-  .wx-sky-rain{ background:linear-gradient(160deg,#5D6E8A 0%,#3B4862 100%); }
-  .wx-sky-storm{ background:linear-gradient(160deg,#454B63 0%,#23263A 100%); }
-  .wx-sky-snow{ background:linear-gradient(160deg,#A9C2DD 0%,#6F8DB3 100%); }
-  .wx-head{ display:flex; justify-content:space-between; align-items:center; font-size:13px; opacity:.92; }
-  .wx-place{ display:flex; align-items:center; gap:6px; font-weight:500; } .wx-place svg{ width:14px; height:14px; }
-  .wx-now{ display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:10px; margin:6px 0 10px; }
-  .wx-temp{ font-size:64px; line-height:.9; font-weight:250; } .wx-temp sup{ font-size:28px; vertical-align:top; position:relative; top:4px; font-weight:300; }
-  .wx-meta{ display:flex; flex-direction:column; gap:2px; font-size:12.5px; opacity:.9; min-width:0; } .wx-meta b{ font-size:15px; font-weight:600; opacity:1; }
-  .wx-hours{ display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:2px; padding:10px 0 8px; border-top:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18); }
-  .wx-h{ display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; } .wx-h span{ opacity:.8; } .wx-h b{ font-weight:500; } .wx-h em{ font-style:normal; font-size:10px; color:#BFE3FF; min-height:12px; }
-  .wx-tips p{ margin:10px 0 0; font-size:13.5px; line-height:1.45; }
-  .wx-src{ font-size:10px; opacity:.6; text-align:right; margin-top:8px; }
-  .wx-top{ display:flex; align-items:center; gap:12px; }
-  .wx-intro{ display:flex; flex-direction:column; gap:3px; font-size:13px; opacity:.95; } .wx-intro b{ font-size:16px; }
-  .wx-edit{ margin-top:12px; display:grid; gap:8px; }
-  .wx-edit-row{ display:flex; gap:8px; }
-  .wx-edit input{ flex:1; min-width:0; height:44px; border-radius:12px; border:0; padding:0 12px; font-size:16px; font-family:inherit; background:rgba(255,255,255,.92); color:#1E2430; }
+  .wx{ --wx-panel:rgba(12,22,40,.16); --wx-line:rgba(255,255,255,.16); --wx-dim:rgba(255,255,255,.78);
+    position:relative; isolation:isolate; overflow:hidden; container-type:inline-size; border-radius:var(--r-card,18px);
+    padding:16px 18px 14px; color:#fff; box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.14); text-shadow:0 1px 1px rgba(10,20,40,.12); }
+  .wx > *{ position:relative; z-index:1; }
+  .wx-fx{ position:absolute !important; inset:0; z-index:0 !important; pointer-events:none; }
+  /* gökyüzü: duruma ve gündüz/geceye göre sakin degrade */
+  .wx-sky-sun{ background:radial-gradient(120% 90% at 92% -10%, rgba(255,214,150,.42), transparent 55%), linear-gradient(165deg,#4A80B8 0%,#3D71A8 55%,#36659A 100%); }
+  .wx-sky-partly{ background:radial-gradient(110% 80% at 90% -10%, rgba(255,222,170,.26), transparent 55%), linear-gradient(165deg,#5579A0 0%,#4A6C93 60%,#425F84 100%); }
+  .wx-sky-cloud{ background:linear-gradient(165deg,#6E7884 0%,#5F6975 60%,#56606B 100%); }
+  .wx-sky-fog{ background:linear-gradient(170deg,#7A7E86 0%,#686D75 60%,#5E636B 100%); }
+  .wx-sky-rain{ background:linear-gradient(165deg,#536276 0%,#44526A 60%,#3B475B 100%); }
+  .wx-sky-storm{ background:radial-gradient(90% 70% at 20% -10%, rgba(160,150,210,.22), transparent 60%), linear-gradient(165deg,#3D4256 0%,#2E3245 60%,#262938 100%); }
+  .wx-sky-snow{ background:linear-gradient(165deg,#6F87A3 0%,#617996 60%,#566D89 100%); }
+  .wx-sky-night{ background:radial-gradient(90% 70% at 85% -5%, rgba(140,160,230,.22), transparent 60%), linear-gradient(170deg,#1A2240 0%,#222B4C 55%,#2B355A 100%); }
+  .wx.is-night:not(.wx-sky-night)::before{ content:''; position:absolute; inset:0; z-index:0; background:linear-gradient(170deg,rgba(10,14,34,.42),rgba(10,14,34,.28)); }
+  :root[data-theme="dark"] .wx::after{ content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:rgba(8,8,10,.2); }
+  :root[data-theme="dark"] .wx{ box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.06); }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme]) .wx::after{ content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:rgba(8,8,10,.2); }
+    :root:not([data-theme]) .wx{ box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.06); }
+  }
+  /* arka plan efektleri: yıldız, yağmur çizgileri, sis */
+  .wx-fx-stars{ background-image:radial-gradient(1.2px 1.2px at 12% 22%, rgba(255,255,255,.8), transparent 60%), radial-gradient(1px 1px at 28% 64%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1.4px 1.4px at 46% 14%, rgba(255,255,255,.7), transparent 60%), radial-gradient(1px 1px at 63% 42%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1.3px 1.3px at 78% 18%, rgba(255,255,255,.75), transparent 60%), radial-gradient(1px 1px at 88% 58%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 6% 82%, rgba(255,255,255,.45), transparent 60%), radial-gradient(1.2px 1.2px at 56% 86%, rgba(255,255,255,.4), transparent 60%);
+    animation:wx-tw 5s ease-in-out infinite; }
+  .wx-fx-rain{ background-image:repeating-linear-gradient(105deg, transparent 0 22px, rgba(255,255,255,.07) 22px 23px, transparent 23px 46px); background-size:200px 200px; animation:wx-rain 1.2s linear infinite; }
+  @keyframes wx-rain{ to{ background-position:-40px 200px; } }
+  .wx-fx-fog{ background:linear-gradient(180deg, transparent 30%, rgba(255,255,255,.08) 55%, transparent 70%, rgba(255,255,255,.06) 85%, transparent); }
+  .wx-fx-snow{ background-image:radial-gradient(1.6px 1.6px at 10% 20%, rgba(255,255,255,.7), transparent 60%), radial-gradient(1.6px 1.6px at 35% 60%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.6px 1.6px at 60% 30%, rgba(255,255,255,.6), transparent 60%), radial-gradient(1.6px 1.6px at 85% 70%, rgba(255,255,255,.6), transparent 60%); background-size:180px 180px; animation:wx-snow 9s linear infinite; }
+  @keyframes wx-snow{ to{ background-position:30px 180px; } }
+
+  .wx-head{ display:flex; align-items:center; gap:10px; font-size:13px; }
+  .wx-place{ display:flex; align-items:center; gap:6px; font-weight:600; font-size:14px; min-width:0; }
+  .wx-place svg{ width:14px; height:14px; flex:none; opacity:.9; }
+  .wx-place span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wx-upd{ color:var(--wx-dim); font-size:12px; white-space:nowrap; }
+  .wx-chip{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:var(--r-ctrl,999px);
+    background:rgba(255,255,255,.16); color:#fff; font-size:12.5px; font-weight:600; white-space:nowrap; transition:background .2s; }
+  .wx-chip:hover{ background:rgba(255,255,255,.24); }
+  .wx-chip svg{ width:14px; height:14px; }
+  .wx-chip:focus-visible, .wx-res:focus-visible, .wx-go:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .wx-head .wx-chip{ margin-left:auto; }
+
+  .wx-body{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:10px; }
+  .wx-panel{ min-width:0; }
+  .wx-main{ min-width:0; display:grid; gap:14px; align-content:start; }
+  .wx-now{ display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:4px 12px; }
+  .wx-now .wx-ic-big{ width:76px; height:76px; }
+  .wx-temp{ font-size:76px; line-height:.86; font-weight:250; letter-spacing:-.05em; display:flex; align-items:flex-start; }
+  .wx-temp span{ font-size:34px; font-weight:300; margin-left:2px; line-height:1; }
+  .wx-cond{ display:flex; flex-direction:column; gap:3px; min-width:0; font-size:13px; color:var(--wx-dim); }
+  .wx-cond b{ color:#fff; font-size:18px; font-weight:600; letter-spacing:-.01em; line-height:1.15; }
+  .wx-cond .wx-hl{ display:flex; gap:10px; font-variant-numeric:tabular-nums; }
+  .wx-cond .wx-next{ color:#fff; font-weight:500; }
+  .wx-stats{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--c,4),minmax(0,1fr)); gap:6px; }
+  .wx-stats li{ background:var(--wx-panel); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .wx-stats span{ font-size:11px; color:var(--wx-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wx-stats b{ font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  /* saatlik şerit: sıcaklık eğrisi + yağış olasılığı */
+  .wx-panel{ background:var(--wx-panel); border-radius:14px; }
+  .wx-panel-t{ font-size:11.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--wx-dim); padding:10px 12px 0; }
+  .wx-hourly{ overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:0 4px 8px; }
+  .wx-hourly::-webkit-scrollbar{ display:none; }
+  @container (max-width:640px){ .wx-hourly{ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); } }
+  .wx-track{ position:relative; display:grid; grid-template-columns:repeat(var(--n,12), minmax(46px,1fr)); min-width:calc(var(--n,12) * 46px); }
+  .wx-curve{ position:absolute; left:0; right:0; top:28px; height:34px; width:100%; overflow:visible; pointer-events:none; }
+  .wx-curve path{ fill:none; stroke:rgba(255,255,255,.55); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+  .wx-curve .wx-area{ fill:url(#wx-fade); stroke:none; }
+  .wx-hr{ display:flex; flex-direction:column; align-items:center; padding-top:6px; font-size:12px; }
+  .wx-hr-plot{ position:relative; width:100%; height:56px; }
+  .wx-hr-plot b{ position:absolute; left:50%; transform:translate(-50%,-100%); margin-top:-5px; font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .wx-hr-plot i{ position:absolute; left:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.22); }
+  .wx-hr .wx-ic-sm{ width:28px; height:28px; margin:0 0 2px; }
+  .wx-hr-p{ display:flex; align-items:center; gap:2px; height:15px; font-size:11px; font-weight:600; color:#CFE8FF; font-variant-numeric:tabular-nums; }
+  .wx-hr-p svg{ width:8px; height:10px; fill:currentColor; }
+  .wx-hr-p.is-low{ color:rgba(255,255,255,.38); font-weight:400; }
+  .wx-hr-t{ color:var(--wx-dim); margin-top:3px; font-variant-numeric:tabular-nums; }
+  .wx-hr.is-now .wx-hr-t{ color:#fff; font-weight:600; }
+
+  /* günlük tahmin */
+  .wx-days{ display:grid; align-content:start; padding-bottom:6px; }
+  .wx-day{ display:grid; grid-template-columns:52px 30px 38px 30px minmax(40px,1fr) 30px; align-items:center; gap:8px; padding:5px 12px; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  .wx-day + .wx-day{ border-top:1px solid var(--wx-line); }
+  .wx-day-n{ font-weight:600; }
+  .wx-day .wx-ic-sm{ width:28px; height:28px; }
+  .wx-day-p{ font-size:11.5px; font-weight:600; color:#CFE8FF; }
+  .wx-day-lo{ color:var(--wx-dim); text-align:right; }
+  .wx-day-hi{ font-weight:600; }
+  .wx-range{ position:relative; height:5px; border-radius:3px; background:rgba(255,255,255,.18); }
+  .wx-range i{ position:absolute; top:0; bottom:0; border-radius:3px; background:linear-gradient(90deg,#9BD1F2,#F4D27A 70%,#F2A766); }
+  .wx-range em{ position:absolute; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(20,30,50,.35); }
+
+  /* öneriler */
+  .wx-tips{ display:grid; gap:6px; margin-top:12px; }
+  .wx-tip{ display:grid; grid-template-columns:30px 1fr; gap:10px; align-items:center; background:rgba(255,255,255,.12); border-radius:12px; padding:8px 12px 8px 8px; font-size:13.5px; line-height:1.4; }
+  .wx-tip-ic{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.18); }
+  .wx-tip-ic svg{ width:16px; height:16px; fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .wx-src{ font-size:10.5px; color:rgba(255,255,255,.6); text-align:right; margin-top:8px; }
+
+  /* geniş ekran: solda şimdi + saatlik, sağda günler */
+  @container (min-width:700px){
+    .wx-body{ grid-template-columns:minmax(0,1fr) minmax(280px,34%); gap:16px; }
+    .wx-body.is-solo{ grid-template-columns:minmax(0,1fr); }
+    .wx-now .wx-ic-big{ width:88px; height:88px; }
+    .wx-temp{ font-size:92px; } .wx-temp span{ font-size:40px; }
+    .wx-cond b{ font-size:20px; }
+    .wx-days{ padding-top:2px; }
+    .wx-tips{ grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); }
+  }
+  @container (max-width:420px){
+    .wx-body, .wx-main{ gap:10px; }
+    .wx-now{ gap:4px 10px; }
+    .wx-now .wx-ic-big{ width:58px; height:58px; }
+    .wx-temp{ font-size:66px; } .wx-temp span{ font-size:28px; }
+    .wx-cond{ font-size:12.5px; } .wx-cond b{ font-size:16.5px; }
+    .wx-cond .wx-hl{ flex-direction:column; gap:3px; }
+    .wx-stats{ gap:5px; } .wx-stats li{ padding:7px 8px; } .wx-stats b{ font-size:13px; } .wx-stats span{ font-size:10.5px; }
+    .wx-day{ grid-template-columns:44px 28px 32px 26px minmax(30px,1fr) 28px; gap:6px; padding:3px 10px; font-size:13px; }
+    .wx-tip{ font-size:13px; }
+  }
+  @container (max-width:290px){ .wx-now .wx-ic-big{ display:none; } .wx-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+  /* konum seçimi (ilk kurulum / değiştir) */
+  .wx-setup{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+  .wx-setup-intro{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .wx-setup-intro .wx-ic-md{ width:52px; height:52px; flex:none; }
+  .wx-setup-intro div{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .wx-setup-intro b{ font-size:17px; font-weight:600; letter-spacing:-.01em; }
+  .wx-setup-intro span{ font-size:13px; color:var(--wx-dim); line-height:1.4; }
+  .wx-form{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; }
+  .wx-search{ display:flex; align-items:center; gap:4px; height:46px; padding:0 4px 0 14px; border-radius:var(--r-ctrl,999px); background:rgba(255,255,255,.95); box-shadow:0 4px 14px -6px rgba(10,20,40,.35); }
+  .wx-search:focus-within{ box-shadow:0 0 0 3px rgba(255,255,255,.4), 0 4px 14px -6px rgba(10,20,40,.35); }
+  .wx-search > svg{ width:17px; height:17px; flex:none; fill:none; stroke:#6A7280; stroke-width:2; stroke-linecap:round; }
+  .wx-search input{ flex:1; min-width:0; height:100%; border:0; outline:0; background:none; padding:0 6px; font-size:16px; font-family:inherit; color:#1E2430; text-shadow:none; }
+  .wx-search input::placeholder{ color:#8A909A; }
+  .wx-go{ all:unset; box-sizing:border-box; cursor:pointer; height:38px; padding:0 16px; border-radius:var(--r-ctrl,999px); background:#1D1C1A; color:#F7F6F3; font-size:14px; font-weight:600; text-shadow:none; }
+  .wx-alt{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .wx-alt-or{ font-size:12px; color:var(--wx-dim); margin:0 2px; }
+  .wx-results{ display:grid; gap:6px; }
+  .wx-res{ all:unset; box-sizing:border-box; cursor:pointer; background:rgba(255,255,255,.14); border-radius:12px; padding:9px 12px; display:flex; align-items:baseline; gap:8px; }
+  .wx-res:hover{ background:rgba(255,255,255,.22); }
+  .wx-res b{ font-weight:600; font-size:14px; } .wx-res span{ font-size:12px; color:var(--wx-dim); }
+  .wx-msg{ margin:0; font-size:13px; color:var(--wx-dim); } .wx-msg.is-err{ color:#FFE1D6; }
+  @media (min-width:900px){
+    .wx{ padding:20px 22px 16px; }
+    .wx-setup{ grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; gap:28px; }
+    .wx-setup .wx-setup-intro .wx-ic-md{ width:64px; height:64px; }
+    .wx-setup .wx-setup-intro b{ font-size:19px; }
+  }
+  /* yükleniyor */
+  .wx-load{ display:flex; align-items:center; gap:14px; }
+  .wx-load-t{ display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; } .wx-load-t b{ font-size:16px; font-weight:600; } .wx-load-t span{ font-size:13px; color:var(--wx-dim); }
+  .wx-skel{ display:grid; gap:8px; margin-top:14px; }
+  .wx-skel i{ display:block; height:12px; border-radius:6px; background:linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.22), rgba(255,255,255,.1)); background-size:200% 100%; animation:wx-shim 1.4s linear infinite; }
+  .wx-skel i:nth-child(2){ width:70%; } .wx-skel i:nth-child(3){ width:45%; }
+  @keyframes wx-shim{ to{ background-position:-200% 0; } }
+  .wx-load .wx-go{ background:rgba(255,255,255,.95); color:#1E2B45; }
+  @media (prefers-reduced-motion: reduce){ .wx-fx, .wx-skel i{ animation:none !important; } .wx-chip, .wx-res{ transition:none; } }
+  /* meydan okuma kartlarında da kullanılan düğmeler */
   .wx-btn{ height:44px; padding:0 16px; border:0; border-radius:12px; background:rgba(255,255,255,.95); color:#1E2B45; font-weight:600; font-family:inherit; font-size:14px; cursor:pointer; }
   .wx-link{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
   .wx-link svg{ width:15px; height:15px; } .wx-link.is-small{ font-size:12.5px; }
   .wx-link:focus-visible, .wx-btn:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
-  .wx-results{ display:grid; gap:6px; }
-  .wx-res{ all:unset; cursor:pointer; background:rgba(255,255,255,.16); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; } .wx-res span{ font-size:12px; opacity:.8; }
-  .wx-msg{ margin:0; font-size:13px; } .wx-msg.is-err{ color:#FFE1D6; margin-top:8px; }
   .chl .wx-btn{ background:var(--text); color:var(--surface); height:38px; }
   .chl .wx-link{ color:var(--text-dim); }
   /* animasyonlu hava simgeleri */
@@ -6477,8 +6636,9 @@
         (it.meta ? '<span class="cat-meta num">' + esc(it.meta) + '</span>' : '') +
       '</button></li>';
     }).join('');
-    return '<section class="cat-panel" style="--cat:var(' + c.color + ')">' +
-      '<header class="cat-head"><h2 class="cat-name"><span class="legend-dot"></span>' + esc(c.name) + '</h2><span class="cat-pct num">%' + c.pct + '</span></header>' +
+    if (!c.items.length) items = '<li class="cat-empty">Bugün için bu grupta bir şey yok.</li>';
+    return '<section class="cat-panel' + (c.total && c.done >= c.total ? ' is-complete' : '') + '" style="--cat:var(' + c.color + ')">' +
+      '<header class="cat-head"><h2 class="cat-name"><span class="legend-dot"></span>' + esc(c.name) + '</h2><span class="cat-pct num">' + (c.total && c.done >= c.total ? icon('check') : '') + '%' + c.pct + '</span></header>' +
       '<div class="cat-bar"><i style="width:' + c.pct + '%"></i></div>' +
       '<p class="cat-count">' + c.done + ' / ' + c.total + ' tamamlandı</p>' +
       '<ul class="cat-list">' + items + '</ul>' +
@@ -6570,23 +6730,28 @@
     var loc = state.settings.weatherLoc;
     if (!loc || wxState.loading) return;
     var d = wxState.data;
-    if (!force && d && d.lat === loc.lat && d.lon === loc.lon && Date.now() - d.at < 30 * 60000) return;
+    var fresh = d && d.j && d.j.daily && d.j.daily.weather_code && d.lat === loc.lat && d.lon === loc.lon && Date.now() - d.at < 30 * 60000;
+    if (!force && fresh) return;
+    /* hata sonrası her çizimde yeniden denemeyelim: 2 dakika bekle (Tekrar dene düğmesi beklemeden dener) */
+    if (!force && wxState.failAt && Date.now() - wxState.failAt < 120000) return;
     wxState.loading = true; wxState.error = null;
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
       '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day' +
-      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=2';
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7';
     fetch(url).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){
-      wxState.data = { lat:loc.lat, lon:loc.lon, at:Date.now(), j:j };
+      if (!j || !j.current || !j.hourly || !j.daily) throw new Error('bad data');
+      wxState.data = { lat:loc.lat, lon:loc.lon, at:Date.now(), j:j }; wxState.failAt = 0;
       try { localStorage.setItem(WX_KEY, JSON.stringify(wxState.data)); } catch(e){}
-    }).catch(function(){ wxState.error = 'Hava durumu alınamadı. İnternet bağlantını kontrol et.'; })
+    }).catch(function(){ wxState.failAt = Date.now(); wxState.error = 'Hava durumu alınamadı. İnternet bağlantını kontrol et.'; })
       .then(function(){ wxState.loading = false; if (ui.tab === 'home') renderAll(); });
   }
   function wxSearch(q){
     q = String(q || '').trim(); if (q.length < 2) return; ui.wxQuery = q;
-    wxState.searching = true; wxState.results = null; renderAll();
-    fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=tr&name=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
+    wxState.searching = true; wxState.results = null; wxState.error = null; renderAll();
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=tr&name=' + encodeURIComponent(q)).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){
       wxState.results = (j.results || []).map(function(x){ return { lat:Math.round(x.latitude * 100) / 100, lon:Math.round(x.longitude * 100) / 100, name:x.name, sub:[x.admin1, x.country].filter(Boolean).join(', ') }; });
-    }).catch(function(){ wxState.results = []; }).then(function(){ wxState.searching = false; renderAll(); });
+    }).catch(function(){ wxState.results = null; wxState.error = 'Arama yapılamadı. İnternet bağlantını kontrol et.'; }).then(function(){ wxState.searching = false; renderAll(); });
   }
   function wxUseLocation(){
     if (!navigator.geolocation){ wxState.error = 'Bu cihaz konum vermiyor; şehir adını yaz.'; renderAll(); return; }
@@ -6597,57 +6762,150 @@
       scheduleSave(); wxFetch(true); renderAll();
     }, function(){ wxState.loading = false; wxState.error = 'Konum izni verilmedi. Şehir adını yazarak seçebilirsin.'; ui.wxEdit = true; renderAll(); }, { timeout:10000, maximumAge:3600000 });
   }
+  var WX_QUICK = [ { name:'İstanbul', lat:41.01, lon:28.95 }, { name:'Ankara', lat:39.93, lon:32.86 }, { name:'İzmir', lat:38.42, lon:27.14 } ];
+  var WX_TIP_IC = {
+    rain:'<path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v6.5a2 2 0 0 1-4 0"/>',
+    hot:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 10v6"/>',
+    cold:'<path d="M12 2v20M4.9 6.5l14.2 11M4.9 17.5l14.2-11"/>',
+    wind:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+    walk:'<circle cx="13" cy="4" r="1.8"/><path d="M10 21l2.5-6.5L15 17v4M8 11l3-3.5 3 2 2.5 3M12.5 14.5 11 7.5"/>',
+    uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  };
+  var WX_DROP = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M4 0C4 0 0 4.6 0 6.6A4 4 0 0 0 8 6.6C8 4.6 4 0 4 0Z"/></svg>';
+  function wxRainy(code){ code = num(code); return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95; }
   function wxTips(cur, hours, daily){
     var t = cur.temperature_2m, out = [], kind = wxKind(cur.weather_code, cur.is_day);
     var rainSoon = hours.slice(0, 6).some(function(h){ return h.p >= 60; });
-    if (kind === 'rain' || kind === 'storm' || kind === 'snow' || rainSoon) out.push('Yağış var ya da bekleniyor: kardiyoyu içeride yap (bisiklet, eliptik, merdiven) ya da yağmurluk al.');
-    else if (t >= 30) out.push('Çok sıcak. Yürüyüşü sabah erken ya da akşam yap, bugün suyuna 500 ml ekle.');
-    else if (t <= 2) out.push('Soğuk. Dışarıda yürüyüp koşacaksan katmanlı giyin, ısınmayı 10 dakikaya çıkar.');
-    else if (cur.wind_speed_10m >= 35) out.push('Rüzgar sert (' + Math.round(cur.wind_speed_10m) + ' km/sa); dışarıda tempolu koşu yerine yürüyüş daha rahat olur.');
+    if (kind === 'rain' || kind === 'storm' || kind === 'snow' || rainSoon) out.push({ k:'rain', t:'Yağış var ya da bekleniyor: kardiyoyu içeride yap (bisiklet, eliptik, merdiven) ya da yağmurluk al.' });
+    else if (t >= 30) out.push({ k:'hot', t:'Çok sıcak. Yürüyüşü sabah erken ya da akşam yap, bugün suyuna 500 ml ekle.' });
+    else if (t <= 2) out.push({ k:'cold', t:'Soğuk. Dışarıda yürüyüp koşacaksan katmanlı giyin, ısınmayı 10 dakikaya çıkar.' });
+    else if (cur.wind_speed_10m >= 35) out.push({ k:'wind', t:'Rüzgar sert (' + Math.round(cur.wind_speed_10m) + ' km/sa); dışarıda tempolu koşu yerine yürüyüş daha rahat olur.' });
     else {
       var left = Math.max(0, stepsGoal() - stepsOf(todayKey()));
-      out.push('Yürüyüş için güzel hava.' + (left ? ' Adım hedefine ' + left.toLocaleString('tr-TR') + ' adım kaldı, yaklaşık ' + Math.round(left / 100) + ' dakika.' : ''));
+      out.push({ k:'walk', t:'Yürüyüş için güzel hava.' + (left ? ' Adım hedefine ' + left.toLocaleString('tr-TR') + ' adım kaldı, yaklaşık ' + Math.round(left / 100) + ' dakika.' : '') });
     }
-    if (cur.is_day && daily && daily.uv_index_max && daily.uv_index_max[0] >= 7) out.push('UV indeksi yüksek (' + Math.round(daily.uv_index_max[0]) + '). Öğle saatlerinde güneş kremi sür.');
+    if (cur.is_day && daily && daily.uv_index_max && daily.uv_index_max[0] >= 7) out.push({ k:'uv', t:'UV indeksi yüksek (' + Math.round(daily.uv_index_max[0]) + '). Öğle saatlerinde güneş kremi sür.' });
     return out;
   }
+  function wxSky(kind){ return kind === 'moon' || kind === 'partlyNight' ? 'night' : kind; }
+  function wxFx(kind, night){
+    if (kind === 'rain' || kind === 'storm') return '<div class="wx-fx wx-fx-rain" aria-hidden="true"></div>';
+    if (kind === 'snow') return '<div class="wx-fx wx-fx-snow" aria-hidden="true"></div>';
+    if (kind === 'fog') return '<div class="wx-fx wx-fx-fog" aria-hidden="true"></div>';
+    if (night) return '<div class="wx-fx wx-fx-stars" aria-hidden="true"></div>';
+    return '';
+  }
+  function wxHM(iso){ return iso ? String(iso).slice(11, 16) : ''; }
   function renderWeatherCard(){
-    var loc = state.settings.weatherLoc, html = '';
-    var editor = function(){
-      return '<div class="wx-edit"><div class="wx-edit-row"><input id="wx-city" type="text" placeholder="Şehir, örn. İstanbul" autocomplete="off" enterkeyhint="search" aria-label="Şehir adı" value="' + esc(ui.wxQuery || '') + '">' +
-        '<button type="button" class="wx-btn" data-action="wx-search">Ara</button></div>' +
-        '<button type="button" class="wx-link" data-action="wx-geo">' + icon('target') + ' Konumumu kullan</button>' +
-        (wxState.searching ? '<p class="wx-msg">Aranıyor…</p>' : '') +
-        (wxState.results ? (wxState.results.length ? '<div class="wx-results">' + wxState.results.map(function(r, i){ return '<button type="button" class="wx-res" data-action="wx-pick" data-i="' + i + '"><b>' + esc(r.name) + '</b><span>' + esc(r.sub) + '</span></button>'; }).join('') + '</div>' : '<p class="wx-msg">Sonuç bulunamadı.</p>') : '') +
-        (loc ? '<button type="button" class="wx-link" data-action="wx-edit-close">Vazgeç</button>' : '') + '</div>';
-    };
+    var loc = state.settings.weatherLoc;
     if (!loc || ui.wxEdit){
-      return '<section class="wx wx-sky-partly">' +
-        '<div class="wx-top"><div>' + wxIcon('partly', 'wx-ic-big') + '</div><div class="wx-intro"><b>Hava durumu</b><span>Konumunu seç, havaya göre antrenman ve su önerisi vereyim.</span></div></div>' +
-        (wxState.error ? '<p class="wx-msg is-err">' + esc(wxState.error) + '</p>' : '') + editor() + '</section>';
+      var res = wxState.results;
+      return '<section class="wx wx-sky-partly wx-setup" aria-label="Hava durumu konumu">' +
+        '<div class="wx-setup-intro">' + wxIcon('partly', 'wx-ic-md') + '<div><b>' + (loc ? 'Konumu değiştir' : 'Havayı da ekle') + '</b>' +
+          '<span>Şehrini seç; havaya göre antrenman ve su önerisi vereyim.</span></div></div>' +
+        '<div class="wx-form">' +
+          '<div class="wx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+            '<input id="wx-city" type="text" placeholder="Şehir ara, örn. Bursa" autocomplete="off" enterkeyhint="search" aria-label="Şehir adı" value="' + esc(ui.wxQuery || '') + '">' +
+            '<button type="button" class="wx-go" data-action="wx-search">Ara</button></div>' +
+          (wxState.searching ? '<p class="wx-msg">Aranıyor…</p>' : '') +
+          (res ? (res.length ? '<div class="wx-results">' + res.map(function(r, i){ return '<button type="button" class="wx-res" data-action="wx-pick" data-i="' + i + '"><b>' + esc(r.name) + '</b><span>' + esc(r.sub) + '</span></button>'; }).join('') + '</div>' : '<p class="wx-msg">Sonuç bulunamadı. Farklı yazmayı dene.</p>') : '') +
+          (wxState.error ? '<p class="wx-msg is-err">' + esc(wxState.error) + '</p>' : '') +
+          '<div class="wx-alt"><button type="button" class="wx-chip" data-action="wx-geo">' + icon('target') + ' Konumumu kullan</button>' +
+            '<span class="wx-alt-or">ya da</span>' +
+            WX_QUICK.map(function(c, i){ return '<button type="button" class="wx-chip" data-action="wx-quick" data-i="' + i + '">' + esc(c.name) + '</button>'; }).join('') +
+            (loc ? '<button type="button" class="wx-chip" data-action="wx-edit-close">Vazgeç</button>' : '') +
+          '</div>' +
+        '</div></section>';
     }
     wxFetch(false);
     var d = wxState.data && wxState.data.lat === loc.lat && wxState.data.lon === loc.lon ? wxState.data.j : null;
-    if (!d){
-      return '<section class="wx wx-sky-cloud"><div class="wx-top">' + wxIcon('cloud', 'wx-ic-big') + '<div class="wx-intro"><b>' + esc(loc.name) + '</b><span>' + (wxState.error ? esc(wxState.error) : 'Hava durumu alınıyor…') + '</span></div></div>' +
-        (wxState.error ? '<button type="button" class="wx-btn" data-action="wx-retry">Tekrar dene</button>' : '') + '</section>';
+    if (!d || !d.current || !d.hourly || !d.daily || !d.hourly.time || !isFinite(parseFloat(d.current.temperature_2m))){
+      return '<section class="wx wx-sky-cloud" aria-label="Hava durumu"><div class="wx-load">' + wxIcon('cloud', 'wx-ic-md') +
+        '<div class="wx-load-t"><b>' + esc(loc.name) + '</b><span>' + (wxState.error ? esc(wxState.error) : 'Hava durumu alınıyor…') + '</span></div>' +
+        (wxState.error ? '<button type="button" class="wx-go" data-action="wx-retry">Tekrar dene</button>' : '') + '</div>' +
+        (wxState.error ? '' : '<div class="wx-skel" aria-hidden="true"><i></i><i></i><i></i></div>') + '</section>';
     }
-    var cur = d.current, kind = wxKind(cur.weather_code, cur.is_day);
-    var nowIso = cur.time ? cur.time.slice(0, 13) : '', hrs = [], idx = 0;
-    for (var i = 0; i < d.hourly.time.length; i++){ if (d.hourly.time[i].slice(0, 13) >= nowIso){ idx = i; break; } }
-    for (var j2 = idx + 1; j2 < Math.min(d.hourly.time.length, idx + 9); j2++) hrs.push({ t:d.hourly.time[j2].slice(11, 13), temp:d.hourly.temperature_2m[j2], code:d.hourly.weather_code[j2], p:d.hourly.precipitation_probability ? d.hourly.precipitation_probability[j2] || 0 : 0, day:d.hourly.is_day ? d.hourly.is_day[j2] : 1 });
-    var sky = kind === 'moon' || kind === 'partlyNight' ? 'night' : kind === 'sun' ? 'sun' : kind === 'partly' ? 'partly' : kind;
-    var tips = wxTips(cur, hrs, d.daily);
-    html = '<section class="wx wx-sky-' + sky + '">' +
-      '<div class="wx-head"><span class="wx-place">' + icon('target') + esc(loc.name) + '</span><button type="button" class="wx-link is-small" data-action="wx-edit">Değiştir</button></div>' +
-      '<div class="wx-now">' + wxIcon(kind, 'wx-ic-big') +
-        '<div class="wx-temp dnum">' + Math.round(cur.temperature_2m) + '<sup>°</sup></div>' +
-        '<div class="wx-meta"><b>' + esc(WX_DESC[cur.weather_code] || '') + '</b><span>En yüksek ' + Math.round(d.daily.temperature_2m_max[0]) + '°, en düşük ' + Math.round(d.daily.temperature_2m_min[0]) + '°</span><span>Hissedilen ' + Math.round(cur.apparent_temperature) + '° · rüzgar ' + Math.round(cur.wind_speed_10m) + ' km/sa</span></div></div>' +
-      '<div class="wx-hours">' + hrs.map(function(h){ return '<div class="wx-h"><span>' + h.t + '</span>' + wxIcon(wxKind(h.code, h.day), 'wx-ic-sm') + '<b>' + Math.round(h.temp) + '°</b>' + (h.p >= 30 ? '<em>%' + h.p + '</em>' : '<em></em>') + '</div>'; }).join('') + '</div>' +
-      '<div class="wx-tips">' + tips.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+    var cur = d.current, dl = d.daily, H = d.hourly, kind = wxKind(cur.weather_code, cur.is_day), night = !cur.is_day;
+    var nowIso = cur.time ? cur.time.slice(0, 13) : '', idx = 0, i;
+    for (i = 0; i < H.time.length; i++){ if (H.time[i].slice(0, 13) >= nowIso){ idx = i; break; } }
+    var pAt = function(k){ return H.precipitation_probability ? num(H.precipitation_probability[k]) : 0; };
+    var hrs = [{ t:'Şimdi', temp:cur.temperature_2m, code:cur.weather_code, p:pAt(idx), day:cur.is_day, now:true }];
+    for (i = idx + 1; i < H.time.length && hrs.length < 12; i++) if (H.temperature_2m && isFinite(parseFloat(H.temperature_2m[i]))) hrs.push({ t:H.time[i].slice(11, 16), temp:H.temperature_2m[i], code:H.weather_code[i], p:pAt(i), day:H.is_day ? H.is_day[i] : 1 });
+    /* yağış ne zaman başlıyor / diniyor */
+    var next = '';
+    if (wxRainy(cur.weather_code)){
+      for (i = 1; i < hrs.length; i++){ if (!wxRainy(hrs[i].code) && hrs[i].p < 50){ next = 'Yağış ' + hrs[i].t + ' civarı diniyor'; break; } }
+    } else {
+      for (i = 1; i < hrs.length; i++){ if (hrs[i].p >= 50 || wxRainy(hrs[i].code)){ next = hrs[i].t + ' civarı yağış bekleniyor'; break; } }
+    }
+    /* sıcaklık eğrisi */
+    var temps = hrs.map(function(h){ return num(h.temp); }), tMin = Math.min.apply(null, temps), tMax = Math.max.apply(null, temps), span = Math.max(3, tMax - tMin);
+    var yOf = function(v){ return 8 + (1 - (v - tMin) / span) * 84; };
+    var n = hrs.length, pts = temps.map(function(v, k){ return [((k + .5) / n * 1000).toFixed(1), yOf(v).toFixed(1)]; });
+    var line = 'M' + pts.map(function(p){ return p[0] + ' ' + p[1]; }).join(' L');
+    var area = line + ' L' + pts[n - 1][0] + ' 140 L' + pts[0][0] + ' 140 Z';
+    var hourly = '<div class="wx-panel"><div class="wx-panel-t">Saatlik</div><div class="wx-hourly" role="list" aria-label="Önümüzdeki 12 saat"><div class="wx-track" style="--n:' + n + '">' +
+      '<svg class="wx-curve" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wx-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+        '<path class="wx-area" d="' + area + '"/><path d="' + line + '"/></svg>' +
+      hrs.map(function(h, k){
+        var y = (22 + yOf(temps[k]) * .34).toFixed(1);
+        return '<div class="wx-hr' + (h.now ? ' is-now' : '') + '" role="listitem" aria-label="' + esc(h.t) + ': ' + Math.round(h.temp) + ' derece, ' + esc(WX_DESC[h.code] || '') + (h.p >= 20 ? ', yağış olasılığı yüzde ' + h.p : '') + '">' +
+          '<div class="wx-hr-plot"><b style="top:' + y + 'px">' + Math.round(h.temp) + '°</b><i style="top:' + y + 'px"></i></div>' +
+          wxIcon(wxKind(h.code, h.day), 'wx-ic-sm') +
+          (h.p >= 20 ? '<span class="wx-hr-p">' + WX_DROP + '%' + h.p + '</span>' : '<span class="wx-hr-p is-low">–</span>') +
+          '<span class="wx-hr-t">' + esc(h.t) + '</span></div>';
+      }).join('') + '</div></div></div>';
+    /* günlük */
+    var dOk = function(k){ return dl.temperature_2m_min && dl.temperature_2m_max && isFinite(parseFloat(dl.temperature_2m_min[k])) && isFinite(parseFloat(dl.temperature_2m_max[k])); };
+    var nd = 0, lo = Infinity, hi = -Infinity;
+    while (nd < Math.min((dl.time || []).length, 7) && dOk(nd)){ lo = Math.min(lo, dl.temperature_2m_min[nd]); hi = Math.max(hi, dl.temperature_2m_max[nd]); nd++; }
+    var rng = Math.max(1, hi - lo), pct = function(v){ return ((v - lo) / rng * 100).toFixed(1); };
+    var days = '';
+    if (nd > 1){
+      days = '<div class="wx-panel wx-days"><div class="wx-panel-t">' + nd + ' günlük</div>';
+      for (i = 0; i < nd; i++){
+        var ds = String(dl.time[i]).split('-'), dt = new Date(+ds[0], +ds[1] - 1, +ds[2]);
+        var nm = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : WEEKDAYS_SHORT[dt.getDay()];
+        var dc = dl.weather_code ? dl.weather_code[i] : 0;
+        var dp = dl.precipitation_probability_max ? num(dl.precipitation_probability_max[i]) : 0;
+        var dmin = dl.temperature_2m_min[i], dmax = dl.temperature_2m_max[i];
+        days += '<div class="wx-day" aria-label="' + nm + ': ' + esc(WX_DESC[dc] || '') + ', en düşük ' + Math.round(dmin) + ', en yüksek ' + Math.round(dmax) + ' derece' + (dp >= 20 ? ', yağış olasılığı yüzde ' + dp : '') + '">' +
+          '<span class="wx-day-n">' + nm + '</span>' + (dl.weather_code ? wxIcon(wxKind(dc, 1), 'wx-ic-sm') : '<span></span>') +
+          '<span class="wx-day-p">' + (dp >= 20 ? '%' + dp : '') + '</span>' +
+          '<span class="wx-day-lo">' + Math.round(dmin) + '°</span>' +
+          '<span class="wx-range"><i style="left:' + pct(dmin) + '%;right:' + (100 - pct(dmax)).toFixed(1) + '%"></i>' + (i === 0 ? '<em style="left:' + pct(Math.min(dmax, Math.max(dmin, cur.temperature_2m))) + '%"></em>' : '') + '</span>' +
+          '<span class="wx-day-hi">' + Math.round(dmax) + '°</span></div>';
+      }
+      days += '</div>';
+    }
+    /* ek bilgiler */
+    var sun = '';
+    if (dl.sunset && dl.sunrise){
+      if (cur.is_day){ if (dl.sunset[0]) sun = '<li><span>Gün batımı</span><b>' + wxHM(dl.sunset[0]) + '</b></li>'; }
+      else { var sr = cur.time && dl.sunrise[0] && cur.time < dl.sunrise[0] ? dl.sunrise[0] : dl.sunrise[1] || dl.sunrise[0]; if (sr) sun = '<li><span>Gün doğumu</span><b>' + wxHM(sr) + '</b></li>'; }
+    }
+    var uv = dl.uv_index_max && isFinite(parseFloat(dl.uv_index_max[0])) ? Math.round(dl.uv_index_max[0]) : null;
+    var stats = '<ul class="wx-stats" style="--c:' + (2 + (uv != null ? 1 : 0) + (sun ? 1 : 0)) + '">' +
+      '<li><span>Nem</span><b>%' + Math.round(num(cur.relative_humidity_2m)) + '</b></li>' +
+      '<li><span>Rüzgar</span><b>' + Math.round(num(cur.wind_speed_10m)) + ' km/sa</b></li>' +
+      (uv != null ? '<li><span>UV (gün)</span><b>' + uv + (uv >= 8 ? ' çok yüksek' : uv >= 6 ? ' yüksek' : uv >= 3 ? ' orta' : ' düşük') + '</b></li>' : '') +
+      sun + '</ul>';
+    var tips = wxTips(cur, hrs.slice(1), dl);
+    var at = new Date(wxState.data.at || Date.now());
+    var upd = ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
+    return '<section class="wx wx-sky-' + wxSky(kind) + (night ? ' is-night' : '') + '" aria-label="Hava durumu">' + wxFx(kind, night) +
+      '<div class="wx-head"><span class="wx-place">' + icon('target') + '<span>' + esc(loc.name) + '</span></span><span class="wx-upd">' + upd + ' güncellendi</span>' +
+        '<button type="button" class="wx-chip" data-action="wx-edit" aria-label="Hava durumu konumunu değiştir">Değiştir</button></div>' +
+      '<div class="wx-body' + (days ? '' : ' is-solo') + '"><div class="wx-main">' +
+        '<div class="wx-now">' + wxIcon(kind, 'wx-ic-big') +
+          '<div class="wx-temp dnum">' + Math.round(cur.temperature_2m) + '<span>°</span></div>' +
+          '<div class="wx-cond"><b>' + esc(WX_DESC[cur.weather_code] || '') + '</b><span>Hissedilen ' + Math.round(cur.apparent_temperature) + '°</span>' +
+            (dOk(0) ? '<span class="wx-hl"><span>En yüksek ' + Math.round(dl.temperature_2m_max[0]) + '°</span><span>En düşük ' + Math.round(dl.temperature_2m_min[0]) + '°</span></span>' : '') +
+            (next ? '<span class="wx-next">' + esc(next) + '</span>' : '') + '</div></div>' +
+        stats + hourly + '</div>' + days + '</div>' +
+      (tips.length ? '<div class="wx-tips">' + tips.map(function(t){ return '<div class="wx-tip"><span class="wx-tip-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (WX_TIP_IC[t.k] || WX_TIP_IC.walk) + '</svg></span><span>' + esc(t.t) + '</span></div>'; }).join('') + '</div>' : '') +
       '<div class="wx-src">Veri: Open-Meteo</div>' +
     '</section>';
-    return html;
   }
 
   /* ---------- bugün nasıl hissediyorsun ---------- */
@@ -9931,6 +10189,7 @@
     if (action === 'wx-search'){ var wci = document.getElementById('wx-city'); wxSearch(wci && wci.value); return; }
     if (action === 'wx-geo'){ wxUseLocation(); return; }
     if (action === 'wx-pick'){ var wr = (wxState.results || [])[num(btn.getAttribute('data-i'))]; if (wr){ state.settings.weatherLoc = { lat:wr.lat, lon:wr.lon, name:wr.name }; wxState.results = null; wxState.error = null; ui.wxEdit = false; scheduleSave(); wxFetch(true); renderAll(); } return; }
+    if (action === 'wx-quick'){ var wq = WX_QUICK[num(btn.getAttribute('data-i'))]; if (wq){ state.settings.weatherLoc = { lat:wq.lat, lon:wq.lon, name:wq.name }; wxState.results = null; wxState.error = null; ui.wxEdit = false; scheduleSave(); wxFetch(true); renderAll(); } return; }
     if (action === 'wx-edit'){ ui.wxEdit = true; wxState.results = null; renderAll(); return; }
     if (action === 'wx-edit-close'){ ui.wxEdit = false; renderAll(); return; }
     if (action === 'wx-retry'){ wxFetch(true); renderAll(); return; }
