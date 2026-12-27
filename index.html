@@ -2276,7 +2276,6 @@
 
   /* hava durumu */
   .wxm-grid{ display:grid; gap:12px; margin:12px 0; }
-  @media (min-width:700px){ .wxm-grid{ grid-template-columns:1.3fr 1fr; } }
   .wx{ position:relative; overflow:hidden; border-radius:var(--r-card,22px); padding:16px 18px 12px; color:#fff; box-shadow:var(--shadow); }
   .wx-sky-sun{ background:linear-gradient(160deg,#4FA3F7 0%,#2C74D8 60%,#2563C2 100%); }
   .wx-sky-partly{ background:linear-gradient(160deg,#6AA8E6 0%,#3F78C4 70%,#3567AE 100%); }
@@ -6727,7 +6726,7 @@
     var key = homeDayKey();
     var comp = dayCompletion(key);
     var html = renderDayHero(key, comp);
-    html += '<div class="wxm-grid">' + renderWeatherCard() + renderMoodCard() + '</div>';
+    html += '<div class="wxm-grid">' + renderWeatherCard() + '</div>';
     html += renderWeekRings(key);
     html += '<div class="cat-grid">' + comp.cats.map(renderCategoryPanel).join('') + '</div>';
     if (key !== todayKey()){
