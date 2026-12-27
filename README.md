@@ -80,6 +80,8 @@ bir set eklediğinde veya durdur butonuna bastığında kapanıyor.
 
 3. Firestore > Rules sekmesine bu projedeki `firestore.rules` dosyasının
    içeriğini yapıştır ve yayınla.
+   `firestore.rules` her değiştiğinde bu adım tekrarlanmalı (bkz. "Apple
+   Watch'tan set girme" bölümü).
 
 4. Repo ayarlarından (Settings > Pages) "Deploy from a branch", `main` /
    `root` seçilerek GitHub Pages açılır. Her `main`'e push otomatik olarak
@@ -231,6 +233,108 @@ olmadan sadece `adim` ile açarsan eski (tarayıcı oturumuna bağlı) yöntem
 Tam menü/eylem adları iOS sürümüne göre küçük farklılıklar gösterebilir; takılırsan
 ekran görüntüsü at, birlikte ilerleriz. Huawei Health için bu yöntemin bir eşdeğeri
 yok — o taraf şimdilik elle giriş ile devam ediyor.
+
+## Apple Watch'tan set girme (Kısayollar) — Faz 1
+
+Saatten (ya da iPhone'dan, Siri ile) set eklemek için üç kısayol: **Set ekle**,
+**Son seti tekrarla**, **Bugün ne var?**. Kurulum adımları ve kullanıcının kendi
+değerleri (proje kimliği, uid, adresler, JSON şablonları) uygulamada:
+**Ayarlar (Hedefler) > Apple Watch / Kısayollar > Saatten set gir**.
+
+### Bu özellik için Firestore kurallarını güncelle (bir kez, elle)
+
+Kurallar otomatik yayınlanmaz. Yeni `firestore.rules` yayınlanmadan saatten gelen
+setler reddedilir; uygulamanın geri kalanı normal çalışmaya devam eder
+(konsolda yalnızca "[saat] gelen kutusu dinlenemiyor" uyarısı görünür).
+
+1. [Firebase Console](https://console.firebase.google.com) > projeni seç >
+   **Firestore Database** > **Rules** sekmesi.
+2. Oradaki metnin tamamını sil, bu repodaki `firestore.rules` dosyasının
+   içeriğini olduğu gibi yapıştır.
+3. **Publish** (Yayınla) düğmesine bas. Birkaç dakika içinde etkin olur.
+4. Kontrol: uygulamayı aç, Ayarlar > Apple Watch / Kısayollar'daki adımlarla
+   **Set ekle** kısayolunu bir kez çalıştır. Birkaç saniye içinde uygulamada
+   "Saatten 1 set eklendi" bildirimi çıkmalı.
+
+Eski kural (`sporDefteri/{uid}` belgesini sadece sahibi okur/yazar) aynen
+duruyor; sadece altına gelen kutusu kuralı eklendi.
+
+### Mimari
+
+```
+Saat / Kısayol ──POST (olay)──► sporDefteri/{uid}/inbox/{cid}      ◄── uygulama dinler (onSnapshot)
+                                                                      → state.days[gün].exercises'e işler
+                                                                      → kaydeder (cid, state.inboxCids'e yazılır)
+                                                                      → kayıt sunucuda onaylanınca kutudaki belgeyi siler
+Uygulama ──her kayıtta──► sporDefteri/{uid}.widget.{today, watchMenu, watchText} ──GET──► Kısayol okur
+```
+
+- **Neden ayrı gelen kutusu?** Uygulama ana belgeyi her kayıtta `set()` ile
+  bütünüyle yazıyor. Saat aynı belgeye yazsaydı, telefon açıkken saatin yazdığı
+  ezilirdi. Saat bu yüzden sadece olay bırakır, birleştirmeyi uygulama yapar.
+- **Olay şeması** (`inbox/{cid}` belgesi, belge kimliği `cid` ile aynı):
+  `type` (`set` | `workout_start` | `workout_end` | `rest`), `exerciseName` ve/veya
+  `exerciseId`, `weight` (0–1000), `reps` (1–200), `day` (yerel `YYYY-MM-DD`),
+  `ts` (isteğe bağlı), `cid` (8–64 karakter, `A-Z a-z 0-9 _ -`), `src`
+  (`watch` | `shortcut`), `repeat` (isteğe bağlı, `true` ise o günün en son set
+  girilen hareketinin son seti tekrarlanır). Kısayollar Türkçe yerelde ondalığı
+  virgülle yazdığı için `weight` ve `reps` metin olarak da gelebilir (`"62,5"`).
+- **Kurallar** alan adlarını, tiplerini ve sınırlarını doğrular; sadece sahibi
+  oluşturabilir, okuyabilir ve silebilir; güncelleme yoktur. Belge kimliği `cid`
+  olduğundan aynı olay iki kez yazılamaz.
+- **Çift işleme koruması:** işlenen `cid`'ler ana belgede `inboxCids` listesinde
+  tutulur (en yeni 300). Arka plandaki sekme ya da cihaz olay işlemez;
+  uzaktan gelen eski bir durum işlenmiş seti silerse olay yeniden uygulanır, ama
+  her zaman tek kopya kalır. Gelen kutusu belgesi, `cid`'i içeren kayıt sunucuda
+  onaylanmadan silinmez. Çevrimdışıyken önbellekteki kutu işlenmez; bağlantı
+  gelince işlenir.
+- **Bozuk olaylar** atlanır, konsola `[saat] olay atlandı` uyarısı yazılır,
+  belge silinir ve kullanıcıya "1 kayıt okunamadı" bildirimi gösterilir.
+  Gelecekteki bir güne ait olay silinmez, günü gelince işlenir.
+- **Eşleştirme:** önce o günün kayıtlı hareketleri (kimlik, plan kimliği ya da
+  ad), sonra o günün planı; bulunamazsa yeni hareket girişi açılır.
+- **Saatin okuduğu özet:** `widget.today` (bugünün tipi, hareketler, hareket başına
+  son kilo × tekrar), `widget.watchMenu` (Kısayol menüsü satırları:
+  `Hareket · 60 kg × 8`) ve `widget.watchText` ("Bugün ne var?" metni).
+  Uygulama yeni bir günde ilk açıldığında bu özeti kendiliğinden tazeler.
+- Kod: `saat-inbox.js` (saf mantık: doğrulama, birleştirme, geri alma, özet),
+  `index.html` (dinleyici, kayıt sonrası silme, Ayarlar rehberi).
+
+### Testler
+
+```bash
+node --test tools/saat/inbox.test.mjs                 # birim testleri
+node tools/saat/e2e-playwright.mjs [ekran-klasörü]    # uçtan uca (Firebase tamamen sahte)
+# Kural testleri, yalnızca yerel Firestore emülatörüne karşı:
+java -jar cloud-firestore-emulator.jar --host 127.0.0.1 --port <PORT> --project_id demo-saat
+FIRESTORE_EMULATOR_HOST=127.0.0.1:<PORT> node --test tools/saat/rules.emulator.test.mjs
+```
+
+### Güvenlik ve Faz 1b (Cloud Function ile "saat anahtarı")
+
+Faz 1, mevcut sağlık içe aktarmasıyla aynı kimlik yolunu kullanır: Kısayol,
+oturum anahtarını (refresh token) id token'a çevirip Firestore REST'e yazar.
+Fark şu: anahtar URL'de dolaşmaz, sadece **SD Oturum** kısayolundaki bir Metin
+adımında ve POST gövdesinde durur. Yine de bu anahtar hesabın tamamına erişim
+verir ve tek tek iptal edilemez (e-posta bağlı hesaplarda şifre değişikliği eski
+anahtarları geçersiz kılar). Kısayolu paylaşmak anahtarı da paylaşmak demektir.
+
+**Faz 1b** (Firebase **Blaze** planı gerekir, bu kullanımda maliyet pratikte 0):
+
+- Cloud Function `watchEvent` (HTTPS, POST): gövdede `key` + olay. Fonksiyon
+  anahtarın SHA-256 özetini `sporDefteri/{uid}/watchKeys/{keyHash}` altında arar,
+  olayı aynı doğrulamayla `inbox`'a Admin SDK ile yazar. Anahtar sadece gelen
+  kutusuna yazabilir, okuma yapamaz.
+- "Bugün ne var?" için aynı anahtarla `watchToday` fonksiyonu sadece
+  `widget.watchMenu` / `widget.watchText` döndürür.
+- Ayarlar'da **Saat anahtarı oluştur / iptal et**: rastgele 32 bayt anahtar bir
+  kez gösterilir, Firestore'da sadece özeti tutulur; iptal edince belge silinir.
+- Kısayollar `SD Oturum` yerine bu anahtarı kullanır; mevcut sağlık içe aktarması
+  da URL'deki refresh token yerine aynı yola taşınır.
+- Kurallarda `inbox` için istemci `create` izni kaldırılabilir (yalnızca
+  fonksiyon yazar), `watchKeys` istemciye sadece oluştur/sil olarak açılır.
+- Dosyalar: yeni `functions/index.js`, `firebase.json`; `index.html` Ayarlar
+  bölümü ve `runAccountHealthImport`.
 
 ## Yerel geliştirme
 
