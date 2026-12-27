@@ -2991,7 +2991,7 @@
     var g = curatedGuideFor(name);
     if (g){
       var base = CATALOG_BY_ID[g.img] || {};
-      return { id:g.img, title:name, tr:base.tr || '', group:base.group || null, sub:base.sub || null, type:base.type, equipment:g.equipment, level:g.level };
+      return { id:g.img, title:name, tr:base.tr || '', group:base.group || null, sub:base.sub || null, type:base.type, equipment:g.equipment, level:g.level, nodraw:misleadingDrawing(name) };
     }
     return catalogFor(name);
   }
@@ -2999,8 +2999,10 @@
   function hasDrawing(id){ return !!id && !/^tf-/.test(id); }
   var TF3D_BADGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z" fill="currentColor" opacity=".16"/><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function tf3dFor(name){ return window.TF3D ? window.TF3D.forName(name) : null; }
-  function exThumb(id, cls){
-    if (id && !hasDrawing(id)) return '<span class="' + (cls||'lib-ex-thumb') + ' is-3d" aria-hidden="true">' + TF3D_BADGE + '<b>3D</b></span>';
+  /* Makine hareketinde çizim sadece "en yakın karşılık" (çoğu serbest ağırlık); 3D'si varsa çizimi hiç gösterme */
+  function misleadingDrawing(name){ var g = curatedGuideFor(name); return !!(g && g.similar && tf3dFor(name)); }
+  function exThumb(id, cls, nodraw){
+    if (id && (nodraw || !hasDrawing(id))) return '<span class="' + (cls||'lib-ex-thumb') + ' is-3d" aria-hidden="true">' + TF3D_BADGE + '<b>3D</b></span>';
     return id ? '<img class="' + (cls||'lib-ex-thumb') + '" src="exercises/' + id + '-1.svg" width="64" height="48" alt="" loading="lazy" decoding="async">' : '<span class="' + (cls||'lib-ex-thumb') + ' is-empty"></span>';
   }
   function libraryMatches(){
@@ -5396,7 +5398,7 @@
     if (!g) return '<p class="hint ex-noguide">Bu hareket için henüz rehber yok. Kendi eklediğin hareketlerde sadece geçmiş performans görünür.</p>';
     var base = 'exercises/' + g.img;
     var hlm = muscleHighlights(g);
-    var drawn = hasDrawing(g.img);
+    var drawn = hasDrawing(g.img) && !misleadingDrawing(name);
     var tfId = tf3dFor(name);
     var show3d = !!tfId && (!drawn || ui.exMedia !== 'img');
     var html = '<div class="ex-guide">' +
@@ -8719,7 +8721,7 @@
           if (swapped) subParts.unshift('Bugün yerine: ' + esc(swapped.name));
           return '<div class="plan-swap-row"><button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + currentType + '">' +
             '<span class="check-circle">' + icon('check') + '</span>' +
-            (function(){ var pi = exInfo(swapped ? swapped.name : pe.name); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb'); })() +
+            (function(){ var pi = exInfo(swapped ? swapped.name : pe.name); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb', pi && pi.nodraw); })() +
             '<div class="check-row-main"><div class="check-row-name">' + esc(pe.name) + '</div>' +
             (subParts.length ? '<div class="check-row-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
           '</button>' +
@@ -8741,7 +8743,7 @@
         var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
-        var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId);
+        var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId) && !(info && info.nodraw);
         var isActive = ex.id === activeExId;
         var totalDots = Math.max(plannedSets, ex.sets.length + (isActive ? 1 : 0));
         var dots = '';
@@ -8751,7 +8753,7 @@
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
           var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
           return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' +
-            exThumb(imgId, 'lib-ex-thumb wk-mini-img') +
+            exThumb(imgId, 'lib-ex-thumb wk-mini-img', info && info.nodraw) +
             '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
             (allDone ? '<span class="wk-mini-ok">' + icon('check') + '</span>' : '<span class="wk-mini-go">Başla</span>') +
           '</div>';
@@ -9472,7 +9474,7 @@
       var inf = exInfo(it.name);
       var base = 'data-type="' + pt + '" data-planid="' + it.id + '"';
       html += '<div class="pe-ed">' +
-        '<div class="pe-ed-top">' + exThumb(inf && inf.id, 'lib-ex-thumb pe-ed-img') +
+        '<div class="pe-ed-top">' + exThumb(inf && inf.id, 'lib-ex-thumb pe-ed-img', inf && inf.nodraw) +
           '<div class="pe-ed-name">' + esc(it.name) + '</div>' +
           '<span class="pe-ed-btns">' +
             '<button type="button" class="pe-ib" data-action="pe-move" data-dir="-1" ' + base + (i === 0 ? ' disabled' : '') + ' aria-label="Yukarı taşı">' + icon('chevronL') + '</button>' +

@@ -48,7 +48,7 @@ const GUIDE_NAMES = {
   'Cable Curl': 'cable-bar-curl', 'Leg Press': 'machine-leg-press', 'Smith Machine Squat': 'smith-machine-squat',
   'Seated Leg Curl': 'seated-leg-curl', 'Leg Extension': 'machine-leg-extension',
   'Lunges (İyi olursa)': 'dumbbell-alternating-forward-lunge', 'Standing Calf Raise': 'standing-calf-raise-machine',
-  'Crunch Machine': 'machine-crunch', 'Chest Supported Row': 'chest-supported-dumbbell-row',
+  'Crunch Machine': 'machine-crunch', 'Chest Supported Row': 'machine-neutral-row',
   'Abdominal Machine': 'machine-crunch',
 }
 
