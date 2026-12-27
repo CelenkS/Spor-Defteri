@@ -2787,6 +2787,12 @@
   .saat-code{ margin:0; flex:1; min-width:0; max-height:96px; overflow:auto; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--surface-3); color:var(--text); border-radius:14px; padding:9px 11px; }
   .saat-warn{ background:var(--push-soft); color:var(--text); border-radius:var(--r-ctrl); padding:10px 12px; font-size:13px; line-height:1.45; margin-bottom:8px; }
   .saat-tok-btn{ width:100%; }
+  /* Ayarlar > Huawei / diğer saatler (Apple Sağlık üzerinden) */
+  .hw-guide{ padding:0; overflow:hidden; margin-top:10px; }
+  .hw-guide[open] .saat-sum::after{ content:'−'; }
+  .hw-guide .wg-steps code, .hw-guide .hint code, .hw-code{ overflow-wrap:anywhere; font-size:.92em; }
+  .hw-code{ display:block; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.5; white-space:pre-wrap; background:var(--surface-3); color:var(--text); border-radius:14px; padding:9px 11px; }
+  .hw-note{ background:var(--surface-2); border-radius:var(--r-ctrl); padding:10px 12px; font-size:13px; line-height:1.45; color:var(--text); }
 </style>
 </head>
 <body>
@@ -2807,6 +2813,7 @@
 <script src="kalori.js"></script>
 <script src="cardio-anim.js"></script>
 <script src="saat-inbox.js"></script>
+<script src="saglik-import.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -2899,10 +2906,22 @@
      Örnek: index.html?adim=8412&kardiyoTip=kosu&kardiyoDk=32&kardiyoKm=5.1&kardiyoKcal=310&kardiyoId=2026-09-27T07:15
      "adim" ve "kardiyoTip+kardiyoDk" birbirinden bağımsız, ikisi de opsiyonel. */
   var healthImportApplied = false;
-  var HEALTH_CARDIO_TYPE_MAP = { yurus:'yurus', walking:'yurus', kosu:'kosu', running:'kosu', bisiklet:'bisiklet', cycling:'bisiklet', yuzme:'yuzme', swimming:'yuzme', ip:'ip', jumprope:'ip', diger:'diger', other:'diger' };
-  function mapHealthCardioType(raw){
-    var k = (raw||'').toLowerCase();
-    return HEALTH_CARDIO_TYPE_MAP[k] || 'diger';
+  /* Antrenmanlar (saglik-import.js): eski tekli kardiyo parametreleri ve tek seferde bütün günü taşıyan
+     "antrenmanlar" (satır başına tür;süre;mesafe;enerji;başlangıç;nabız). Kuvvet antrenmanı kardiyo sayılmaz. */
+  function healthWorkoutsFromParams(params){
+    var out = { items: [], errors: [] };
+    if (!window.SaglikImport) return out;
+    var get = function(k){ return params.get(k); };
+    var leg = SaglikImport.fromLegacyParams(get);
+    if (leg){ if (leg.ok) out.items.push(leg.item); else out.errors.push({ line: 0, err: leg.err }); }
+    var multi = SaglikImport.parseList(get('antrenmanlar'));
+    out.items = out.items.concat(multi.items);
+    out.errors = out.errors.concat(multi.errors);
+    if (out.errors.length) console.warn('[saglik] okunamayan antrenman satırı', out.errors);
+    return out;
+  }
+  function healthWorkoutOpts(){
+    return { newId: newId, estimate: function(type, dk, km, hr){ return cardioCalories(type, dk, km, null, hr); } };
   }
   /* Kısayollar sayıyı bazen Türkçe biçimde gönderir: "8.412" (binlik) ya da "72,4" (ondalık) */
   function healthNum(v, intLike){
@@ -2940,9 +2959,12 @@
     var params;
     try { params = new URLSearchParams(location.search); } catch(e){ return; }
     var stepsParam = params.get('adim');
-    var cTip = params.get('kardiyoTip'), cDk = params.get('kardiyoDk'), cKm = params.get('kardiyoKm'), cKcal = params.get('kardiyoKcal'), cId = params.get('kardiyoId');
+    var wk = healthWorkoutsFromParams(params);
     var extra = healthExtraParams(params);
-    if (!stepsParam && !(cTip && cDk) && !Object.keys(extra).length) return false;
+    if (!stepsParam && !wk.items.length && !Object.keys(extra).length){
+      if (wk.errors.length){ try { history.replaceState(null, '', location.pathname + location.hash); } catch(e3){} }
+      return false;
+    }
     var key = todayKey();
     var d = dayOf(key);
     var changed = false;
@@ -2953,25 +2975,12 @@
     ['sleepHours', 'restingHr', 'hrv', 'activeKcal'].forEach(function(k){ if (extra[k] != null){ d[k] = extra[k]; changed = true; } });
     if (extra.kg != null && upsertWeightEntry(state.weightLog, key, extra)) changed = true;
     if (changed) d.healthAt = new Date().toISOString();
-    if (cTip && cDk){
-      var durationMin = num(cDk, 0);
-      var alreadyImported = cId && d.cardio.some(function(c){ return c.importId === cId; });
-      if (durationMin > 0 && !alreadyImported){
-        var typeKey = mapHealthCardioType(cTip);
-        var distanceKm = (cKm !== null && cKm !== '') ? num(cKm, null) : null;
-        var cHr = healthNum(params.get('kardiyoNabiz'), true); cHr = cHr !== null && cHr >= 60 && cHr <= 230 ? Math.round(cHr) : null;
-        var fromWatch = cKcal !== null && cKcal !== '' && num(cKcal,0) > 0;
-        var calories = fromWatch ? Math.round(num(cKcal)) : cardioCalories(typeKey, durationMin, distanceKm, null, cHr);
-        var imp = { id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: cId || null };
-        if (cHr) imp.avgHr = cHr;
-        imp.kcalBasis = fromWatch ? 'watch' : 'net';
-        d.cardio.push(imp);
-        changed = true;
-      }
-    }
+    var wr = wk.items.length ? SaglikImport.applyToDay(d, wk.items, healthWorkoutOpts()) : null;
+    if (wr && wr.changed) changed = true;
     if (changed){
       scheduleSave();
-      if (cTip && cDk){ ui.tab = 'cardio'; ui.period = 'day'; ui.dayDetailKind = 'cardio'; ui.dayDetailKey = key; }
+      if (wr && wr.cardio){ ui.tab = 'cardio'; ui.period = 'day'; ui.dayDetailKind = 'cardio'; ui.dayDetailKey = key; }
+      else if (wr && wr.strength){ ui.tab = 'workout'; ui.period = 'day'; }
       saveUiState();
     }
     try { history.replaceState(null, '', location.pathname + location.hash); } catch(e2){}
@@ -3022,14 +3031,10 @@
     var acctUid = params.get('hesap'), acctToken = params.get('anahtar');
     if (!acctUid || !acctToken) return null;
     var stepsParam = params.get('adim');
-    var cTip = params.get('kardiyoTip'), cDk = params.get('kardiyoDk');
+    var wk = healthWorkoutsFromParams(params);
     var extra = healthExtraParams(params);
-    if (!stepsParam && !(cTip && cDk) && !Object.keys(extra).length) return null;
-    return {
-      uid: acctUid, token: acctToken, adim: stepsParam, extra: extra,
-      kardiyoTip: cTip, kardiyoDk: cDk,
-      kardiyoKm: params.get('kardiyoKm'), kardiyoKcal: params.get('kardiyoKcal'), kardiyoId: params.get('kardiyoId'), kardiyoNabiz: params.get('kardiyoNabiz')
-    };
+    if (!stepsParam && !wk.items.length && !Object.keys(extra).length) return null;
+    return { uid: acctUid, token: acctToken, adim: stepsParam, extra: extra, workouts: wk.items };
   }
 
   function renderAccountImportStatus(st, detail){
@@ -3098,36 +3103,31 @@
       }
       if (Object.keys(dayFields).length){ dayFields.healthAt = new Date().toISOString(); fieldPaths.push('days.' + seg + '.healthAt'); }
 
-      if (p.kardiyoTip && p.kardiyoDk){
-        var durationMin = num(p.kardiyoDk, 0);
-        if (durationMin > 0){
-          var getRes = await fetch(docUrl + '?mask.fieldPaths=' + encodeURIComponent('days.' + seg + '.cardio'), {
-            headers:{ 'Authorization':'Bearer ' + idToken }
+      if (p.workouts && p.workouts.length){
+        /* günün yalnızca antrenmanla ilgili alanları okunur, işlenir ve sadece değişenler yazılır */
+        var WK_FIELDS = ['cardio', 'durationMin', 'workoutKcal', 'workoutKcalBasis', 'workoutImportIds'];
+        var getRes = await fetch(docUrl + '?' + WK_FIELDS.map(function(f){ return 'mask.fieldPaths=' + encodeURIComponent('days.' + seg + '.' + f); }).join('&'), {
+          headers:{ 'Authorization':'Bearer ' + idToken }
+        });
+        var curDay = {};
+        if (getRes.ok){
+          var getData = await getRes.json();
+          var daysVal = getData.fields && getData.fields.days;
+          var dayVal = daysVal && daysVal.mapValue && daysVal.mapValue.fields && daysVal.mapValue.fields[key];
+          curDay = dayVal ? (fsDecodeVal(dayVal) || {}) : {};
+        } else if (getRes.status !== 404){
+          throw new Error('Mevcut antrenman verisi okunamadı.');
+        }
+        var before = JSON.stringify(WK_FIELDS.map(function(f){ return curDay[f] === undefined ? null : curDay[f]; }));
+        var wr = SaglikImport.applyToDay(curDay, p.workouts, healthWorkoutOpts());
+        if (wr.changed){
+          var prev = JSON.parse(before);
+          WK_FIELDS.forEach(function(f, i){
+            var v = curDay[f] === undefined ? null : curDay[f];
+            if (JSON.stringify(v) === JSON.stringify(prev[i])) return;
+            dayFields[f] = v; fieldPaths.push('days.' + seg + '.' + f);
           });
-          var existingCardio = [];
-          if (getRes.ok){
-            var getData = await getRes.json();
-            var daysVal = getData.fields && getData.fields.days;
-            var dayVal = daysVal && daysVal.mapValue && daysVal.mapValue.fields && daysVal.mapValue.fields[key];
-            var cardioVal = dayVal && dayVal.mapValue && dayVal.mapValue.fields && dayVal.mapValue.fields.cardio;
-            existingCardio = cardioVal ? (fsDecodeVal(cardioVal) || []) : [];
-          } else if (getRes.status !== 404){
-            throw new Error('Mevcut kardiyo verisi okunamadı.');
-          }
-          var alreadyImported = p.kardiyoId && existingCardio.some(function(c){ return c.importId === p.kardiyoId; });
-          if (!alreadyImported){
-            var typeKey = mapHealthCardioType(p.kardiyoTip);
-            var distanceKm = (p.kardiyoKm !== null && p.kardiyoKm !== '') ? num(p.kardiyoKm, null) : null;
-            var pHr = p.kardiyoNabiz != null && p.kardiyoNabiz !== '' ? healthNum(p.kardiyoNabiz, true) : null; pHr = pHr !== null && pHr >= 60 && pHr <= 230 ? Math.round(pHr) : null;
-            var pWatch = p.kardiyoKcal !== null && p.kardiyoKcal !== undefined && p.kardiyoKcal !== '' && num(p.kardiyoKcal,0) > 0;
-            var calories = pWatch ? Math.round(num(p.kardiyoKcal)) : cardioCalories(typeKey, durationMin, distanceKm, null, pHr);
-            var pImp = { id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: p.kardiyoId || null, kcalBasis: pWatch ? 'watch' : 'net' };
-            if (pHr) pImp.avgHr = pHr;
-            existingCardio.push(pImp);
-            dayFields.cardio = existingCardio;
-            fieldPaths.push('days.' + seg + '.cardio');
-            summaryParts.push(durationMin + ' dk kardiyo');
-          }
+          summaryParts.push(SaglikImport.summaryText(wr));
         }
       }
 
@@ -4999,6 +4999,8 @@
       /* Apple Sağlık / saatten gelenler: sadece varsa tut */
       ['restingHr', 'hrv', 'activeKcal'].forEach(function(hk){ if (typeof day[hk] === 'number' && day[hk] > 0) out.days[k][hk] = day[hk]; });
       if (typeof day.healthAt === 'string') out.days[k].healthAt = day.healthAt;
+      /* Apple Sağlık'tan gelen kuvvet antrenmanı: saatin kalorisi ve tekrar eklemeyi önleyen kimlikler */
+      if (window.SaglikImport) SaglikImport.normalizeDayFields(day, out.days[k]);
     });
     /* Apple Watch / Kısayollar gelen kutusu: işlenmiş olay kimlikleri (çift işlemeyi önler) ve saatten başlatılan antrenman */
     out.inboxCids = Array.isArray(s.inboxCids) ? s.inboxCids.filter(function(c){ return typeof c === 'string' && c.length <= 64; }).slice(-300) : [];
@@ -5617,12 +5619,17 @@
     var key = keyForDate(dateObj);
     var d = state.days[key];
     var type = typeForDate(dateObj);
-    var setCount = 0, volume = 0, exCount = 0;
+    var setCount = 0, volume = 0, exCount = 0, watchMin = 0, watchKcal = 0;
     if (d){
       exCount = (d.exercises||[]).length;
       (d.exercises||[]).forEach(function(ex){ (ex.sets||[]).forEach(function(s){ setCount++; volume += num(s.reps)*num(s.weight); }); });
+      /* saatte kaydedilip Apple Sağlık'tan gelen kuvvet antrenmanı da günü "yapıldı" sayar */
+      if (Array.isArray(d.workoutImportIds) && d.workoutImportIds.length){ watchMin = num(d.durationMin, 0); watchKcal = num(d.workoutKcal, 0); }
     }
-    return { type:type, exCount:exCount, setCount:setCount, volume:round(volume), done: exCount>0 };
+    var watchOnly = !exCount && watchMin > 0;
+    return { type:type, exCount:exCount, setCount:setCount, volume:round(volume), done: exCount>0 || watchOnly,
+      watchMin:watchMin, watchKcal:watchKcal, watchOnly:watchOnly,
+      doneText: watchOnly ? (watchMin + ' dk, saatten') : (setCount + ' set') };
   }
   function monthWorkoutBreakdown(year, month){
     var days = allDaysInMonth(year, month);
@@ -6719,7 +6726,7 @@
     var sleepGoal = s.sleepGoalHours || 8;
     var spor = { id:'spor', name:'Spor', color:'--c-green', items:[] };
     if (wS.type !== 'rest'){
-      spor.items.push({ id:'workout', label: typeInfo(wS.type).label + ' antrenmanı', meta: wS.done ? (wS.setCount + ' set') : '', done: wS.done, action:'home-go', attrs:{ tab:'workout' } });
+      spor.items.push({ id:'workout', label: typeInfo(wS.type).label + ' antrenmanı', meta: wS.done ? wS.doneText : '', done: wS.done, action:'home-go', attrs:{ tab:'workout' } });
     }
     spor.items.push({ id:'cardio', label:'Kardiyo', meta: cardio.count ? (cardio.durationMin + ' dk') : '', done: cardio.count > 0, action:'home-go', attrs:{ tab:'cardio' } });
     spor.items.push({ id:'steps', label:'Adım', meta: (d.steps||0).toLocaleString('tr-TR') + ' / ' + stepsGoal.toLocaleString('tr-TR'), done: (d.steps||0) >= stepsGoal, action:'scroll-to-section', attrs:{ target:'home-steps-anchor' } });
@@ -7281,7 +7288,7 @@
     var tasks = [];
     if (wS.type !== 'rest'){
       tasks.push({ id:'workout', status:statusOf('workout', wS.done), skippable:true, action:'open-today-task', attrs:{tab:'workout'},
-        label:'Antrenman: ' + typeInfo(wS.type).label, sub: wS.done ? (wS.setCount + ' set tamamlandı') : 'Henüz başlanmadı',
+        label:'Antrenman: ' + typeInfo(wS.type).label, sub: wS.done ? (wS.doneText + (wS.watchOnly ? '' : ' tamamlandı')) : 'Henüz başlanmadı',
         tag:'🔁 Günlük', chip2: typeInfo(wS.type).label, img: TYPE_HERO_IMG[wS.type] });
     }
     tasks.push({ id:'cardio', status:statusOf('cardio', cardio.count > 0), skippable:true, action:'open-today-task', attrs:{tab:'cardio'},
@@ -7535,7 +7542,8 @@
   }
   function healthStripHtml(k){
     var d = state.days[k] || {};
-    if (!d.activeKcal && !d.restingHr && !d.hrv) return '';
+    var gucMin = Array.isArray(d.workoutImportIds) && d.workoutImportIds.length ? num(d.durationMin, 0) : 0;
+    if (!d.activeKcal && !d.restingHr && !d.hrv && !gucMin) return '';
     var chips = [], warn = 0, good = 0;
     var delta = function(v, base, unit, lowerIsGood){
       if (base == null) return '';
@@ -7544,6 +7552,7 @@
       return '<em class="' + (better ? 'is-good' : 'is-bad') + '">' + (df > 0 ? '+' : '−') + Math.abs(df) + unit + '</em>';
     };
     if (d.activeKcal) chips.push('<span class="hs-chip">' + icon('flame') + '<b>' + d.activeKcal.toLocaleString('tr-TR') + '</b> aktif kcal</span>');
+    if (gucMin) chips.push('<span class="hs-chip">' + icon('dumbbell') + '<b>' + gucMin + '</b> dk kuvvet' + (d.workoutKcal ? ' · <b>' + num(d.workoutKcal, 0).toLocaleString('tr-TR') + '</b> kcal' : '') + '</span>');
     if (d.restingHr){
       var rb = healthBaseline(k, 'restingHr');
       if (rb != null && d.restingHr >= rb + 5) warn++; else if (rb != null && d.restingHr <= rb - 2) good++;
@@ -7603,6 +7612,49 @@
         '<div class="hint">Bu adres hesabına tam erişim sağlar, kimseyle paylaşma.</div>' +
       '</div>';
   }
+  /* ---------- Ayarlar: Huawei / diğer saatler (Apple Sağlık üzerinden) ----------
+     Huawei saatlerine üçüncü taraf uygulama kurulamıyor. Saat antrenmanı kendi spor moduyla kaydeder,
+     Huawei Sağlık bunu Apple Sağlık'a yazar, tek bir Kısayol bugünün bütün antrenmanlarını ve adımı
+     "antrenmanlar" + "adim" parametreleriyle gönderir (bkz. saglik-import.js). */
+  var hwGuideOpen = false;
+  function renderHuaweiGuideSection(){
+    var st = function(items){ return '<ol class="wg-steps">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>'; };
+    var sub = function(t){ return '<div class="saat-sub">' + t + '</div>'; };
+    return '<details class="form hw-guide"' + (hwGuideOpen ? ' open' : '') + '>' +
+      '<summary class="saat-sum">' + icon('heart') + '<span><b>Huawei / diğer saatler (Apple Sağlık üzerinden)</b><small>Saatin kendi spor moduyla kaydet, antrenmanlar ve adım tek kısayolla gelsin</small></span></summary>' +
+      '<div class="saat-body">' +
+        '<div class="hint">Huawei Watch gibi saatlere Spor Defteri kurulamıyor. Bunun yerine antrenmanı saatin kendi modlarıyla kaydedersin (<b>Kuvvet antrenmanı</b>, koşu, yürüyüş, bisiklet, eliptik, HIIT…). Huawei Sağlık bunları Apple Sağlık\'a yazar, Kısayol da bugünkü hepsini tek seferde buraya gönderir. Garmin, Samsung, Polar gibi Sağlık\'a yazan her saat aynı yolla çalışır.</div>' +
+        sub('1. Huawei Sağlık → Apple Sağlık eşitlemesini aç') +
+        st([
+          '<b>Huawei Sağlık</b> uygulamasında <b>Ben</b> (Me) sekmesi → <b>Gizlilik yönetimi</b> (Privacy) → <b>Veri paylaşımı</b> (Data sharing) → <b>Sağlık</b> (Apple Health). Bazı sürümlerde yol <b>Ben → Ayarlar → Veri paylaşımı ve yetkilendirme</b>. Menü adları sürüme göre değişiyor; “Sağlık” ya da “Apple Sağlık” yazan anahtarı bul.',
+          'Açılan Apple Sağlık izin ekranında en azından <b>Antrenmanlar</b> (Workouts), <b>Adımlar</b> (Steps), <b>Kalp Atış Hızı</b> (Heart Rate) ve <b>Etkin Enerji</b> (Active Energy) için yazma iznini aç.',
+          'Kontrol: iPhone <b>Ayarlar → Sağlık → Veri Erişimi ve Aygıtlar → Huawei Health</b>. Aynı dört tür açık olmalı. Saatte bir antrenman bitirdikten sonra Huawei Sağlık\'ı bir kez açmak eşitlemeyi hızlandırır.'
+        ]) +
+        sub('2. Kısayolu kur (tek kısayol, bütün gün)') +
+        st([
+          '<b>Kısayollar</b> → <b>+</b> → adını <b>SD Saat</b> koy.',
+          '<b>Sağlık Örneklerini Bul</b> (Find Health Samples): Tür <i>Adımlar</i>, Başlangıç Tarihi <i>bugün</i>. Ardından <b>İstatistikleri Hesapla</b> (Calculate Statistics): <i>Toplam</i>.',
+          '<b>Antrenmanları Bul</b> (Find Workouts): Başlangıç Tarihi <i>bugün</i>. Bu eylem yoksa <b>Sağlık Örneklerini Bul</b>, Tür <i>Antrenmanlar</i>.',
+          '<b>Her Biri İçin Tekrarla</b> (Repeat with Each): bulunan antrenmanlar. İçine önce <b>Tarihler Arasındaki Süreyi Al</b> (Get Time Between Dates): <i>Tekrar Öğesi › Başlangıç Tarihi</i> ile <i>Tekrar Öğesi › Bitiş Tarihi</i> arası, <i>Dakika</i>.',
+          'Döngünün içine <b>Metin</b> (Text) ekle, alanları noktalı virgülle ayır:<span class="hw-code">Tür;Dakika;Mesafe;Enerji;Başlangıç Tarihi</span>Her birine değişken koy: <i>Tekrar Öğesi › Tür</i> (Type), az önceki <i>Tarihler Arasındaki Süre</i>, <i>Mesafe</i> (Distance), <i>Etkin Enerji</i> ya da <i>Toplam Enerji</i> (Active/Total Energy), <i>Başlangıç Tarihi</i> (Start Date). Başlangıç Tarihi\'ne dokunup <b>Tarih Biçimi: ISO 8601</b> seç. Mesafe ya da enerji yoksa boş kalabilir.',
+          'Döngüden sonra <b>Metni Birleştir</b> (Combine Text): <i>Tekrar Sonuçları</i>, ayırıcı <i>Yeni Satırlar</i> (New Lines). Ardından <b>URL Kodla</b> (URL Encode).',
+          '<b>URL</b> eylemi: yukarıdaki “Apple Sağlık ve akıllı saat” bölümünde <b>Kopyala</b> ile aldığın adresin sonuna <code>&amp;adim=</code> + <i>İstatistik</i> ve <code>&amp;antrenmanlar=</code> + <i>URL Kodlanmış Metin</i> ekle.',
+          '<b>URL\'leri Aç</b> (Open URLs) ile bitir. Aynı gün kısayolu kaç kez çalıştırırsan çalıştır, bir antrenman iki kez eklenmez.'
+        ]) +
+        '<div class="hint">Gönderilen satırlar şöyle görünür:<span class="hw-code">Geleneksel Kuvvet Antrenmanı;52;;310 kcal;2026-12-27T18:05:00+03:00\nKoşu;32;5,1 km;298 kcal;2026-12-27T07:15:00+03:00</span>Tür adı Türkçe ya da İngilizce olabilir. <b>Geleneksel/Fonksiyonel Kuvvet Antrenmanı</b> (Traditional/Functional Strength Training) ve <b>Core</b> günün ağırlık antrenmanına yazılır. HIIT, eliptik, merdiven, yüzme, bisiklet, koşu, yürüyüş ve diğerleri kardiyo olarak eklenir.</div>' +
+        sub('3. Otomatik çalıştır') +
+        st([
+          'Kısayollar → <b>Otomasyon</b> → <b>+</b> (Yeni Otomasyon) → <b>Günün Saati</b> (Time of Day), örneğin her gün <i>21:00</i>. Ya da <b>Uygulama</b> (App) → <i>Huawei Health</i> → <b>Kapatıldığında</b> (Is Closed).',
+          '<b>Hemen Çalıştır</b>\'ı (Run Immediately) seç, “Çalıştırınca Bildir”i istersen kapat. Eylem olarak <b>Kısayolu Çalıştır</b> → <i>SD Saat</i>.',
+          'İlk çalıştırmada iPhone Kısayollar\'ın Sağlık verilerini okumasına izin ister: Antrenmanlar, Adımlar, Etkin Enerji ve Kalp Atış Hızı\'na izin ver.'
+        ]) +
+        '<div class="hw-note"><b>Bilmen gerekenler.</b> Set, tekrar ve kilo saatten gelmez; Apple Sağlık bunları tutmuyor. Bunları telefonda antrenman kartına girersin, saatten gelen süre ve kalori aynı güne eklenir. Saatte kuvvet antrenmanı kaydettiğin gün, set girmesen de antrenman “yapıldı” sayılır. Huawei Sağlık nabzı ve enerjiyi her zaman Apple Sağlık\'a aktarmayabilir. Enerji gelmezse kardiyo kalorisini uygulama kendi formülüyle hesaplar, kuvvet antrenmanında kalori boş kalır. Kuvvet antrenmanının kalorisi bilgi olarak gösterilir, “Yakılan”a eklenmez: “Hedeflerimi hesapla” ile bulunan kalori hedefi ağırlık antrenmanını zaten içeriyor, böylece iki kez sayılmaz.</div>' +
+      '</div>' +
+    '</details>';
+  }
+  document.addEventListener('toggle', function(e){
+    if (e.target && e.target.classList && e.target.classList.contains('hw-guide')) hwGuideOpen = e.target.open;
+  }, true);
   function renderTrackers(){
     var d = dayOf(todayKey()), s = state.settings;
     var sg = s.stepsGoalPerDay || 8000, wg = s.waterGoalMl || 2500, lg = s.sleepGoalHours || 8;
@@ -7774,7 +7826,7 @@
     var cardio = dayCardioTotals(key);
     var isToday = key === todayKey();
     var label = dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + ' ' + WEEKDAYS_FULL[dateObj.getDay()] + (isToday ? ', bugün' : '');
-    var workoutVal = wS.type === 'rest' ? 'Dinlenme' : (wS.done ? (wS.setCount + ' set, ' + wS.volume.toLocaleString('tr-TR') + ' kg') : 'Henüz kayıt yok');
+    var workoutVal = wS.type === 'rest' ? 'Dinlenme' : (wS.done ? (wS.watchOnly ? wS.doneText : (wS.setCount + ' set, ' + wS.volume.toLocaleString('tr-TR') + ' kg')) : 'Henüz kayıt yok');
     var html = '<div class="day-sum-card">' +
       '<div class="day-sum-head"><div class="day-sum-title">' + esc(label) + '</div>' +
       '<button type="button" class="day-sum-close" data-action="close-home-day">' + icon('close') + '</button></div>' +
@@ -8665,8 +8717,8 @@
       var w = dayWorkoutSummary(d), ti = typeInfo(w.type);
       var shortL = ti.label.split(' ')[0];
       o.style = '--cc:var(' + ti.colorVar + ');--cc-soft:var(' + ti.softVar + ')';
-      if (w.done && w.type === 'rest'){ o.cls = ' is-hit is-type'; o.style = '--cc:var(--ink);--cc-soft:var(--surface-2)'; o.val = 'Ekstra'; o.aria = 'plan dışı antrenman, ' + w.setCount + ' set'; }
-      else if (w.done){ o.cls = ' is-hit is-type'; o.fill = 1; o.val = shortL; o.aria = ti.label + ', yapıldı, ' + w.setCount + ' set'; }
+      if (w.done && w.type === 'rest'){ o.cls = ' is-hit is-type'; o.style = '--cc:var(--ink);--cc-soft:var(--surface-2)'; o.val = 'Ekstra'; o.aria = 'plan dışı antrenman, ' + w.doneText; }
+      else if (w.done){ o.cls = ' is-hit is-type'; o.fill = 1; o.val = shortL; o.aria = ti.label + ', yapıldı, ' + w.doneText; }
       else if (w.type === 'rest'){ o.cls = ' is-rest'; o.val = ''; o.aria = 'dinlenme'; }
       else if (future || key === today){ o.cls = ' is-planned'; o.val = shortL; o.aria = ti.label + ', planlı'; }
       else { o.cls = ' is-missed'; o.val = shortL; o.aria = ti.label + ', yapılmadı'; }
@@ -8770,7 +8822,7 @@
       var rowFig = s.type !== 'rest' ? dayFigure(s.type, 'row-fig', true) : '';
       iconHtml = rowFig ? ('<div class="day-icon day-icon-fig">' + rowFig + '</div>') : s.type === 'rest' ? '<div class="day-icon" style="background:var(--rest-soft);color:var(--rest)">' + icon('moon') + '</div>' : '<div class="day-icon" style="background:var(' + (s.type==='rest' ? '--rest-soft' : (s.done ? ti.softVar : '--surface-3')) + ');color:var(' + (s.type==='rest' ? '--rest' : (s.done ? ti.colorVar : '--text-faint')) + ')">' + icon('dumbbell') + '</div>';
       midHtml = '<span class="day-type-badge" style="background:var(' + ti.softVar + ');color:var(' + ti.colorVar + ')"><span class="dot" style="background:var(' + ti.colorVar + ')"></span>' + ti.label + '</span>' +
-        (s.type!=='rest' ? ('<div class="day-mid-sub">' + (s.done ? (s.setCount + ' set, ' + s.volume.toLocaleString('tr-TR') + ' kg hacim') : 'Henüz işlenmedi') + '</div>') : '');
+        (s.type!=='rest' ? ('<div class="day-mid-sub">' + (s.done ? (s.watchOnly ? s.doneText + (s.watchKcal ? ', ' + s.watchKcal.toLocaleString('tr-TR') + ' kcal' : '') : (s.setCount + ' set, ' + s.volume.toLocaleString('tr-TR') + ' kg hacim')) : 'Henüz işlenmedi') + '</div>') : '');
       rightHtml = s.type==='rest' ? '<div class="day-right-val is-empty">—</div>' : ('<div class="day-check' + (s.done?' is-done':'') + '"' + (s.done ? (' style="background:var(' + ti.colorVar + ')"') : '') + '>' + (s.done ? icon('check') : '') + '</div>');
     }
     return '<button class="day-row" data-action="open-day" data-key="' + key + '">' +
@@ -8814,6 +8866,10 @@
       var canStart = keyForDate(days[0]) === todayKey() && s0.type !== 'rest' && !workoutSessionStartedAt;
       var nPlan0 = (state.exercisePlans[s0.type] || []).length;
       var foot0 = s0.type === 'rest' ? '' : (s0.setCount ? s0.setCount + ' set, ' + s0.volume.toLocaleString('tr-TR') + ' kg' : nPlan0 + ' hareket planlı');
+      if (s0.watchMin){
+        var w0 = s0.watchMin + ' dk' + (s0.watchKcal ? ', ' + s0.watchKcal.toLocaleString('tr-TR') + ' kcal' : '') + ' saatten';
+        foot0 = s0.setCount ? foot0 + ' · ' + w0 : w0;
+      }
       return '<div class="hero-card' + (fig0 ? ' has-day-fig' : '') + (canStart ? ' has-cta' : '') + '" style="--qc:var(' + ti0.colorVar + ')">' + fig0 +
         '<div class="hero-label">' + label + '</div>' +
         '<div class="hero-big hero-day-title">' + ti0.label + '</div>' +
@@ -9801,6 +9857,7 @@
       '</div>' +
       renderAccountSyncSection() +
       renderHealthLinkSection() +
+      renderHuaweiGuideSection() +
       renderWidgetSection() +
       renderShortcutTokenSection() +
       renderWatchSection() +

@@ -2,7 +2,7 @@
 // v2: aynı origin dosyalar için "önce ağ, olmazsa önbellek" (network-first) —
 // böylece her deploy sonrası site her zaman en güncel halini gösterir,
 // sadece internet yokken önbellekteki son bilinen haline düşer.
-var CACHE_NAME = 'spor-defteri-v67';
+var CACHE_NAME = 'spor-defteri-v68';
 // 3D hareket dosyaları (tf3d/data, ~300 MB) önceden indirilmez. Açılan hareketlerin dosyaları
 // ayrı bir önbellekte tutulur (önce önbellek, dosyalar değişmez); en eski kullanılanlar silinir.
 var TF3D_CACHE = 'spor-defteri-tf3d-v2';
@@ -27,6 +27,7 @@ var APP_SHELL = [
   './kalori.js',
   './cardio-anim.js',
   './saat-inbox.js',
+  './saglik-import.js',
   './spor-widget.js',
   './fonts/barlow-condensed-600.woff2',
   './fonts/barlow-condensed-700.woff2',

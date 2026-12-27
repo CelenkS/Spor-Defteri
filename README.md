@@ -171,7 +171,12 @@ https://celenks.github.io/Spor-Defteri/?kardiyoTip=kosu&kardiyoDk=32&kardiyoKm=5
 ```
 
 - `adim`: bugünün toplam adım sayısı (sayı).
-- `kardiyoTip`: `yurus`, `kosu`, `bisiklet`, `yuzme`, `ip` veya `diger`.
+- `kardiyoTip`: `yurus`, `kosu`, `bisiklet`, `yuzme`, `ip`, `eliptik`, `kurek`,
+  `merdiven`, `hiit`, `futbol`, `basket` veya `diger`. Apple Sağlık'taki tür adı da
+  olduğu gibi verilebilir (Türkçe ya da İngilizce, ör. `Running`, `Koşu`,
+  `High Intensity Interval Training`). `guc` ya da bir kuvvet antrenmanı adı
+  (`Traditional Strength Training`) verilirse kayıt kardiyo olmaz, aşağıdaki
+  "Huawei / diğer saatler" bölümündeki gibi günün antrenmanına yazılır.
 - `kardiyoDk`: kardiyo süresi (dakika).
 - `kardiyoKm`, `kardiyoKcal`: opsiyonel, mesafe (km) ve kalori — verilmezse
   uygulama kaloriyi kendi formülüyle hesaplar (aşağıdaki "Kalori hesabı").
@@ -231,8 +236,85 @@ olmadan sadece `adim` ile açarsan eski (tarayıcı oturumuna bağlı) yöntem
    bildirim olarak bekler ve sen dokunmazsan hiç çalışmaz.
 
 Tam menü/eylem adları iOS sürümüne göre küçük farklılıklar gösterebilir; takılırsan
-ekran görüntüsü at, birlikte ilerleriz. Huawei Health için bu yöntemin bir eşdeğeri
-yok — o taraf şimdilik elle giriş ile devam ediyor.
+ekran görüntüsü at, birlikte ilerleriz. Huawei ve diğer saatler için aşağıdaki bölüme bak.
+
+## Huawei / diğer saatler (Apple Sağlık üzerinden)
+
+Huawei Watch'lara (ör. GT 3 Pro) iPhone ile eşliyken üçüncü taraf uygulama
+kurulamıyor. Çalışan yol: antrenmanı saatin kendi spor moduyla kaydet (Kuvvet
+antrenmanı, koşu, yürüyüş, bisiklet, eliptik, HIIT…), Huawei Sağlık bunu Apple
+Sağlık'a yazsın, tek bir Kısayol bugünün bütün antrenmanlarını ve adımı göndersin.
+Adım adım kurulum uygulamada: **Ayarlar > Apple Sağlık ve akıllı saat > Huawei /
+diğer saatler (Apple Sağlık üzerinden)**. Garmin, Samsung, Polar gibi Sağlık'a yazan
+her saat aynı yolla çalışır.
+
+1. **Eşitleme:** Huawei Sağlık > **Ben** (Me) > **Gizlilik yönetimi** (Privacy) >
+   **Veri paylaşımı** (Data sharing) > **Sağlık** (Apple Health); bazı sürümlerde
+   **Ben > Ayarlar > Veri paylaşımı ve yetkilendirme**. Menü adları sürüme göre
+   değişiyor. İzin ekranında **Antrenmanlar**, **Adımlar**, **Kalp Atış Hızı** ve
+   **Etkin Enerji** için yazma iznini aç.
+2. **Kısayol** (eylem adları Türkçe / İngilizce):
+   - **Sağlık Örneklerini Bul** (Find Health Samples): Adımlar, bugün →
+     **İstatistikleri Hesapla** (Calculate Statistics): Toplam.
+   - **Antrenmanları Bul** (Find Workouts): Başlangıç Tarihi bugün.
+   - **Her Biri İçin Tekrarla** (Repeat with Each): içinde
+     **Tarihler Arasındaki Süreyi Al** (Get Time Between Dates, Başlangıç → Bitiş,
+     Dakika) ve **Metin** (Text): `Tür;Dakika;Mesafe;Enerji;Başlangıç Tarihi`
+     (Başlangıç Tarihi için Tarih Biçimi: ISO 8601).
+   - **Metni Birleştir** (Combine Text): Yeni Satırlar → **URL Kodla** (URL Encode).
+   - **URL**: Ayarlar'dan kopyalanan `?hesap=…&anahtar=…` adresi +
+     `&adim=[Toplam]&antrenmanlar=[URL kodlanmış metin]` → **URL'leri Aç** (Open URLs).
+3. **Otomasyon:** Otomasyon > + > **Günün Saati** (ör. her gün 21:00) ya da
+   **Uygulama** > Huawei Health > **Kapatıldığında**; **Hemen Çalıştır** seçili olsun.
+
+### `antrenmanlar` parametresi
+
+Satır başına bir antrenman (satırlar yeni satır `%0A` ya da `~` ile ayrılır), alanlar
+noktalı virgülle:
+
+```
+tür;süre;mesafe;enerji;başlangıç;nabız;kimlik
+```
+
+```
+https://celenks.github.io/Spor-Defteri/?adim=9120&antrenmanlar=Geleneksel%20Kuvvet%20Antrenman%C4%B1%3B52%3B%3B310%20kcal%3B2026-12-27T18%3A05%3A00%2B03%3A00%0AKo%C5%9Fu%3B32%3B5%2C1%20km%3B298%3B2026-12-27T07%3A15%3A00%2B03%3A00
+```
+
+- **tür** (zorunlu): Apple Sağlık'taki ad (Türkçe/İngilizce) ya da `kardiyoTip`
+  anahtarları. Kuvvet (Traditional/Functional Strength Training, Core) →
+  ağırlık antrenmanı; HIIT → `hiit`, eliptik → `eliptik`, merdiven → `merdiven`,
+  yüzme → `yuzme`, bisiklet → `bisiklet`, koşu → `kosu`, yürüyüş → `yurus`,
+  kürek → `kurek`, tanınmayan → `diger`.
+- **süre** (zorunlu, 1–600 dk): `52`, `52,5`, `52 dk`, `1 sa 5 dk`, `45 min`,
+  `0:52:10` (sa:dk:sn), `52:10` (dk:sn).
+- **mesafe** (ops., 0–300 km): `5,1`, `5.1 km`, `5100 m`, `3,2 mi`.
+- **enerji** (ops., 0–5000 kcal): `310`, `310 kcal`, `1.297 kJ`. Verilirse
+  `kcalBasis:'watch'` olarak saklanır; verilmezse kardiyo kalorisi uygulamanın
+  formülüyle hesaplanır.
+- **başlangıç**, **kimlik** (ops., en fazla 64 karakter): tekrar eklemeyi önleyen
+  anahtar. Sıra: kimlik, yoksa başlangıç, o da yoksa tür+süre+enerji+mesafe.
+- **nabız** (ops., 60–230): kalori verilmemişse nabıza dayalı hesap için.
+- En fazla 20 satır, 4000 karakter. Hatalı satır atlanır (konsola `[saglik]`
+  uyarısı düşer), diğerleri işlenir. Eski tekli `kardiyo…` parametreleri aynen çalışır
+  ve `antrenmanlar` ile birlikte de kullanılabilir.
+
+**Kuvvet antrenmanı nasıl saklanır:** kardiyo listesine girmez. Süresi günün
+antrenman süresine (`days[gün].durationMin`; saatten daha önce süre gelmemişse ve
+elle girilmiş bir süre varsa uzun olanı alınır, aynı gün ikinci bir kuvvet antrenmanı
+gelirse toplanır), saatin kalorisi `days[gün].workoutKcal`'e
+(`workoutKcalBasis:'watch'`) yazılır; tekrar eklemeyi önleyen anahtarlar
+`days[gün].workoutImportIds`'te tutulur. O gün set girilmemiş olsa da antrenman
+"yapıldı" sayılır. Kalorisi bilgi olarak gösterilir ama "Yakılan"a eklenmez:
+hesaplayıcının kalori hedefi ağırlık antrenmanını zaten içeriyor, iki kez sayılmaz.
+
+**Dürüst not:** set, tekrar ve kilo saatten gelmez (Apple Sağlık bunları tutmuyor),
+telefonda girilir. Huawei Sağlık nabzı ve enerjiyi her zaman Apple Sağlık'a
+aktarmayabilir; enerji gelmezse kardiyo için uygulamanın kendi hesabı kullanılır,
+kuvvet antrenmanında kalori boş kalır. Antrenmanların Apple Sağlık'a geçmesi
+birkaç dakika sürebilir; saatten sonra Huawei Sağlık'ı bir kez açmak eşitlemeyi
+hızlandırır.
+
+Bu yol gelen kutusunu (`inbox`) kullanmaz; `firestore.rules` değişmedi.
 
 ## Apple Watch'tan set girme (Kısayollar) — Faz 1
 
