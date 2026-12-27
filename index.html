@@ -1101,6 +1101,56 @@
   .lib-ex-open > span{ display:flex; flex-direction:column; min-width:0; }
   .lib-ex-thumb{ width:64px; height:48px; object-fit:contain; padding:3px; background:#fff !important; border-radius:10px; flex:none; background:var(--surface-2); }
 
+  /* ---------- 3D hareket (TalktoFit) ---------- */
+  .lib-ex-thumb.is-3d{ display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--surface-2) !important; color:var(--text-dim); filter:none !important; }
+  .lib-ex-thumb.is-3d svg{ width:22px; height:22px; }
+  .lib-ex-thumb.is-3d b{ font-size:10px; font-weight:600; letter-spacing:.04em; line-height:1; }
+  .wk-noimg.is-3d{ display:flex; flex-direction:column; justify-content:center; align-items:center; padding-top:34px; gap:8px; color:#8E887F; font-size:13px; text-align:center; padding:0 24px; }
+  .wk-noimg.is-3d svg{ width:40px; height:40px; }
+  .ex-media-toggle{ margin:0 0 10px !important; }
+  .tf3d-slot{ min-height:200px; }
+  .tf3d-stage{ position:relative; border-radius:var(--r-card); overflow:hidden; aspect-ratio:4 / 3.4; box-shadow:var(--shadow);
+    background:radial-gradient(120% 90% at 50% 18%, var(--surface-3), var(--surface) 55%, var(--surface-2)); }
+  .tf3d-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  .tf3d-canvas:active{ cursor:grabbing; }
+  .tf3d-sex{ position:absolute; left:10px; top:10px; display:flex; gap:2px; padding:3px; border-radius:var(--r-ctrl); background:color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:var(--shadow); }
+  .tf3d-chip{ display:inline-flex; align-items:center; gap:7px; border:none; border-radius:var(--r-ctrl); padding:8px 13px; font:inherit; font-size:13.5px; font-weight:500; color:var(--text); background:var(--surface-3); box-shadow:0 0 0 1px var(--border) inset; cursor:pointer; text-align:left; }
+  .tf3d-chip small{ font-size:11.5px; color:var(--text-faint); font-weight:500; }
+  .tf3d-chip[aria-pressed="true"]{ background:var(--ink); color:var(--on-ink); box-shadow:none; }
+  .tf3d-chip[aria-pressed="true"] small{ color:inherit; opacity:.7; }
+  .tf3d-sex .tf3d-chip{ background:transparent; box-shadow:none; padding:7px 13px; }
+  .tf3d-sex .tf3d-chip[aria-pressed="true"]{ background:var(--ink); }
+  .tf3d-mark{ position:absolute; left:50%; bottom:12px; transform:translateX(-50%); padding:6px 12px; border-radius:var(--r-ctrl); font-size:12.5px; font-weight:600; color:#fff; white-space:nowrap; box-shadow:var(--shadow); }
+  .tf3d-mark.is-bad{ background:#D8352B; }
+  .tf3d-mark.is-good{ background:#1E9E62; }
+  .tf3d-status{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; font-size:14px; color:var(--text-dim); background:color-mix(in srgb, var(--surface) 55%, transparent); }
+  .tf3d-status[hidden]{ display:none; }
+  .tf3d-status.is-error{ background:var(--surface); }
+  .tf3d-spin{ width:28px; height:28px; border-radius:50%; border:3px solid var(--border); border-top-color:var(--ink); animation:tf3d-spin .8s linear infinite; }
+  @keyframes tf3d-spin{ to{ transform:rotate(360deg); } }
+  .tf3d-retry{ border:none; border-radius:var(--r-ctrl); padding:9px 18px; font:inherit; font-size:14px; font-weight:600; background:var(--ink); color:var(--on-ink); cursor:pointer; }
+  .tf3d-fab{ position:absolute; right:10px; bottom:10px; display:flex; gap:8px; }
+  .tf3d-round{ width:38px; height:38px; border-radius:50%; border:none; background:color-mix(in srgb, var(--surface) 90%, transparent); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow); }
+  .tf3d-round svg{ width:17px; height:17px; }
+  .tf3d-panel{ margin-top:10px; background:var(--surface); box-shadow:var(--shadow); border-radius:var(--r-card); padding:14px 14px 12px; display:grid; gap:14px; }
+  .tf3d-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .tf3d-label{ font-size:13px; color:var(--text-faint); font-weight:500; }
+  .tf3d-block .tf3d-label{ display:block; margin:0 2px 8px; }
+  .tf3d-label small{ font-size:12px; margin-left:4px; opacity:.85; }
+  .tf3d-seg{ display:flex; gap:2px; padding:3px; border-radius:var(--r-ctrl); background:var(--surface-2); }
+  .tf3d-seg .tf3d-chip{ background:transparent; box-shadow:none; padding:7px 13px; }
+  .tf3d-seg .tf3d-chip[aria-pressed="true"]{ background:var(--ink); }
+  .tf3d-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tf3d-dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .tf3d-dot.is-good{ background:#1E9E62; }
+  .tf3d-dot.is-bad{ background:#D8352B; }
+  .tf3d-bar{ width:14px; height:6px; border-radius:3px; flex:none; background:linear-gradient(90deg, var(--bm-p1) var(--w), var(--surface-2) var(--w)); box-shadow:0 0 0 1px var(--border) inset; }
+  .tf3d-compare{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .tf3d-compare[hidden]{ display:none; }
+  .tf3d-compare-note{ font-size:12.5px; color:var(--text-faint); }
+  .tf3d-credit{ margin:0 2px; font-size:12px; line-height:1.45; color:var(--text-faint); }
+  .tf3d-credit a{ color:inherit; }
+
   /* ---------- egzersizler ve alternatifler ---------- */
   .exlib .modal-head{ margin-bottom:12px; }
   .exlib-search{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:999px; padding:0 16px; height:46px; box-shadow:var(--shadow); color:var(--text-faint); margin-bottom:14px; }
@@ -2494,6 +2544,8 @@
 <script src="exercise-guide.js"></script>
 <script src="body-map.js"></script>
 <script src="exercise-catalog.js"></script>
+<script src="exercise-catalog-tf3d.js"></script>
+<script src="tf3d-ui.js"></script>
 <script src="food-db.js"></script>
 <script src="cardio-anim.js"></script>
 <script id="app-logic">
@@ -2924,9 +2976,10 @@
     { key:'Omuz', subs:['Ön omuz','Yan omuz','Arka omuz'] },
     { key:'Kol', subs:['Biceps','Triceps','Ön kol'] },
     { key:'Bacak', subs:['Ön bacak','Arka bacak','Kalça','Baldır'] },
-    { key:'Karın', subs:['Karın'] }
+    { key:'Karın', subs:['Karın'] },
+    { key:'Kardiyo', subs:['Kardiyo'] }
   ];
-  var EX_EQUIP_FILTERS = ['Dambıl','Halter','Kablo','Makine','Smith makinesi','Vücut ağırlığı'];
+  var EX_EQUIP_FILTERS = ['Dambıl','Halter','Kablo','Makine','Smith makinesi','Kettlebell','Direnç bandı','TRX','Vücut ağırlığı'];
   /* eski bölge istatistikleri için alt grup -> bölge */
   var SUB_TO_REGION = { 'Göğüs':'Göğüs', 'Kanat':'Sırt', 'Orta sırt':'Sırt', 'Bel':'Sırt', 'Trapez':'Trapez', 'Ön omuz':'Omuz', 'Yan omuz':'Omuz', 'Arka omuz':'Arka Omuz', 'Biceps':'Biceps', 'Ön kol':'Biceps', 'Triceps':'Triceps', 'Ön bacak':'Bacak', 'Arka bacak':'Bacak', 'Kalça':'Bacak', 'Baldır':'Baldır', 'Karın':'Karın' };
   var CATALOG = window.EXERCISE_CATALOG || [];
@@ -2942,7 +2995,12 @@
     }
     return catalogFor(name);
   }
+  /* TalktoFit'ten gelen yeni hareketlerin (id "tf-...") Everkinetic çizimi yok */
+  function hasDrawing(id){ return !!id && !/^tf-/.test(id); }
+  var TF3D_BADGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z" fill="currentColor" opacity=".16"/><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function tf3dFor(name){ return window.TF3D ? window.TF3D.forName(name) : null; }
   function exThumb(id, cls){
+    if (id && !hasDrawing(id)) return '<span class="' + (cls||'lib-ex-thumb') + ' is-3d" aria-hidden="true">' + TF3D_BADGE + '<b>3D</b></span>';
     return id ? '<img class="' + (cls||'lib-ex-thumb') + '" src="exercises/' + id + '-1.svg" width="64" height="48" alt="" loading="lazy" decoding="async">' : '<span class="' + (cls||'lib-ex-thumb') + ' is-empty"></span>';
   }
   function libraryMatches(){
@@ -2962,7 +3020,7 @@
     if (!items.length) return '<div class="empty-state">Bu filtrelerle hareket yok. Bir filtreyi kaldırmayı dene.</div>';
     return '<div class="exlib-count">' + items.length + ' hareket</div><div class="exlib-list">' + items.map(function(c){
       var st = exerciseLifetimeStats(c.title);
-      var meta = c.tr + ', ' + c.equipment + (st.sessions ? ', ' + st.sessions + ' seans' : '');
+      var meta = c.tr + ', ' + c.equipment + (c.tf3d && hasDrawing(c.id) ? ', 3D' : '') + (st.sessions ? ', ' + st.sessions + ' seans' : '');
       return '<div class="exlib-row">' +
         '<button type="button" class="exlib-open" data-action="open-exercise-history" data-name="' + esc(c.title) + '">' +
           exThumb(c.id) +
@@ -2977,7 +3035,7 @@
     ui.libraryGroup = grp.key;
     var searching = !!String(ui.librarySearch||'').trim();
     var html = '<div class="modal-overlay" data-action="close-library"><div class="modal modal-tall exlib" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="exlib-title">' +
-      '<div class="modal-head"><div><div class="modal-title" id="exlib-title">Egzersizler</div><div class="modal-sub">' + CATALOG.length + ' hareket, çizim ve anlatımıyla</div></div>' +
+      '<div class="modal-head"><div><div class="modal-title" id="exlib-title">Egzersizler</div><div class="modal-sub">' + CATALOG.length + ' hareket, ' + CATALOG.filter(function(c){ return c.tf3d; }).length + ' tanesi 3D, anlatımıyla</div></div>' +
       '<button class="icon-btn" data-action="close-library" aria-label="Kapat">' + icon('close') + '</button></div>' +
       '<label class="exlib-search">' + icon('search') + '<input type="search" id="exlib-search" placeholder="Hareket ara: squat, dambıl, göğüs…" value="' + esc(ui.librarySearch||'') + '" autocomplete="off" aria-label="Hareket ara"></label>' +
       '<div class="exlib-filters' + (searching ? ' is-dim' : '') + '">' +
@@ -3068,6 +3126,10 @@
   };
   /* rehberdeki Türkçe kas adı -> haritadaki kaslar ("*" iki yüzde, "front"/"back" tek yüzde) */
   var BM_LABEL = [
+    [/iç bacak|adduktor/, [['*','adductors']]],
+    [/kalça fleksör/, [['front','quadriceps']]],
+    [/kaval|tibialis/, [['front','tibialis']]],
+    [/boyun/, [['*','neck']]],
     [/göğüs/, [['*','chest']]],
     [/arka omuz/, [['back','deltoids']]],
     [/ön omuz|yan omuz/, [['front','deltoids']]],
@@ -3144,7 +3206,8 @@
   var MUSCLE_SHORT = [
     [/göğüs/,'Göğüs'], [/omuz/,'Omuz'], [/triceps/,'Triceps'], [/biceps|brakiyalis/,'Biceps'], [/ön kol/,'Ön kol'],
     [/kanat|orta sırt|sırt/,'Sırt'], [/trapez/,'Trapez'], [/bel/,'Bel'], [/karın/,'Karın'],
-    [/ön bacak|quadriceps/,'Ön bacak'], [/arka bacak|hamstring/,'Arka bacak'], [/kalça/,'Kalça'], [/baldır/,'Baldır']
+    [/ön bacak|quadriceps/,'Ön bacak'], [/arka bacak|hamstring/,'Arka bacak'], [/kalça/,'Kalça'], [/baldır/,'Baldır'],
+    [/iç bacak|adduktor/,'Ön bacak'], [/kaval|tibialis/,'Baldır'], [/boyun/,'Trapez']
   ];
   function shortMuscle(label){
     var t = String(label).toLocaleLowerCase('tr');
@@ -5333,14 +5396,24 @@
     if (!g) return '<p class="hint ex-noguide">Bu hareket için henüz rehber yok. Kendi eklediğin hareketlerde sadece geçmiş performans görünür.</p>';
     var base = 'exercises/' + g.img;
     var hlm = muscleHighlights(g);
+    var drawn = hasDrawing(g.img);
+    var tfId = tf3dFor(name);
+    var show3d = !!tfId && (!drawn || ui.exMedia !== 'img');
     var html = '<div class="ex-guide">' +
-      '<figure class="ex-anim' + (exAnimPaused ? ' is-paused' : '') + '">' +
+      (tfId && drawn ? '<div class="period-toggle ex-media-toggle" role="tablist" aria-label="Görünüm">' +
+        '<button type="button" role="tab" aria-selected="' + show3d + '" class="period-btn' + (show3d ? ' is-active' : '') + '" data-action="set-ex-media" data-media="3d">3D</button>' +
+        '<button type="button" role="tab" aria-selected="' + (!show3d) + '" class="period-btn' + (!show3d ? ' is-active' : '') + '" data-action="set-ex-media" data-media="img">Çizim</button>' +
+      '</div>' : '') +
+      (show3d ? '<div class="tf3d-slot" data-tf3d="' + esc(tfId) + '"></div>' :
+      drawn ? '<figure class="ex-anim' + (exAnimPaused ? ' is-paused' : '') + '">' +
         '<img class="ex-f0" src="' + base + '-0.svg" width="640" height="480" alt="' + esc(name) + ', başlangıç pozisyonu">' +
         '<img class="ex-f1" src="' + base + '-1.svg" width="640" height="480" alt="' + esc(name) + ', bitiş pozisyonu">' +
         '<button type="button" class="ex-anim-toggle" data-action="toggle-ex-anim" aria-pressed="' + (!exAnimPaused) + '" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' +
         (g.similar ? '<figcaption class="ex-anim-note">Çizim, makinedeki hareketin en yakın karşılığı.</figcaption>' : '') +
-      '</figure>' +
-      '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span><a class="ex-credit-link" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Çizim: Everkinetic, CC BY-SA 4.0</a></div>' +
+      '</figure>' : '') +
+      '<div class="ex-facts"><span>' + esc(g.equipment) + '</span><span>' + esc(g.level) + '</span>' +
+        (drawn && !show3d ? '<a class="ex-credit-link" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Çizim: Everkinetic, CC BY-SA 4.0</a>' : '') +
+      '</div>' +
       '<h3 class="ex-h">Çalıştırdığı kaslar</h3>' +
       '<div class="ex-muscles">' +
         '<div class="ex-maps"><div>' + renderBodyMapSvg('front', null, hlm.front) + '<span>Ön</span></div><div>' + renderBodyMapSvg('back', null, hlm.back) + '<span>Arka</span></div></div>' +
@@ -6091,6 +6164,7 @@
     bindWorkoutInputs();
     bindBarTips();
     animateTrk();
+    if (window.TF3D) window.TF3D.afterRender(root);
   }
 
   var TAB_LABELS = { home:'Bugün', nutrition:'Beslenme', workout:'Antrenman', cardio:'Kardiyo', body:'Vücut', agenda:'Plan' };
@@ -8667,7 +8741,7 @@
         var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
-        var info = exInfo(ex.name), imgId = info && info.id;
+        var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId);
         var isActive = ex.id === activeExId;
         var totalDots = Math.max(plannedSets, ex.sets.length + (isActive ? 1 : 0));
         var dots = '';
@@ -8731,10 +8805,10 @@
         var nextNo = ex.sets.length + 1;
         return '<div class="wk-card">' +
           '<div class="wk-media">' +
-            (imgId ? '<figure class="ex-anim wk-anim' + (exAnimPaused ? ' is-paused' : '') + '"><img class="ex-f0" src="exercises/' + imgId + '-0.svg" alt="' + esc(ex.name) + ', başlangıç"><img class="ex-f1" src="exercises/' + imgId + '-1.svg" alt="' + esc(ex.name) + ', bitiş"></figure>'
-                   : '<div class="wk-noimg">' + icon('dumbbell') + '</div>') +
+            (imgDrawn ? '<figure class="ex-anim wk-anim' + (exAnimPaused ? ' is-paused' : '') + '"><img class="ex-f0" src="exercises/' + imgId + '-0.svg" alt="' + esc(ex.name) + ', başlangıç"><img class="ex-f1" src="exercises/' + imgId + '-1.svg" alt="' + esc(ex.name) + ', bitiş"></figure>'
+                   : (tf3dFor(ex.name) ? '<div class="wk-noimg is-3d">' + TF3D_BADGE + '<span>3D görünüm için “Nasıl yapılır”a dokun</span></div>' : '<div class="wk-noimg">' + icon('dumbbell') + '</div>')) +
             '<div class="wk-media-top"><span class="wk-count">' + (exIdx + 1) + ' / ' + d.exercises.length + '</span><span class="wk-media-btns">' +
-              (imgId ? '<button type="button" class="wk-rb" data-action="toggle-ex-anim" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' : '') +
+              (imgDrawn ? '<button type="button" class="wk-rb" data-action="toggle-ex-anim" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' : '') +
               '<button type="button" class="wk-rb" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
               '<button type="button" class="wk-rb" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '" aria-label="' + esc(ex.name) + ' hareketini sil">' + icon('trash') + '</button>' +
             '</span></div>' +
@@ -9852,6 +9926,7 @@
       return;
     }
     if (action === 'open-exercise-history'){ ui.exerciseHistoryName = btn.getAttribute('data-name'); renderAll(); return; }
+    if (action === 'set-ex-media'){ ui.exMedia = btn.getAttribute('data-media') === 'img' ? 'img' : '3d'; renderAll(); return; }
     if (action === 'wx-search'){ var wci = document.getElementById('wx-city'); wxSearch(wci && wci.value); return; }
     if (action === 'wx-geo'){ wxUseLocation(); return; }
     if (action === 'wx-pick'){ var wr = (wxState.results || [])[num(btn.getAttribute('data-i'))]; if (wr){ state.settings.weatherLoc = { lat:wr.lat, lon:wr.lon, name:wr.name }; wxState.results = null; wxState.error = null; ui.wxEdit = false; scheduleSave(); wxFetch(true); renderAll(); } return; }

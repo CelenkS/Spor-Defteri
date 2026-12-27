@@ -2,7 +2,11 @@
 // v2: aynı origin dosyalar için "önce ağ, olmazsa önbellek" (network-first) —
 // böylece her deploy sonrası site her zaman en güncel halini gösterir,
 // sadece internet yokken önbellekteki son bilinen haline düşer.
-var CACHE_NAME = 'spor-defteri-v58';
+var CACHE_NAME = 'spor-defteri-v59';
+// 3D hareket dosyaları (tf3d/data, ~300 MB) önceden indirilmez. Açılan hareketlerin dosyaları
+// ayrı bir önbellekte tutulur (önce önbellek, dosyalar değişmez); en eski kullanılanlar silinir.
+var TF3D_CACHE = 'spor-defteri-tf3d-v2';
+var TF3D_MAX_FILES = 160;
 var APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +17,8 @@ var APP_SHELL = [
   './exercise-guide.js',
   './body-map.js',
   './exercise-catalog.js',
+  './exercise-catalog-tf3d.js',
+  './tf3d-ui.js',
   './food-db.js',
   './cardio-anim.js',
   './spor-widget.js',
@@ -33,7 +39,7 @@ self.addEventListener('install', function(event){
 self.addEventListener('activate', function(event){
   event.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME; }).map(function(k){ return caches.delete(k); }));
+      return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME && k !== TF3D_CACHE; }).map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
   );
 });
@@ -45,6 +51,11 @@ self.addEventListener('fetch', function(event){
   var url = new URL(req.url);
   var sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin) return; // başka origin'ler (fontlar, Firebase, Anthropic) doğrudan ağdan
+
+  if (url.pathname.indexOf('/tf3d/data/') >= 0){
+    event.respondWith(tf3dFile(req));
+    return;
+  }
 
   // Tarayıcının HTTP önbelleğini atla: GitHub Pages dosyaları 10 dk önbellekte tutuyor,
   // bu yüzden yeni sürüm hemen gelmiyordu. Her istek sunucuya sorulur (304 ise hızlı döner).
@@ -60,3 +71,30 @@ self.addEventListener('fetch', function(event){
     })
   );
 });
+
+// 3D dosyası: önbellekte varsa oradan (ve "son kullanılan" olarak sona taşı), yoksa ağdan al ve sakla.
+function tf3dFile(req){
+  return caches.open(TF3D_CACHE).then(function(cache){
+    return cache.match(req).then(function(hit){
+      if (hit){
+        var copy = hit.clone();
+        cache.delete(req).then(function(){ return cache.put(req, copy); });
+        return hit;
+      }
+      return fetch(req).then(function(res){
+        if (res && res.ok && res.status === 200){
+          var copy = res.clone();
+          cache.put(req, copy).then(function(){ return trimTf3d(cache); });
+        }
+        return res;
+      });
+    });
+  });
+}
+function trimTf3d(cache){
+  return cache.keys().then(function(keys){
+    var extra = keys.length - TF3D_MAX_FILES;
+    if (extra <= 0) return;
+    return Promise.all(keys.slice(0, extra).map(function(k){ return cache.delete(k); }));
+  });
+}

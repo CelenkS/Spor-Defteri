@@ -1,0 +1,681 @@
+# TalktoFit sırası (data/catalog.json) -> Türkçe ad. "=0123": mevcut katalogdaki hareketle aynı.
+0 Vücut ağırlığıyla squat
+1 =0122
+2 Duraklamalı halter squat
+3 =0138
+4 Bantlı halter back squat
+5 =0133
+6 Vücut ağırlığıyla kutuya squat
+7 =0125
+8 Halter thruster
+9 Kemerli squat (belt squat)
+10 Squattan ayağa kalkış
+11 =0130
+12 =0152
+13 Dambılla front squat
+14 Dambılla tempolu front squat
+15 Topuk yükseltili dambıl front squat
+16 Dambılla goblet squat
+17 Kettlebell ile goblet squat
+18 Goblet squatta açarak bekleme
+19 Açmalı goblet squat
+20 Dambılla baş üstü squat
+21 Kettlebell thruster
+22 Dambıl thruster
+23 =0155
+24 =0161
+25 =0124
+26 Smith makinesinde front squat
+27 Squattan parmak ucuna kalkış
+28 Duvarda oturma (wall sit)
+29 =0114
+30 Öne lunge
+31 =0115
+32 Dambılla goblet öne lunge
+33 Plakayla öne lunge
+34 =0128
+35 Vücut ağırlığıyla geri lunge
+36 Vücut ağırlığıyla sırayla geri lunge
+37 =0129
+38 Dambılla goblet geri lunge
+39 Basamaktan derin geri lunge
+40 Dambılla goblet çapraz lunge (curtsy)
+41 Kettlebell ile çapraz lunge (curtsy)
+42 Yürüyen lunge
+43 Halterle yürüyen lunge
+44 =0121
+45 Kettlebell ile yürüyen lunge
+46 Gövde dönüşlü yürüyen lunge
+47 Halterle split squat
+48 Dambılla goblet split squat
+49 Split squatta bekleme
+50 Ön ayak yükseltili split squat
+51 =0147
+52 Bulgar split squat
+53 Dambılla Bulgar split squat
+54 Dambılla goblet Bulgar split squat
+55 Kettlebell destekli Bulgar split squat
+56 Smith makinesinde Bulgar split squat
+57 Vücut ağırlığıyla basamağa çıkış
+58 =0137
+59 Dambılla yüksek basamağa çıkış
+60 Diz çekişli basamağa çıkış
+61 Halterle diz çekişli basamağa çıkış
+62 Önde halterle diz çekişli basamağa çıkış
+63 Tek bacak squat (pistol)
+64 Destekli tek bacak squat (pistol)
+65 =0132
+66 Basamaktan tek bacakla iniş
+67 Vücut ağırlığıyla sırayla yan lunge
+68 Dambılla yan lunge
+69 Kazak squat
+70 Dambılla Kazak squat
+71 =0127
+72 45 derece makinede tek bacak pres
+73 Yatay bacak presi
+74 Tek bacak pres
+75 =0273
+76 =0123
+77 Ters hack squat
+78 Pendulum squat / V-squat
+79 =0158
+80 Makinede goblet sissy squat
+81 =0142
+82 Plakalı makinede bacak açma
+83 =0119
+84 =0117
+85 =0120
+86 Dambılla yüzüstü bacak bükme
+87 Bantla bacak bükme
+88 Kabloyla yüzüstü tek bacak bükme
+89 Nordic hamstring curl
+90 Destekli negatif nordic curl
+91 Havluyla kaydırarak bacak bükme
+92 =0224
+93 =0099
+94 Halterle rack pull
+95 Geniş tutuşlu (snatch) deadlift
+96 Basamakta deadlift (deficit)
+97 Sumo deadlift
+98 =0118
+99 Halterle düz bacak deadlift
+100 Hızlı Romen deadlift
+101 Basamakta halterle Romen deadlift
+102 Smith makinesinde sumo Romen deadlift
+103 Dambılla düz bacak deadlift
+104 Basamakta dambılla Romen deadlift
+105 Kettlebell ile Romen deadlift
+106 =0107
+107 Vücut ağırlığıyla deadlift
+108 Dambılla çapraz Romen deadlift
+109 Destek ayaklı dambıl Romen deadlift
+110 Tek bacak Romen deadlift
+111 Dambılla tek bacak Romen deadlift
+112 Basamakta dambılla tek bacak Romen deadlift
+113 Halterle Jefferson curl
+114 Vücut ağırlığıyla Jefferson curl
+115 Dambılla Jefferson curl
+116 Kettlebell ile Jefferson curl
+117 =0101
+118 Dambılla good morning
+119 Bantla good morning
+120 Bantla Romen deadlift
+121 Kalçadan menteşe çalışması (hip hinge)
+122 Süpürmeli Romen deadlift
+123 Kettlebell ile sumo deadlift
+124 Kettlebell salınımı (swing)
+125 Trap bar deadlift
+126 Dambılla çiftçi yürüyüşü
+127 Kettlebell ile çiftçi yürüyüşü
+128 Trap bar ile taşıma
+129 Tek dambılla bavul taşıma
+130 Tek kettlebell ile bavul taşıma
+131 Kabloyla bacak arasından çekiş (pull through)
+132 Bantla bacak arasından çekiş (pull through)
+133 Plakalı makinede Romen deadlift
+134 =0109
+135 Halterle kalça köprüsü
+136 Bantla kalça köprüsü
+137 Kurbağa kalça köprüsü (frog pump)
+138 Tek bacak kalça köprüsü
+139 Halterle hip thrust
+140 B duruşlu hip thrust
+141 Tek bacak hip thrust
+142 Dambılla tek bacak hip thrust
+143 Kettlebell ile hip thrust
+144 Topuklar yükseltili dambıl hip thrust
+145 Bacak çapraz, topuk yükseltili dambıl hip thrust
+146 Ayaklar yükseltili dambıl kalça köprüsü
+147 Makinede hip thrust
+148 Kaydırıcıyla tek bacak bükme
+149 Pilates topunda bacak bükme
+150 45 derece makinede hiperekstansiyon
+151 =0103
+152 B duruşlu hiperekstansiyon
+153 Dambılla hiperekstansiyon
+154 Makinede sırt açma
+155 Ters hiperekstansiyon
+156 45 derece sehpada yana eğilme
+157 =0105
+158 Dambılla superman
+159 Bantlı istiridye (clamshell)
+160 Yan yatarak bacak açma
+161 Bantla bacak açma
+162 Kabloyla bacak açma
+163 Ayakta kabloyla bacak açma
+164 =0112
+165 Sehpada kabloyla düz bacak geri itme
+166 Makinede kalça geri itme
+167 Yangın musluğu (fire hydrant)
+168 Dört ayak üstünde diz bükülü kalça açma
+169 Kalça çevirme
+170 =0156
+171 =0157
+172 Kaydırıcıyla iç bacak çekişi
+173 Bantla yengeç yürüyüşü (monster walk)
+174 Kettlebell ile parmak ucuna kalkış
+175 Ayakta tek bacak parmak ucuna kalkış
+176 Dambılla tek bacak parmak ucuna kalkış
+177 Yavaş topuk indirme (negatif)
+178 =0282
+179 Baldır makinesinde omuz silkme
+180 Smith makinesinde parmak ucuna kalkış
+181 Diz bükülü soleus kaldırma
+182 =0275
+183 =0279
+184 Oturarak parmak ucuna kalkış
+185 Kaval kası kaldırma (tibialis raise)
+186 Dambılla kaval kası kaldırma
+187 Bantla yavaş kaval kası kaldırma
+188 =0042
+189 =0082
+190 =0049
+191 =0190
+192 =0043
+193 Halterle dik eğimli bench press
+194 =0051
+195 =0078
+196 =0195
+197 =0081
+198 Smith makinesinde decline bench press
+199 =0175
+200 Halterle yerde pres (floor press)
+201 =0055
+202 =0061
+203 =0052
+204 Nötr tutuşla dambıl bench press
+205 =0059
+206 Dambılla yerde pres (floor press)
+207 =0068
+208 Kettlebell ile bench press
+209 Kettlebell ile eğimli bench press
+210 Kettlebell ile yerde pres
+211 =0056
+212 =0062
+213 =0053
+214 =0063
+215 =0057
+216 Sehpada kabloyla bench press
+217 Eğimli sehpada kabloyla pres
+218 Decline sehpada kabloyla pres
+219 =0045
+220 =0046
+221 =0058
+222 Bantla pullover
+223 Halterle skull crusher
+224 =0183
+225 =0181
+226 =0169
+227 =0203
+228 =0077
+229 Geniş şınav
+230 Dizler yerde şınav
+231 =0188
+232 Eğimli şınav (eller yüksekte)
+233 Eller yükseltili şınav
+234 Dar tutuşlu eğimli şınav
+235 Geniş tutuşlu eğimli şınav
+236 =0075
+237 Ayaklar pilates topunda şınav
+238 Dambıl üzerinde dar şınav
+239 Kettlebell ile patlayıcı şınav
+240 Ters tutuşlu eğimli şınav
+241 Okçu şınavı (archer)
+242 Şınav plus (kürek kemiği itişi)
+243 Patlayıcı şınav testi
+244 Eğimli şınavdan derinlik sıçraması
+245 Pike şınav
+246 =0054
+247 Paralel barda destek tutuşu
+248 =0162
+249 =0171
+250 =0066
+251 Eğimli makinede göğüs presi
+252 =0085
+253 Eğimli makinede tek kol göğüs presi
+254 Plakalı makinede yatarak göğüs presi
+255 Makinede göğüs açışı (pec deck)
+256 Ters pec deck
+257 Kabloyla göğüs açışı
+258 =0048
+259 Kabloyla aşağıdan yukarı açış
+260 Kabloyla tek kol göğüs açışı
+261 Kabloyla ayakta göğüs presi
+262 Kabloyla ayakta tek kol göğüs presi
+263 Halterle ayakta omuz presi
+264 =0004
+265 Yerde oturarak Z pres
+266 Smith makinesinde oturarak omuz presi
+267 Halterle ense arkası pres
+268 Bradford pres
+269 Ayakta dambılla omuz presi
+270 Oturarak dambılla omuz presi
+271 Ayakta nötr tutuşla dambıl omuz presi
+272 =0038
+273 Tek kol nötr tutuşla dambıl omuz presi
+274 Ayakta sırayla dambıl omuz presi
+275 İki kettlebell ile omuz presi
+276 Oturarak kettlebell omuz presi
+277 Tek kol kettlebell yana omuz presi
+278 Arnold pres
+279 Dambılla push press
+280 Kettlebell ile push press
+281 Makinede omuz presi
+282 Plakalı makinede omuz presi
+283 Kabloyla omuz presi
+284 Bantla omuz presi
+285 =0018
+286 Oturarak dambılla yana açış
+287 Oturarak dambılla tam yana açış
+288 Bantla yana açış
+289 Bantla tek kol yana açış
+290 Alçak kabloyla tek kol yana açış
+291 Yaslanarak tek kol dambıl yana açış
+292 Yaslanarak kabloyla yana açış
+293 Makinede yana açış
+294 Yan yatarak tek kol yana açış
+295 =0037
+296 Eğimli sehpada tek kol yana açış
+297 =0033
+298 Halterle öne kaldırma
+299 Kettlebell ile öne kaldırma
+300 Plakayla öne kaldırma
+301 Yana açıştan öne kaldırmaya
+302 =0008
+303 Eğimli sehpada dambıl öne kaldırma
+304 =0023
+305 Eğilerek dambıl arka omuz açışı
+306 Oturarak dambıl arka omuz açışı
+307 Kabloyla çapraz arka omuz açışı
+308 Yüzüstü Y ve T kaldırma
+309 Yer çekimine karşı pres (anti gravity press)
+310 =0014
+311 EZ barla dik çekiş
+312 =0016
+313 =0039
+314 =0015
+315 İp tutamakla kablo dik çekiş
+316 Küba presi (Cuban press)
+317 =0030
+318 =0005
+319 Kettlebell ile omuz silkme
+320 Trap bar ile omuz silkme
+321 =0041
+322 Oturarak dambılla omuz silkme
+323 Bantla omuz silkme
+324 Arkadan halterle 30 derece omuz silkme
+325 Kabloyla 30 derece omuz silkme
+326 Bantla dışa döndürme
+327 Kabloyla dışa döndürme
+328 Bantla içe döndürme dayanıklılık testi
+329 Dambılla halo
+330 Kettlebell ile halo
+331 Landmine pres
+332 Tek kol landmine pres
+333 Baş üstünde ağırlık tutma
+334 Smith makinesinde yan oturarak tek kol omuz presi
+335 Sopayla omuz geçişi
+336 Bantla omuz açma (dislocate)
+337 Kol çevirme (öne ve arkaya)
+338 Plaka sıkıştırma (tutuş)
+339 =0211
+340 =0219
+341 =0250
+342 Ters tutuşla halter curl
+343 =0222
+344 =0227
+345 =0243
+346 =0213
+347 =0221
+348 Ayakta tek kol dambıl curl
+349 Ayakta tek kol hammer curl
+350 =0251
+351 Kettlebell ile curl
+352 Kettlebell ile goblet curl
+353 Sırt çantasıyla curl
+354 Bantla curl
+355 =0212
+356 Kablo barla ters tutuş curl
+357 =0216
+358 Bayesian curl (arkadan kablo curl)
+359 =0228
+360 Eğimli sehpada hammer curl
+361 =0225
+362 =0220
+363 EZ barla preacher curl
+364 EZ barla ters tutuş preacher curl
+365 =0249
+366 =0240
+367 =0236
+368 =0248
+369 Havluyla izometrik curl
+370 =0205
+371 =0189
+372 =0206
+373 =0207
+374 Tek kol ip tutamakla pushdown
+375 Kabloyla çapraz triceps açma
+376 İp tutamakla baş üstü triceps açma
+377 Düz barla baş üstü kablo triceps açma
+378 Kabloyla baş üstü triceps pres
+379 =0199
+380 =0173
+381 =0194
+382 =0204
+383 Bantla triceps kickback
+384 Kabloyla triceps kickback
+385 =0210
+386 Halterle bilek bükme
+387 Dambılla bilek bükme
+388 Dambılla bilek açma
+389 Ağırlıkla yavaş bilek bükme (negatif)
+390 Ağırlıkla yavaş bilek açma (negatif)
+391 Kabloyla bilek bükme
+392 Kontrollü ön kol çevirme
+393 Bilek silindiri (wrist roller)
+394 Halterle eğilerek çekiş
+395 Halterle eğilerek çekiş (üstten tutuş)
+396 =0026
+397 Yates çekişi
+398 =0028
+399 Smith makinesinde eğilerek çekiş
+400 Pendlay çekişi
+401 İki dambılla eğilerek çekiş
+402 Kettlebell ile eğilerek çekiş
+403 Sırt çantasıyla çekiş
+404 Bantla çekiş
+405 Kettlebell ile goril çekişi
+406 Tek kol dambıl çekiş
+407 Tek kol kettlebell çekiş
+408 Tek kol dambıl çekiş (desteksiz)
+409 Tek kettlebell ile çekiş
+410 Tek kol landmine çekiş
+411 Meadows çekişi
+412 =0029
+413 Göğüs destekli dambıl çekiş
+414 Eğimli sehpada dirsekler içte dambıl çekiş
+415 Göğüs destekli T-bar çekiş
+416 Plakalı makinede T-bar çekiş
+417 Seal çekişi (sehpada yüzüstü)
+418 Yüzüstü kambur barla çekiş
+419 =0086
+420 Havluyla kapı çerçevesinde çekiş
+421 Kettlebell ile renegade çekiş
+422 =0025
+423 Geniş tutuşla oturarak kablo çekiş
+424 Sehpada düz barla orta çekiş
+425 Kabloyla döndürerek çekiş
+426 Oturarak tek kol kablo çekiş
+427 Tek kol alttan tutuşla kablo çekiş
+428 Ayakta barla kablo çekiş
+429 Tek kol nötr tutuşla kablo çekiş
+430 Tek kol kabloyla arka omuz çekişi
+431 Sehpa destekli tek kol yüksek kablo çekiş
+432 Hammer Strength yüksek çekiş
+433 Hammer Strength tek kol yüksek çekiş
+434 Hammer Strength iso-lateral çekiş
+435 Hammer Strength tek kol iso-lateral çekiş
+436 Makinede nötr tutuş çekiş
+437 Makinede alttan tutuş çekiş
+438 İp tutamakla face pull
+439 Barla face pull
+440 Diz çökerek ip tutamakla face pull
+441 Oturarak ip tutamakla face pull
+442 Bantla yüksek face pull
+443 =0087
+444 Geniş tutuşlu barfiks
+445 Ters tutuşlu barfiks (chin-up)
+446 =0090
+447 Ağırlıklı barfiks
+448 Bant destekli barfiks
+449 Ayak destekli barfiks
+450 Makine destekli barfiks
+451 L oturuşlu barfiks
+452 Barda asılı durma (dead hang)
+453 Kürek kemiği barfiksi
+454 Havluyla asılı durma
+455 Muscle-up
+456 Lat pulldown (önden çekiş)
+457 Geniş tutuşlu lat pulldown
+458 Dar tutuşlu lat pulldown
+459 =0096
+460 Tek kol lat pulldown
+461 Oturarak bantla aşağı çekiş
+462 Diz çökerek bantla aşağı çekiş
+463 Makinede aşağı çekiş
+464 Plakalı makinede geniş aşağı çekiş
+465 Makinede lat pullover
+466 =0092
+467 İp tutamakla kablo pullover
+468 =0291
+469 Tam mekik (sit-up)
+470 Dambılla tam mekik
+471 Presli tam mekik
+472 V-up (çakı mekik)
+473 Hollow body tutuşu
+474 =0021
+475 =0287
+476 =0284
+477 Ölü böcek (dead bug)
+478 Ağırlıklı ölü böcek
+479 Dambılla Rus dönüşü
+480 Vücut ağırlığıyla Rus dönüşü
+481 =0292
+482 Decline sehpada tam mekik
+483 Dambıl baş arkasında decline mekik
+484 Sehpada dragon flag
+485 Diz çökerek kablo mekik
+486 Makinede mekik
+487 Makinede gövde döndürme
+488 Dirsekler üstünde plank
+489 RKC plank
+490 Testere plank (body saw)
+491 Eller üstünde plank
+492 Dağcı (mountain climber)
+493 Kuş-köpek (bird dog)
+494 Ayı yürüyüşü (bear crawl)
+495 =0113
+496 Dambılla yan plank
+497 Yan plankta yana kol kaldırma
+498 Kopenhag plank
+499 Asılı diz çekme
+500 Asılı bacak kaldırma
+501 Ayak parmaklarını bara değdirme (toes-to-bar)
+502 Paralel barda diz çekme
+503 Paralel barda ağırlıklı düz bacak kaldırma
+504 Paralel barda L oturuşu
+505 Kaptan sandalyesinde diz çekme
+506 Kabloyla odun kesme (wood chopper)
+507 Ayakta yukarıdan aşağı kablo kesme
+508 Ayakta aşağıdan yukarı kablo odun kesme
+509 Bantla odun kesme
+510 Pallof pres
+511 Kabloyla Pallof pres
+512 =0294
+513 Kabloyla yana eğilme
+514 Power clean
+515 Asılıdan power clean
+516 Asılıdan clean
+517 Halterle clean ve pres
+518 Halterle silkme (clean and jerk)
+519 Push jerk
+520 Split jerk
+521 Halterle koparma (snatch)
+522 Power snatch
+523 Asılıdan snatch
+524 Muscle snatch
+525 Snatch çekişi
+526 Geniş tutuşla yüksek çekiş
+527 Tek kol dambıl snatch
+528 Tek kol dambıl clean ve pres
+529 İki kettlebell ile clean ve pres
+530 Burpee
+531 Squat thrust
+532 Devil press
+533 Man maker
+534 Dambılla Türk kalkışı (Turkish get-up)
+535 Kettlebell ile Türk kalkışı (Turkish get-up)
+536 Dambılla yel değirmeni (windmill)
+537 Kettlebell ile yel değirmeni (windmill)
+538 Duvara top atma (wall ball)
+539 Sağlık topu fırlatma
+540 Dikey sıçrama
+541 Squat sıçraması
+542 Pogo sıçrayışları
+543 Dizleri göğse çekerek sıçrama (tuck jump)
+544 Hızlı iniş (snap down)
+545 Kriko sıçrama (jumping jack)
+546 İp atlama
+547 Kutuya sıçrama (box jump)
+548 Durarak uzun atlama
+549 Tek bacak sekme
+550 Süreli yana sekme testi
+551 Patenci sıçrayışı
+552 İki ayakla sıçrayıp tek ayakla iniş
+553 TRX çekiş
+554 TRX biceps curl
+555 TRX ters tutuş biceps curl
+556 TRX face pull
+557 TRX Y kaldırma
+558 TRX T açış
+559 TRX I kaldırma
+560 TRX W açış
+561 TRX korkuluk (scarecrow) omuz döndürme
+562 TRX tek kol çekiş
+563 TRX tek kol biceps curl
+564 TRX dönüşlü güç çekişi
+565 TRX ters çekiş
+566 TRX ters biceps curl
+567 TRX squat
+568 TRX squat ve çekiş
+569 TRX destekli kalçadan menteşe
+570 TRX destekli squat sıçraması
+571 TRX destekli yan lunge
+572 TRX destekli geri lunge
+573 TRX destekli tek bacak squat
+574 TRX destekli tek bacak menteşe
+575 TRX çapraz denge lungesi
+576 TRX dirençli gövde döndürme
+577 TRX göğüs presi
+578 TRX göğüs açışı
+579 TRX ayrık açış (split fly)
+580 TRX tek bacak göğüs presi
+581 TRX saat presi
+582 TRX ayakta triceps açma
+583 TRX diz çökerek triceps açma
+584 TRX diz çökerek rollout
+585 TRX tek kol göğüs presi
+586 TRX göğüs esnetme
+587 TRX yüksek plank
+588 TRX ayaklar askıda şınav
+589 TRX diz çekme
+590 TRX pike
+591 TRX atomik şınav
+592 TRX dağcı
+593 TRX testere plank (body saw)
+594 TRX ters omuz presi
+595 TRX bacak bükme
+596 TRX kalça presi
+597 TRX arka bacak esnetme
+598 TRX lunge
+599 TRX koşucu çıkışı
+600 TRX yarım diz çökerek kalça fleksörü esnetme
+601 TRX yan plank
+602 TRX burpee
+603 90/90 kalça geçişleri
+604 Pilates deniz kızı (mermaid) esnetmesi
+605 Diz bükme ve açma hareket açıklığı
+606 Sırtüstü kolları başın üstüne kaldırma testi
+607 Karın esnetmesi (4. varyasyon)
+608 Thomas testi kalça açma
+609 Foam roller üstünde sırt açma
+610 Açık kitap gövde döndürme
+611 Kedi-deve
+612 Dört ayak üstünde sırt döndürme
+613 Kurbağa geri sallanma
+614 Yüzüstü kollarla gövde kaldırma (omurga açma)
+615 Karın esnetmesi (1. varyasyon)
+616 Karın esnetmesi (3. varyasyon)
+617 Karın esnetmesi (2. varyasyon)
+618 Yarım diz çökerek kalça fleksörü sallanması
+619 Bantla ayak bileği esnekliği çalışması
+620 Diz duvara ayak bileği esneklik testi
+621 İç bacak ve kasık esnetmesi
+622 Bacak sallama (öne-arkaya)
+623 Tek ayak üstünde denge
+624 Tek ayak üstünde uzanarak denge
+625 Yürürken dizi göğse çekme
+626 Ayakta duvarda omuz açma esnetmesi
+627 Örümcek adam esnetmesi
+628 Dünyanın en iyi esnetmesi
+629 =0270
+630 Oturarak çene içeri çekme
+631 Oturarak boynu yana eğip tutma
+632 Oturarak leğen kemiğini öne-arkaya eğme
+633 Oturarak omuz çevirme ve kürek kemiği sıkma
+634 Oturarak sırt açma ve göğüs esnetme
+635 Oturarak bilek açıcı esnetme
+636 Oturarak bilek bükücü esnetme
+637 Oturarak kalça döndürme hareket testi
+638 Boyun bükme
+639 Boyun açma
+640 Topuk ve parmak ucu yürüyüşü
+641 Koşu bandında koşu
+642 Eğimli koşu bandında yürüyüş
+643 Uzun koşu
+644 Tempo koşusu
+645 Aralıklı koşu (interval)
+646 Soğuma koşusu
+647 Yokuş tekrarları
+648 Patika koşusu
+649 Diz çekerek koşu
+650 Sıçrayarak koşu (bounds)
+651 Doğa yürüyüşü
+652 Tek bacak sıçrayış
+653 Lunge sprinti
+654 Kapalı alan bisikleti (spin)
+655 Sabit tempo bisiklet
+656 Bisiklet ısınması
+657 Bisiklet soğuması
+658 Aralıklı bisiklet
+659 Bisiklet sprinti
+660 Air bike (assault bike)
+661 Eliptik bisiklet
+662 Arc trainer
+663 Merdiven makinesi
+664 VersaClimber
+665 Sabit tempo kürek makinesi
+666 Aralıklı kürek
+667 Kürek sprinti
+668 Ski erg
+669 Savaş ipi (battle rope)
+670 Kızak itme/çekme
+671 Kızak çekme
+672 Gölge boksu
+673 Serbest stil yüzme
+674 Aralıklı yüzme sprinti
+675 Yüzmede kol çekiş drili
+676 Yüzmede ayak vuruş drili
+677 Sırtüstü yüzme
+678 Kurbağalama yüzme
+679 Kelebek yüzme

@@ -248,6 +248,17 @@ Programdaki bir hareketin yanındaki **Değiştir** düğmesi, makine doluysa ya
 
 Katalog `exercise-catalog.js` dosyasındadır. Çizimler ve özgün İngilizce metinler Everkinetic'ten (CC BY-SA 4.0) alındı; Türkçe çeviri ve sınıflandırma bu projede yapıldı ve aynı lisansla paylaşılır.
 
+## 3D hareketler
+
+Hareket sayfasında hareket canlı bir 3D model üzerinde oynar: kadın ya da erkek model, parmakla döndürme ve yakınlaştırma, hız (0,25×, 0,5×, 1×), tek bir kası renklendirme ve doğru form ile sık yapılan hataları (kırmızı/yeşil bölgeyle) karşılaştırma. Çizimi olan hareketlerde "3D / Çizim" düğmesiyle eski çizime geçilebilir. 680 hareketin hepsi kullanılabilir: 133'ü mevcut katalogdaki hareketlerle eşleştirildi (143 katalog kaydına ve elle yazılmış rehberdeki adlara 3D görünüm eklendi), 547'si yeni kayıt olarak eklendi (Türkçe ad, grup, ekipman, seviye, kaslar, adımlar ve ipuçlarıyla). Yeni hareketlerin id'si `tf-` ile başlar; eski id ve adlar değişmedi.
+
+- `tf3d/data/`: hareket dosyaları (klipler, vücutlar, deriler, aletler, katalog), yaklaşık 300 MB. Önceden indirilmez; açılan hareketin dosyaları service worker'da ayrı bir önbellekte tutulur (en fazla 160 dosya, en eski kullanılan silinir).
+- `tf3d/player.js`: TalktoFit web oynatıcısı + three.js, tek ES modülü. Sadece 3D'li bir hareket sayfası açılınca yüklenir. Yeniden üretmek için (repo kökünden, Node 18+ ve internet gerekir): `sh tools/tf3d/build-player.sh`. Oynatıcının kaynağı `tools/tf3d/player/` içindedir.
+- `exercise-catalog-tf3d.js`: katalog eklemeleri, üretilen dosya. Türkçe adlar `tools/tf3d/names-tr.txt` (eşleşenler `=id`), hata çevirileri `tools/tf3d/mistakes-tr.mjs`, adım kalıpları `tools/tf3d/patterns-tr.mjs` içindedir. Yeniden üretmek için: `node tools/tf3d/build-catalog.mjs`.
+- `tf3d-ui.js`: hareket sayfasındaki 3D görünüm ve kontroller.
+
+3D hareketler, oynatıcı ve vücut modelleri [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) projesinden alındı (v2.0.0, MIT lisansı, © 2026 Mustafa Cihat Aykaş; lisans metni `tf3d/LICENSE`). Spor aletleri ve sehpalar (`tf3d/data/equipment/gym-*`) [gym3d](https://github.com/devteamdrew/gym3d) projesinden gelir (MIT lisansı, © 2026 devteamdrew; lisans metni `tf3d/data/equipment/gym3d-LICENSE.txt`). three.js MIT lisanslıdır. TalktoFit adı ve logosu lisansa dahil değildir. Kas renkleri yaklaşık değerlerdir, tıbbi tavsiye değildir.
+
 ## Beslenme ve besin veritabanı
 
 `food-db.js` içinde 689 besin var: çiğ ve pişmiş haller ayrı (et, tavuk, balık, süt ürünleri, tahıl, baklagil, sebze, meyve, yağ ve kuruyemiş, tatlı, içecek), ev yemekleri ve dışarıda yenen yemekler (pizza, döner, lahmacun, kebaplar, fast food). Değerler 100 g (içecekte 100 ml) başınadır ve USDA FoodData Central ile TürKomp'taki tipik değerlere dayanır. Ev ve restoran yemekleri ortalama tariflerden hesaplanmıştır, gerçek porsiyona göre değişebilir. Karbonhidrat etiketlerdeki gibi lifsiz değerdir.
