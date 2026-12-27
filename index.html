@@ -2794,6 +2794,7 @@
   .hw-code{ display:block; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.5; white-space:pre-wrap; background:var(--surface-3); color:var(--text); border-radius:14px; padding:9px 11px; }
   .hw-note{ background:var(--surface-2); border-radius:var(--r-ctrl); padding:10px 12px; font-size:13px; line-height:1.45; color:var(--text); }
 </style>
+<link rel="stylesheet" href="mutfak.css">
 </head>
 <body>
 <div id="root"></div>
@@ -2814,6 +2815,9 @@
 <script src="cardio-anim.js"></script>
 <script src="saat-inbox.js"></script>
 <script src="saglik-import.js"></script>
+<script src="mutfak-core.js"></script>
+<script src="takviye-core.js"></script>
+<script src="mutfak-ui.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -4052,6 +4056,7 @@
     var keys = Object.keys(state.days).sort().reverse().slice(0, 45);
     keys.forEach(function(k){
       (state.days[k].nutrition || []).slice().reverse().forEach(function(n){
+        if (n.suppRef) return; /* takviyeler Takviyeler bölümünden işaretlenir */
         var id = n.foodId ? 'f:' + n.foodId : n.recipeId ? 'r:' + n.recipeId : 'n:' + trNorm(n.name);
         if (seen[id] || out.length >= 12) return;
         seen[id] = 1; out.push(n);
@@ -4171,6 +4176,7 @@
       pre = '<div class="food-group-title">Kayıtlı tariflerin</div><div class="rc-saved">' + saved.map(function(r){
         return '<div class="rc-sv"><button type="button" class="rc-sv-main" data-action="food-select-recipe" data-id="' + r.id + '" data-amount="1">' +
             '<span class="rc-sv-name">' + esc(r.name) + '</span><span class="rc-sv-sub">' + 'Porsiyonu ' + r0(r.per.cal) + ' kcal, ' + fmt1(r.per.p) + ' g protein</span></button>' +
+          (r.text && window.MutfakUI ? '<button type="button" class="pe-ib" data-action="mk-open-recipe" data-id="' + r.id + '" aria-label="' + esc(r.name) + ': malzemeler evde var mı?" title="Malzemeler evde var mı?">' + icon('home') + '</button>' : '') +
           (r.text ? '<button type="button" class="pe-ib" data-action="food-edit-recipe" data-id="' + r.id + '" aria-label="' + esc(r.name) + ' tarifini düzenle">' + icon('edit') + '</button>' : '') +
           '<button type="button" class="pe-ib is-del" data-action="delete-recipe" data-id="' + r.id + '" aria-label="' + esc(r.name) + ' tarifini sil">' + icon('trash') + '</button></div>';
       }).join('') + '</div><div class="food-group-title">Yeni tarif</div>';
@@ -5000,11 +5006,15 @@
       ['restingHr', 'hrv', 'activeKcal'].forEach(function(hk){ if (typeof day[hk] === 'number' && day[hk] > 0) out.days[k][hk] = day[hk]; });
       if (typeof day.healthAt === 'string') out.days[k].healthAt = day.healthAt;
       /* Apple Sağlık'tan gelen kuvvet antrenmanı: saatin kalorisi ve tekrar eklemeyi önleyen kimlikler */
+      if (window.TakviyeCore) TakviyeCore.normalizeDay(day, out.days[k]);
       if (window.SaglikImport) SaglikImport.normalizeDayFields(day, out.days[k]);
     });
     /* Apple Watch / Kısayollar gelen kutusu: işlenmiş olay kimlikleri (çift işlemeyi önler) ve saatten başlatılan antrenman */
     out.inboxCids = Array.isArray(s.inboxCids) ? s.inboxCids.filter(function(c){ return typeof c === 'string' && c.length <= 64; }).slice(-300) : [];
     if (s.watchSession && typeof s.watchSession.day === 'string' && typeof s.watchSession.ts === 'number') out.watchSession = { day:s.watchSession.day, ts:s.watchSession.ts };
+    /* Mutfağım (evdekiler, alışveriş listesi) ve takviyeler: mutfak-core.js / takviye-core.js */
+    if (window.MutfakCore) MutfakCore.normalize(s, out);
+    if (window.TakviyeCore) TakviyeCore.normalize(s, out);
     return out;
   }
   function loadInitialState(){
@@ -6481,6 +6491,8 @@
   /* ---------- render: iskelet ---------- */
   function renderAll(){
     var root = document.getElementById('root');
+    if (window.MutfakUI && !renderAll.mk){ renderAll.mk = 1; MutfakUI.init({ state:function(){ return state; }, save:scheduleSave, render:renderAll, icon:icon, esc:esc, undo:showUndoToast, notice:showFoodNotice,
+      todayKey:todayKey, dayOf:dayOf, newId:newId, openFood:openFood, copy:copyText }); }
     var content = ui.tab==='home' ? renderHomeContent() : ui.tab==='nutrition' ? renderNutritionContent() : ui.tab==='workout' ? renderWorkoutContent() : ui.tab==='agenda' ? renderAgendaContent() : ui.tab==='body' ? renderBodyContent() : renderCardioContent();
     var hideTopNav = (ui.tab === 'home' || ui.tab === 'agenda' || ui.tab === 'body');
     var modalScroll = {};
@@ -6513,6 +6525,7 @@
         (ui.compareOpen ? renderCompareModal() : '') +
         (ui.focusOpen ? renderFocusModal() : '') +
         (ui.routinesOpen ? renderRoutinesModal() : '') +
+        (window.MutfakUI ? MutfakUI.render() : '') +
         renderAiFab() +
         (aiOpen ? renderAiModal() : '') +
       '</div>';
@@ -6526,6 +6539,7 @@
     if (aiOpen) scrollAiThreadToBottom();
     bindChartHover();
     if (ui.food) bindFoodInputs();
+    if (window.MutfakUI) MutfakUI.afterRender(root);
     bindAgendaInput();
     bindCardioInputs();
     if (window.CardioAnim) window.CardioAnim.mount(root);
@@ -7225,6 +7239,7 @@
     }
     html += renderTrackers();
     html += renderChallenges();
+    if (window.MutfakUI) html += MutfakUI.homeCard();
 
     var today = new Date();
     var scopeDays = [today];
@@ -8573,6 +8588,7 @@
       html += nutritionInsightHtml(key, t);
       if (!(s.profile && s.profile.appliedAt)) html += '<button type="button" class="calc-cta calc-cta-nut" data-action="open-calc">' + icon('sparkle') + '<span><b>Kalori hedefin sana göre mi?</b><small>1 dakikada yaşına, kilona ve hedefine göre hesaplayalım</small></span>' + icon('chevronR') + '</button>';
       html += foodAddBar(key);
+      if (window.MutfakUI) html += MutfakUI.nutritionEntry();
       html += '<button type="button" class="mp-cta" data-action="open-mp">' + icon('edit') + '<span><b>Ne yiyeceğini yaz, gramajını hesaplayayım</b><small>Örneğin “öğlen tavuk pilav, akşam tavuk makarna”</small></span>' + icon('chevronR') + '</button>';
       html += renderMealsCard(key);
       html += renderWeekNutritionCard(weekDaysOf(ui.cursor), 'Bu hafta', key, true);
@@ -10646,6 +10662,7 @@
     if (!btn) return;
     var action = btn.getAttribute('data-action');
     if (handleFoodAction(action, btn)) return;
+    if (window.MutfakUI && MutfakUI.handle(action, btn)) return;
 
     if (action === 'set-tab'){ ui.tab = btn.getAttribute('data-tab'); ui.period = 'day'; ui.cursor = new Date(); if (ui.tab === 'home') ui.homeDayKey = null; renderAll(); return; }
     if (action === 'home-select-day'){ ui.homeDayKey = btn.getAttribute('data-key'); if (ui.homeDayKey === todayKey()) ui.homeDayKey = null; renderAll(); return; }
