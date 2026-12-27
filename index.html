@@ -2817,6 +2817,7 @@
 <script src="cardio-anim.js"></script>
 <script src="saat-inbox.js"></script>
 <script src="saglik-import.js"></script>
+<script src="pano.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -6523,6 +6524,7 @@
         renderHeader() +
         renderRestTimerBar() +
         renderFocusBar() +
+        (window.SporPano ? SporPano.lede(ui.tab) : '') +
         (hideTopNav ? '' : renderMonthNav()) +
         (hideTopNav ? '' : renderPeriodToggle()) +
         '<div class="content" id="content">' + content + '</div>' +
@@ -6564,6 +6566,7 @@
     animateTrk();
     initHScroll(root);
     if (window.TF3D) window.TF3D.afterRender(root);
+    if (window.SporPano) SporPano.refresh();
   }
 
   /* yatay kaydırılan çip sıraları: taşan kenarda yumuşak solma (kaydırılabileceği belli olsun),
@@ -6601,6 +6604,7 @@
       '<div style="text-align:right">' +
         '<div class="header-actions">' +
           planBtn +
+          (window.SporPano ? '<button class="icon-btn" data-action="open-pano" aria-label="Sporcu panosu">' + SporPano.ICON + '</button>' : '') +
           '<button class="icon-btn" data-action="open-settings">' + icon('settings') + '</button>' +
         '</div>' +
         '<div class="save-status" id="save-status"><span class="save-dot"></span>Kayıtlı</div>' +
@@ -7249,6 +7253,7 @@
     var html = renderDayHero(key, comp);
     html += '<div class="wxm-grid">' + renderWeatherCard() + '</div>';
     html += renderWeekRings(key);
+    if (window.SporPano) html += SporPano.entryCard();
     html += '<div class="cat-grid">' + comp.cats.map(renderCategoryPanel).join('') + '</div>';
     if (key !== todayKey()){
       html += '<p class="hint home-past-hint">Su, adım ve uyku kartları her zaman bugünü gösterir. Geçmiş bir günü düzeltmek için ilgili sekmeye git.</p>';
@@ -10665,6 +10670,16 @@
 
   /* ---------- olaylar ---------- */
   document.getElementById('root').addEventListener('click', onRootClick);
+  /* Sporcu panosu (pano.js) için uygulama durumu ve yardımcılar */
+  window.SporPanoHost = {
+    state: function(){ return state; },
+    muscleOf: function(name){ var g = guideFor(name); if (!g) return null; var f = function(a){ return (a || []).map(shortMuscle).filter(Boolean); }; return { primary:f(g.primary), secondary:f(g.secondary) }; },
+    typeLabel: function(t){ return typeInfo(t).label; },
+    cardioLabel: function(t){ return cardioTypeInfo(t).label; },
+    save: function(){ scheduleSave(); renderAll(); },
+    goTab: function(tab){ ui.tab = tab; ui.period = 'day'; ui.cursor = new Date(); renderAll(); window.scrollTo(0, 0); },
+    goWorkout: function(key){ ui.tab = 'workout'; ui.period = 'day'; ui.cursor = parseKey(key); renderAll(); window.scrollTo(0, 0); }
+  };
   document.getElementById('root').addEventListener('keydown', function(e){
     if (e.key === 'Enter' && e.target && (e.target.id === 'ag-quick' || e.target.id === 'note-text' || e.target.id === 'st-input' || e.target.id === 'home-steps')){
       e.preventDefault();
@@ -10830,6 +10845,7 @@
     if (action === 'ch-toggle'){ ui.chOpen = !ui.chOpen; renderAll(); return; }
     if (action === 'ch-start' || action === 'ch-restart'){ var cid = btn.getAttribute('data-id'); state.challenges = (state.challenges || []).filter(function(c){ return c.id !== cid; }); state.challenges.push({ id:cid, start:todayKey() }); ui.chOpen = false; scheduleSave(); renderAll(); return; }
     if (action === 'ch-remove'){ var cid2 = btn.getAttribute('data-id'), snapC = JSON.stringify(state.challenges || []); state.challenges = (state.challenges || []).filter(function(c){ return c.id !== cid2; }); scheduleSave(); renderAll(); showUndoToast('Meydan okuma kaldırıldı', function(){ state.challenges = JSON.parse(snapC); scheduleSave(); renderAll(); }); return; }
+    if (action === 'open-pano'){ if (window.SporPano) SporPano.open(btn.getAttribute('data-sec')); return; }
     if (action === 'open-wk-analysis'){ ui.wkAnalysisOpen = true; renderAll(); return; }
     if (action === 'close-wk-analysis'){ ui.wkAnalysisOpen = false; renderAll(); return; }
     if (action === 'plate-step'){ ui.plate = { name:btn.getAttribute('data-name'), w:Math.max(num(btn.getAttribute('data-min')), Math.min(400, num(btn.getAttribute('data-w')) + num(btn.getAttribute('data-d')))) }; renderAll(); return; }
