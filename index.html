@@ -504,7 +504,7 @@
   .measure-chip-row{ display:flex; gap:8px; overflow-x:auto; margin-top:12px; padding-bottom:2px; }
   .measure-chip{ flex:none; min-width:84px; background:var(--surface-3); border:1px solid var(--border); border-radius:13px; padding:9px 11px; }
   .measure-chip-label{ font-size:10px; font-weight:700; color:var(--text-faint); text-transform:uppercase; letter-spacing:.03em; }
-  .measure-chip-val{ font-family:'Unbounded',sans-serif; font-weight:800; font-size:15px; margin-top:4px; }
+  .measure-chip-val{ font-family:var(--font); font-weight:600; font-size:16px; margin-top:4px; font-variant-numeric:tabular-nums; }
   .measure-chip-val span{ font-size:10.5px; font-weight:600; color:var(--text-faint); margin-left:2px; }
   .measure-chip-delta{ font-size:10.5px; font-weight:700; color:var(--good); margin-top:3px; }
   .measure-chip-delta.is-muted{ color:var(--text-faint); font-weight:600; }
@@ -713,20 +713,20 @@
   .ai-fab svg{ width:23px; height:23px; }
   .ai-modal{ display:flex; flex-direction:column; height:82vh; max-height:82vh; padding:0; }
   .ai-modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border); flex:none; }
-  .ai-modal-title{ font-family:'Sora',sans-serif; font-weight:800; font-size:16px; }
+  .ai-modal-title{ font-family:var(--font); font-weight:600; font-size:19px; letter-spacing:-.015em; }
   .ai-thread{ flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
   .ai-msg{ max-width:84%; padding:10px 13px; border-radius:14px; font-size:14px; line-height:1.42; white-space:pre-wrap; word-break:break-word; }
-  .ai-msg.user{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+  .ai-msg.user{ align-self:flex-end; background:var(--accent); color:var(--on-ink, #fff); border-bottom-right-radius:4px; }
   .ai-msg.bot{ align-self:flex-start; background:var(--surface-3); color:var(--text); border-bottom-left-radius:4px; }
-  .ai-msg.bot.is-error{ color:#D64545; }
+  .ai-msg.bot.is-error{ color:var(--bad, #D64545); }
   .ai-typing{ align-self:flex-start; background:var(--surface-3); color:var(--text-faint); padding:10px 13px; border-radius:14px; font-size:13px; }
   .ai-empty-hint{ color:var(--text-faint); font-size:13px; text-align:center; padding:22px 12px; line-height:1.5; }
   .ai-inputbar{ display:flex; align-items:flex-end; gap:8px; padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border); flex:none; }
   .ai-inputbar textarea{
     flex:1; resize:none; border-radius:12px; border:1px solid var(--border); background:var(--surface-3); color:var(--text);
-    padding:10px 12px; font-size:14px; font-family:inherit; max-height:90px; line-height:1.35;
+    padding:10px 12px; font-size:16px; font-family:inherit; max-height:90px; line-height:1.35;
   }
-  .ai-send-btn{ border:none; border-radius:12px; background:var(--accent); color:#fff; width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; }
+  .ai-send-btn{ border:none; border-radius:12px; background:var(--accent); color:var(--on-ink, #fff); width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; }
   .ai-send-btn:disabled{ opacity:.5; }
   .ai-send-btn svg{ width:19px; height:19px; }
   /* =====================================================================
@@ -822,7 +822,7 @@
   .hint{ color:var(--text-faint); }
 
   /* --- iskelet --- */
-  .app-shell{ max-width:560px; padding-bottom:110px; }
+  .app-shell{ max-width:560px; padding-bottom:calc(156px + env(safe-area-inset-bottom,0px)); /* yüzen asistan düğmesi (alt 92px + 52px) son satırı örtmesin */ }
   .content{ padding:4px 16px 24px; }
   .app-header{ background:color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:none; padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px; }
   .app-title{ font-family:var(--font); font-weight:600; font-size:18px; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
@@ -894,7 +894,14 @@
   .quick-add-chip:hover{ background:var(--surface-2); }
   .quick-add-chip.is-active{ background:var(--ink); color:var(--on-ink); box-shadow:none; }
   .mchip{ border-radius:8px; font-weight:500; }
-  .type-pill{ border-radius:var(--r-ctrl); }
+  .type-pill{ border-radius:var(--r-ctrl); opacity:1; min-height:38px; padding:0 14px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; cursor:pointer; }
+  /* seçili olmayan tür: okunur nötr hap (eskiden %55 saydam renkli yazı zor okunuyordu), seçili: tür rengi + çerçeve */
+  .type-pill:not(.is-active){ background:var(--surface-2) !important; color:var(--text-dim) !important; }
+  .type-pill.is-active{ border-color:var(--cc, currentColor); color:color-mix(in srgb, var(--cc) 60%, var(--text)) !important; }
+  .modal .plan-row{ flex-direction:column; align-items:stretch; gap:8px; }
+  .modal .plan-row .plan-day-label{ width:auto; font-weight:600; }
+  .type-select-row.type-grid, .modal .plan-row .type-select-row{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+  .type-grid .type-pill, .modal .plan-row .type-pill{ padding:0 2px; min-width:0; font-size:12.5px; }
   .skip-btn{ border-radius:var(--r-ctrl); }
   .stepper{ border-radius:14px; border:none; background:var(--surface-3); }
 
@@ -934,6 +941,15 @@
 
   .ai-fab{ background:var(--ink) !important; color:var(--on-ink) !important; background-image:none !important; bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important; box-shadow:0 8px 22px -8px rgba(29,28,26,.45) !important; }
   .rest-timer-bar{ border-radius:var(--r-card); }
+
+  /* küçük düğmeler: görünüş aynı, dokunma alanı en az ~44px (parmakla ıskalanmasın) */
+  .wk-set-del, .del-btn, .ag-check, .ag-tool, .ag-chip, .pe-ib, .nut-meal-add, .nut-link, .pe-edit-link, .tab-sub-btn, .mcal-nav, .month-nav-btn, .tf3d-chip{ position:relative; }
+  .wk-set-del::after, .del-btn::after, .ag-check::after, .ag-tool::after, .ag-chip::after, .pe-ib::after, .nut-meal-add::after, .nut-link::after,
+  .pe-edit-link::after, .wk-how::after, .tab-sub-btn::after, .mcal-nav::after, .month-nav-btn::after, .tf3d-chip::after{ content:''; position:absolute; inset:-4px -3px; }
+  .wk-set-del::after, .ag-check::after{ inset:-8px; }
+  .del-btn::after, .nut-meal-add::after, .mcal-nav::after, .month-nav-btn::after{ inset:-5px; }
+  .pe-ib::after{ inset:-6px 0; } /* yan yana duran taşı/sil düğmelerinin alanları birbirine taşmasın */
+  .ag-item.is-routine.is-done .ag-check{ color:#1D1C1A; }
 
   /* ========== Ana sayfa: gün özeti ========== */
   .day-hero{ background:var(--surface); border-radius:var(--r-panel); box-shadow:var(--shadow); padding:22px 20px 18px; margin-top:6px; }
@@ -1184,31 +1200,58 @@
   .tf3d-credit a{ color:inherit; }
 
   /* ---------- egzersizler ve alternatifler ---------- */
-  .exlib .modal-head{ margin-bottom:12px; }
-  .exlib-search{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:999px; padding:0 16px; height:46px; box-shadow:var(--shadow); color:var(--text-faint); margin-bottom:14px; }
+  .exlib .modal-head{ margin-bottom:10px; }
+  .exlib-top{ position:sticky; top:-16px; z-index:3; margin:-16px -16px 0; padding:16px 16px 10px; background:var(--bg); }
+  .exlib-search{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:999px; padding:0 16px; height:46px; box-shadow:var(--shadow); color:var(--text-faint); }
   .exlib-search svg{ width:18px; height:18px; flex:none; }
-  .exlib-search input{ border:none; background:none; outline:none; font:inherit; font-size:15px; color:var(--text); width:100%; height:100%; padding:0; }
+  .exlib-search input{ border:none; background:none; outline:none; font:inherit; font-size:16px; color:var(--text); width:100%; height:100%; padding:0; min-width:0; }
   .exlib-search:focus-within{ outline:2px solid var(--ink, #1D1C1A); outline-offset:2px; }
-  .exlib-filters.is-dim{ opacity:.35; pointer-events:none; }
-  .exlib-groups{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:12px; }
-  .exlib-group{ display:flex; justify-content:space-between; align-items:center; gap:6px; border:none; border-radius:14px; background:var(--surface); color:var(--text); font:inherit; font-size:14px; font-weight:600; padding:11px 12px; cursor:pointer; }
-  .exlib-group span{ font-size:12px; font-weight:500; color:var(--text-faint); }
-  .exlib-group.is-active{ background:var(--ink, #1D1C1A); color:var(--surface); }
+  .exlib-filters{ padding-top:4px; }
+  .exlib-filters.is-dim{ display:none; } /* ararken tüm katalogda aranır; filtreler sonuçları aşağı itmesin */
+  .exlib-groups{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px 8px; padding:2px 16px 4px; scroll-padding:0 16px; }
+  .exlib-groups::-webkit-scrollbar{ display:none; }
+  .exlib-group{ display:flex; align-items:center; gap:7px; flex:none; border:none; border-radius:999px; background:var(--surface); box-shadow:var(--shadow); color:var(--text); font:inherit; font-size:14px; font-weight:600; padding:0 14px; min-height:40px; cursor:pointer; white-space:nowrap; }
+  .exlib-group span{ font-size:12px; font-weight:500; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+  .exlib-group.is-active{ background:var(--ink, #1D1C1A); color:var(--on-ink); box-shadow:none; }
   .exlib-group.is-active span{ color:inherit; opacity:.7; }
-  .exlib-maps{ display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--surface); border-radius:var(--r-card); padding:10px 8px 6px; margin-bottom:10px; }
+  .exlib-mapbox{ background:var(--surface); border-radius:var(--r-card); margin-bottom:8px; box-shadow:var(--shadow); overflow:hidden; }
+  .exlib-map-toggle{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:0 12px 0 14px; border:none; background:none; color:var(--text); font:inherit; font-size:14px; font-weight:500; cursor:pointer; text-align:left; }
+  .exlib-map-toggle svg{ width:18px; height:18px; flex:none; color:var(--text-dim); }
+  .exlib-map-toggle small{ margin-left:auto; font-size:12px; color:var(--text-faint); font-weight:400; text-align:right; }
+  .exlib-map-toggle svg:last-child{ width:16px; height:16px; color:var(--text-faint); transition:transform .2s; }
+  .exlib-mapbox.is-open .exlib-map-toggle svg:last-child{ transform:rotate(90deg); }
+  .exlib-maps{ display:flex; justify-content:center; gap:28px; padding:0 8px 10px; }
   .exlib-maps .bodymap-wrap{ padding:0; }
-  .exlib-maps .bodymap-svg{ width:100%; max-width:120px; height:auto; aspect-ratio:1/2; }
-  .exlib-chips{ padding:2px 2px 8px; }
+  .exlib-maps .bodymap-svg{ display:block; width:auto; height:150px; max-width:none; aspect-ratio:auto; }
+  .exlib-chips{ padding:2px 2px 6px; }
+  .exlib-chips .quick-add-chip{ min-height:36px; }
   .exlib-chips.is-equip .quick-add-chip{ font-size:13px; }
-  .exlib-count{ font-size:13px; color:var(--text-faint); margin:8px 2px 8px; }
+  .exlib-count{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:var(--text-faint); margin:8px 2px 8px; min-height:32px; }
+  .exlib-count > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .exlib-count em{ font-style:normal; color:var(--text-dim); }
+  .exlib-reset{ flex:none; border:none; background:var(--surface-2); color:var(--text); font:inherit; font-size:12.5px; font-weight:500; border-radius:999px; padding:0 12px; min-height:32px; cursor:pointer; }
+  .exlib-empty{ display:flex; flex-direction:column; align-items:center; gap:6px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:28px 20px; }
+  .exlib-empty > svg{ width:26px; height:26px; color:var(--text-faint); margin-bottom:2px; }
+  .exlib-empty b{ color:var(--text); font-size:15px; font-weight:600; }
+  .exlib-empty span{ max-width:300px; line-height:1.4; }
+  .exlib-empty .btn{ margin-top:8px; }
+  /* fareyle kullanılan geniş ekranda yatay kaydırma zor: çipler alt satıra insin */
+  @media (hover:hover) and (pointer:fine) and (min-width:600px){
+    .exlib-groups, .exlib-chips{ flex-wrap:wrap; overflow:visible; -webkit-mask-image:none !important; mask-image:none !important; }
+    .exlib-groups{ margin:0 0 8px; padding:2px 0 4px; }
+  }
+  /* yatay çip sıraları: taşan kenarda solma */
+  .sx-r{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .sx-l{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 36px); mask-image:linear-gradient(90deg, transparent, #000 36px); }
+  .sx-l.sx-r{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
   .exlib-list{ background:var(--surface); border-radius:var(--r-card); overflow:hidden; box-shadow:var(--shadow); }
-  .exlib-row{ display:flex; align-items:center; gap:8px; padding:8px 10px 8px 8px; }
+  .exlib-row{ display:flex; align-items:center; gap:8px; padding:6px 10px 6px 8px; min-height:60px; }
   .exlib-row + .exlib-row{ border-top:1px solid var(--border); }
   .exlib-open{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; border:none; background:none; padding:0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
   .exlib-text{ display:flex; flex-direction:column; min-width:0; gap:2px; }
   .exlib-name{ font-weight:600; font-size:15px; line-height:1.25; }
   .exlib-meta{ font-size:12.5px; color:var(--text-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .exlib-add{ width:38px; height:38px; flex:none; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .exlib-add{ width:40px; height:40px; flex:none; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .exlib-add svg{ width:16px; height:16px; }
   .lib-ex-thumb.is-empty{ display:inline-block; }
   .exlib .ex-h{ margin-top:18px; }
@@ -1243,13 +1286,13 @@
   .row-fig{ height:56px; }
   .week-plan-strip{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:5px; margin-bottom:6px; }
   .week-plan-day{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; border:none; border-radius:16px; background:var(--surface); box-shadow:var(--shadow); padding:9px 2px 9px; font:inherit; color:var(--text); cursor:pointer; min-width:0; }
-  .week-plan-day.is-today{ box-shadow:0 0 0 2px var(--ink, #1D1C1A); }
+  .week-plan-day.is-today{ box-shadow:inset 0 0 0 2px var(--ink, #1D1C1A); }
   .wpd-wd{ font-size:12px; color:var(--text-faint); }
   .strip-fig{ height:68px; }
   .strip-rest{ height:68px; display:flex; align-items:center; justify-content:center; color:var(--rest); }
   .strip-rest svg{ width:18px; height:18px; }
   .wpd-type{ font-size:11.5px; font-weight:600; color:var(--qc); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .wpd-done{ position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%; background:var(--qc); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .wpd-done{ position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%; background:var(--qc); color:var(--surface); box-shadow:0 0 0 2px var(--bg); display:flex; align-items:center; justify-content:center; }
   .wpd-done svg{ width:10px; height:10px; }
   @media (max-width:360px){ .quest-fig{ height:120px; } .quest-card-tag, .quest-card-title, .quest-muscles{ margin-right:104px; } .has-day-fig .hero-label, .has-day-fig .hero-day-title, .has-day-fig .hero-day-muscles{ margin-right:104px; } }
 
@@ -1449,7 +1492,7 @@
   .nut-foot{ font-size:12px; color:var(--text-faint); margin:6px 0 0; }
   .nut-week-stats{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:8px 0 6px; }
   .nut-week-stats div{ background:var(--surface-2); border-radius:12px; padding:9px 10px; display:flex; flex-direction:column; min-width:0; }
-  .nut-week-stats span{ font-size:11.5px; color:var(--text-dim); line-height:1.25; }
+  .nut-week-stats span{ font-size:11.5px; color:var(--text-dim); line-height:1.25; min-height:2.5em; }
   .nut-week-stats b{ font-size:19px; font-weight:600; margin-top:3px; font-variant-numeric:tabular-nums; }
   .nut-week-stats small{ font-size:11px; color:var(--text-faint); }
   .nut-chart-title{ font-size:13.5px; font-weight:500; margin:14px 0 2px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
@@ -1501,20 +1544,23 @@
   .mc-cell.is-hit{ background:var(--cc-soft); box-shadow:inset 0 0 0 1.5px var(--cc); }
   .mc-cell.is-over{ background:var(--cc-soft); outline:1.5px dashed var(--c-orange-deep, #DB7A3A); outline-offset:-2px; }
   .mc-cell.is-over .mc-meter i{ background:var(--c-orange-deep, #DB7A3A); }
-  .mc-cell.is-type{ background:var(--cc); color:#fff; box-shadow:none; }
-  .mc-cell.is-type .mc-val{ color:rgba(255,255,255,.85); }
-  .mc-cell.is-planned{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--cc); }
-  .mc-cell.is-planned .mc-val{ color:var(--text-dim); }
-  .mc-cell.is-missed{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
-  .mc-cell.is-missed .mc-val{ color:var(--text-faint); text-decoration:line-through; }
-  .mc-cell.is-rest{ background:transparent; color:var(--text-faint); }
-  .mc-moon{ color:var(--text-faint); display:flex; }
+  /* antrenman takvimi: tek hücre dili. Yapıldı = dolu tür rengi, planlı = tür renginin açığı,
+     kaçırıldı = nötr gri + küçük kırmızı nokta, dinlenme = soluk hücre + ay. Üstü çizili yazı yok. */
+  .mc-cell.is-type{ background:var(--cc); color:var(--on-ink); box-shadow:none; }
+  .mc-cell.is-type .mc-val{ color:inherit; opacity:.9; font-weight:500; }
+  .mc-cell.is-planned{ background:color-mix(in srgb, var(--cc) 20%, var(--surface)); }
+  .mc-cell.is-planned .mc-val{ color:var(--text-dim); font-weight:500; }
+  .mc-cell.is-missed{ background:var(--surface-2); color:var(--text-dim); }
+  .mc-cell.is-missed .mc-val{ color:var(--text-faint); }
+  .mc-cell.is-missed::after{ content:''; position:absolute; top:6px; right:6px; width:6px; height:6px; border-radius:50%; background:var(--bad); }
+  .mc-cell.is-rest{ background:color-mix(in srgb, var(--surface-2) 45%, transparent); color:var(--text-faint); }
+  .mc-moon{ color:var(--text-faint); display:flex; height:11px; align-items:center; }
   .mc-moon svg{ width:12px; height:12px; }
-  .mc-cell.is-future:not(.is-planned){ opacity:.55; }
+  .mc-cell.is-future:not(.is-planned){ opacity:.6; }
   .mc-cell.is-today .mc-num{ background:var(--ink); color:var(--on-ink); border-radius:999px; padding:1px 6px; }
   .mc-cell.is-sel{ outline:2px solid var(--ink); outline-offset:1px; }
   .mc-cell:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-  .mcal-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin:12px 4px 4px; font-size:12px; color:var(--text-dim); }
+  .mcal-legend{ display:flex; flex-wrap:wrap; gap:8px 16px; margin:14px 4px 4px; font-size:12.5px; color:var(--text-dim); }
   .mcal-legend span{ display:inline-flex; align-items:center; gap:6px; }
   .lg{ width:12px; height:12px; border-radius:4px; display:inline-block; background:var(--surface-2); }
   .mcal-nutrition .lg.is-hit{ background:var(--protein-soft); box-shadow:inset 0 0 0 1.5px var(--protein); }
@@ -1522,20 +1568,28 @@
   .mcal-nutrition .lg.is-over{ background:var(--cal-soft); outline:1.5px dashed var(--c-orange-deep, #DB7A3A); outline-offset:-1.5px; }
   .mcal-cardio .lg.is-hit{ background:var(--carb-soft); box-shadow:inset 0 0 0 1.5px var(--carb); }
   .mcal-cardio .lg.has-data{ background:var(--carb-soft); }
-  .mcal-workout .lg.is-hit{ background:var(--push); }
-  .mcal-workout .lg.is-planned{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--push); }
-  .mcal-workout .lg.is-missed{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+  .mcal-workout .lg.is-hit{ background:var(--text-dim); }
+  .mcal-workout .lg.is-planned{ background:color-mix(in srgb, var(--text-faint) 24%, transparent); }
+  .mcal-workout .lg.is-missed{ position:relative; background:var(--surface-2); }
+  .mcal-workout .lg.is-missed::after{ content:''; position:absolute; top:2px; right:2px; width:4px; height:4px; border-radius:50%; background:var(--bad); }
+  .mcal-workout .lg.is-rest{ display:inline-flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--surface-2) 45%, transparent); color:var(--text-faint); }
+  .mcal-workout .lg.is-rest svg{ width:9px; height:9px; }
+  .mcal-types{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 4px 2px; }
+  .mcal-type{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); background:var(--surface-2); border-radius:999px; padding:4px 10px 4px 8px; }
+  .mcal-type i{ width:8px; height:8px; border-radius:50%; background:var(--cc); display:block; }
   .mcal-weeks{ margin-top:12px; border-top:1px solid var(--border); padding:8px 4px 0; }
   .mcal-sub{ font-size:13px; font-weight:500; margin:4px 0 4px; }
-  .cw-row{ display:grid; grid-template-columns:64px 1fr auto; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border); }
+  .cw-row{ display:grid; grid-template-columns:minmax(0,1fr) 150px; align-items:center; gap:6px 12px; padding:10px 0; border-top:1px solid var(--border); }
   .cw-row:nth-child(2){ border-top:none; }
-  .cw-date{ font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .cw-date{ font-size:13.5px; font-weight:500; color:var(--text); font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:8px; min-width:0; }
+  .cw-date em{ font-style:normal; font-size:11px; font-weight:500; color:var(--on-ink); background:var(--ink); border-radius:999px; padding:1px 7px; white-space:nowrap; }
+  .cw-date span{ white-space:nowrap; }
+  @media (max-width:360px){ .cw-row{ grid-template-columns:minmax(0,1fr) 124px; } .tab-btn{ font-size:10px !important; } }
   .cw-bar{ height:6px; border-radius:6px; background:var(--surface-2); overflow:hidden; }
   .cw-bar span{ display:block; height:100%; border-radius:6px; background:var(--text-faint); }
   .cw-bar span.is-good{ background:var(--protein); }
-  .cw-val{ display:flex; flex-direction:column; align-items:flex-end; text-align:right; min-width:0; }
-  .cw-val b{ font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .cw-val small{ font-size:11px; color:var(--text-faint); white-space:nowrap; }
+  .cw-val{ font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .cw-sub{ font-size:11.5px; line-height:1.3; color:var(--text-faint); text-align:right; font-variant-numeric:tabular-nums; }
   @media (min-width:700px){ .mc-val{ font-size:11px; } .mc-num{ font-size:14px; } }
 
   /* ---------- Plan sekmesi ---------- */
@@ -1866,6 +1920,14 @@
   /* sayılar: Barlow Condensed (SIL OFL 1.1, fonts/BarlowCondensed-OFL.txt) — tekrar, kilo, set, dinlenme */
   @font-face{ font-family:'Outfit'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
   @font-face{ font-family:'Outfit'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  /* eski temadan kalan yazı tipi adları (Unbounded, IBM Plex Sans, JetBrains Mono) hiç yüklenmiyordu; sistem yazısına düşüp
+     bazı sayılar farklı görünüyordu. Hepsi uygulamanın yazısı Outfit dosyasına bağlanıyor. */
+  @font-face{ font-family:'Unbounded'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'Unbounded'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'IBM Plex Sans'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'JetBrains Mono'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'JetBrains Mono'; font-style:normal; font-weight:100 900; font-display:swap; src:url(fonts/outfit-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:600; font-display:swap; src:url(fonts/barlow-condensed-600.woff2) format('woff2'); }
   @font-face{ font-family:'Barlow Condensed'; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/barlow-condensed-700.woff2) format('woff2'); }
   .wk-stp-row input{ font-family:'Outfit',sans-serif; font-weight:400; font-size:44px; line-height:1; letter-spacing:.005em; height:52px; }
@@ -1950,7 +2012,7 @@
   .pe-stp input:focus, .pe-rng input:focus, .pe-add-row input:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--text); }
   .pe-add{ margin-top:14px; padding:14px; border-radius:18px; border:1.5px dashed var(--border); }
   .pe-add-l{ font-size:13.5px; font-weight:600; margin-bottom:8px; }
-  .pe-add > input{ width:100%; height:44px; border-radius:12px; border:0; background:var(--surface-2,#ECEAE6); padding:0 12px; font:500 15px sans-serif; font-family:inherit; color:var(--text); }
+  .pe-add > input{ width:100%; height:44px; border-radius:12px; border:0; background:var(--surface-2,#ECEAE6); padding:0 12px; font:500 16px sans-serif; font-family:inherit; color:var(--text); }
   .pe-add .btn{ margin-top:12px; }
 
   .hero-card.has-cta .hero-day-fig{ bottom:auto; height:150px; }
@@ -2074,7 +2136,7 @@
   .sg-items b{ font-weight:600; }
   .sg-items i{ font-style:normal; color:var(--text-faint); margin:0 2px; }
   .sg-mac{ margin-top:4px; font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
-  .sg-add{ position:absolute; right:10px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:0; background:var(--ink,#1D1C1A); color:#fff; display:grid; place-items:center; cursor:pointer; }
+  .sg-add{ position:absolute; right:10px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:0; background:var(--ink,#1D1C1A); color:var(--on-ink, #fff); display:grid; place-items:center; cursor:pointer; }
   .sg-add svg{ width:18px; height:18px; }
 
   /* öğün planlayıcı */
@@ -3197,10 +3259,24 @@
       return true;
     });
   }
+  function libraryHasFilters(){ return !!(ui.librarySub || ui.libraryEquip); }
   function renderLibraryList(){
     var items = libraryMatches();
-    if (!items.length) return '<div class="empty-state">Bu filtrelerle hareket yok. Bir filtreyi kaldırmayı dene.</div>';
-    return '<div class="exlib-count">' + items.length + ' hareket</div><div class="exlib-list">' + items.map(function(c){
+    var q = String(ui.librarySearch||'').trim();
+    var active = q ? [] : [ui.librarySub, ui.libraryEquip].filter(Boolean);
+    var resetBtn = q ? '<button type="button" class="exlib-reset" data-action="clear-exlib-search">Aramayı temizle</button>'
+      : (active.length ? '<button type="button" class="exlib-reset" data-action="reset-exlib-filters">Filtreleri temizle</button>' : '');
+    if (!items.length) resetBtn = '';
+    var head = '<div class="exlib-count" aria-live="polite"><span>' + (items.length ? items.length.toLocaleString('tr-TR') + ' hareket' : 'Sonuç yok') +
+      (q ? ' · <em>“' + esc(q) + '”</em>' : (active.length ? ' · <em>' + esc(ui.libraryGroup) + ' · ' + active.map(esc).join(' · ') + '</em>' : '')) + '</span>' + resetBtn + '</div>';
+    if (!items.length){
+      return head + '<div class="empty-state exlib-empty">' + icon('search') +
+        '<b>' + (q ? 'Bu aramayla hareket bulunamadı' : 'Bu filtrelerle hareket yok') + '</b>' +
+        '<span>' + (q ? 'Daha kısa ya da farklı bir kelime dene: “squat”, “dambıl”, “göğüs” gibi.' : 'Ekipman ya da alt bölge filtresini kaldırmayı dene.') + '</span>' +
+        (q ? '<button type="button" class="btn btn-ghost btn-sm" data-action="clear-exlib-search">Aramayı temizle</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-action="reset-exlib-filters">Filtreleri temizle</button>') +
+      '</div>';
+    }
+    return head + '<div class="exlib-list">' + items.map(function(c){
       var st = exerciseLifetimeStats(c.title);
       var meta = c.tr + ', ' + c.equipment + (c.tf3d && hasDrawing(c.id) ? ', 3D' : '') + (st.sessions ? ', ' + st.sessions + ' seans' : '');
       return '<div class="exlib-row">' +
@@ -3212,27 +3288,35 @@
       '</div>';
     }).join('') + '</div>';
   }
+  var LIB_MAP_KEY = 'spor-defteri-libmap-v1';
+  function libraryMapOpen(){ try { return localStorage.getItem(LIB_MAP_KEY) !== '0'; } catch(e){ return true; } }
   function renderLibraryModal(){
     var grp = EX_GROUPS.filter(function(g){ return g.key === ui.libraryGroup; })[0] || EX_GROUPS[0];
     ui.libraryGroup = grp.key;
     var searching = !!String(ui.librarySearch||'').trim();
+    var n3d = CATALOG.filter(function(c){ return c.tf3d; }).length;
+    var sub = CATALOG.length.toLocaleString('tr-TR') + ' hareket' + (n3d ? (n3d * 2 > CATALOG.length ? ', çoğu 3D anlatımlı' : ', ' + n3d + ' tanesi 3D') : '');
+    var mapOpen = libraryMapOpen();
     var html = '<div class="modal-overlay" data-action="close-library"><div class="modal modal-tall exlib" data-action="modal-noop" role="dialog" aria-modal="true" aria-labelledby="exlib-title">' +
-      '<div class="modal-head"><div><div class="modal-title" id="exlib-title">Egzersizler</div><div class="modal-sub">' + CATALOG.length + ' hareket, ' + CATALOG.filter(function(c){ return c.tf3d; }).length + ' tanesi 3D, anlatımıyla</div></div>' +
-      '<button class="icon-btn" data-action="close-library" aria-label="Kapat">' + icon('close') + '</button></div>' +
-      '<label class="exlib-search">' + icon('search') + '<input type="search" id="exlib-search" placeholder="Hareket ara: squat, dambıl, göğüs…" value="' + esc(ui.librarySearch||'') + '" autocomplete="off" aria-label="Hareket ara"></label>' +
+      '<div class="exlib-top">' +
+        '<div class="modal-head"><div><div class="modal-title" id="exlib-title">Egzersizler</div><div class="modal-sub">' + sub + '</div></div>' +
+        '<button class="icon-btn" data-action="close-library" aria-label="Kapat">' + icon('close') + '</button></div>' +
+        '<label class="exlib-search">' + icon('search') + '<input type="search" id="exlib-search" placeholder="Hareket ara: squat, dambıl, göğüs…" value="' + esc(ui.librarySearch||'') + '" autocomplete="off" enterkeyhint="search" aria-label="Hareket ara"></label>' +
+      '</div>' +
       '<div class="exlib-filters' + (searching ? ' is-dim' : '') + '">' +
-        '<div class="exlib-groups" role="tablist">' + EX_GROUPS.map(function(g){
+        '<div class="exlib-groups hscroll" role="tablist" aria-label="Bölge">' + EX_GROUPS.map(function(g){
           var n = CATALOG.filter(function(c){ return c.group === g.key; }).length;
           return '<button type="button" role="tab" aria-selected="' + (g.key===grp.key) + '" class="exlib-group' + (g.key===grp.key?' is-active':'') + '" data-action="set-exlib-group" data-group="' + esc(g.key) + '">' + esc(g.key) + '<span>' + n + '</span></button>';
         }).join('') + '</div>' +
-        '<div class="exlib-maps">' +
-          '<div>' + renderBodyMapSvg('front', grp.key) + '</div><div>' + renderBodyMapSvg('back', grp.key) + '</div>' +
+        '<div class="exlib-mapbox' + (mapOpen ? ' is-open' : '') + '">' +
+          '<button type="button" class="exlib-map-toggle" data-action="toggle-exlib-map" aria-expanded="' + mapOpen + '">' + icon('bodyMap') + '<span>Kas haritası</span><small>' + (mapOpen ? 'Kasa dokun, o bölge açılsın' : 'Göster') + '</small>' + icon('chevronR') + '</button>' +
+          (mapOpen ? '<div class="exlib-maps"><div>' + renderBodyMapSvg('front', grp.key) + '</div><div>' + renderBodyMapSvg('back', grp.key) + '</div></div>' : '') +
         '</div>' +
-        (grp.subs.length > 1 ? '<div class="quick-add-row exlib-chips">' +
-          '<button type="button" class="quick-add-chip' + (!ui.librarySub?' is-active':'') + '" data-action="set-exlib-sub" data-sub="">Hepsi</button>' +
+        (grp.subs.length > 1 ? '<div class="quick-add-row exlib-chips" aria-label="Alt bölge">' +
+          '<button type="button" class="quick-add-chip' + (!ui.librarySub?' is-active':'') + '" data-action="set-exlib-sub" data-sub="">Tüm ' + esc(grp.key.toLocaleLowerCase('tr')) + '</button>' +
           grp.subs.map(function(s){ return '<button type="button" class="quick-add-chip' + (ui.librarySub===s?' is-active':'') + '" data-action="set-exlib-sub" data-sub="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
         '</div>' : '') +
-        '<div class="quick-add-row exlib-chips is-equip">' +
+        '<div class="quick-add-row exlib-chips is-equip" aria-label="Ekipman">' +
           '<button type="button" class="quick-add-chip' + (!ui.libraryEquip?' is-active':'') + '" data-action="set-exlib-equip" data-equip="">Tüm ekipman</button>' +
           EX_EQUIP_FILTERS.map(function(e){ return '<button type="button" class="quick-add-chip' + (ui.libraryEquip===e?' is-active':'') + '" data-action="set-exlib-equip" data-equip="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') +
         '</div>' +
@@ -6346,8 +6430,33 @@
     bindWorkoutInputs();
     bindBarTips();
     animateTrk();
+    initHScroll(root);
     if (window.TF3D) window.TF3D.afterRender(root);
   }
+
+  /* yatay kaydırılan çip sıraları: taşan kenarda yumuşak solma (kaydırılabileceği belli olsun),
+     yeniden çizimden sonra seçili çip görünür kalsın */
+  var HSCROLL_SEL = '.quick-add-row, .exlib-groups, .tab-sub-row';
+  function updateHScroll(el){
+    var max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('sx-l', max > 2 && el.scrollLeft > 2);
+    el.classList.toggle('sx-r', max > 2 && el.scrollLeft < max - 2);
+  }
+  function initHScroll(root){
+    Array.prototype.forEach.call(root.querySelectorAll(HSCROLL_SEL), function(el){
+      var act = el.querySelector('.is-active');
+      if (act && el.scrollWidth > el.clientWidth){
+        var l = act.offsetLeft - el.offsetLeft, r = l + act.offsetWidth;
+        if (r > el.clientWidth - 24) el.scrollLeft = r - el.clientWidth + 40;
+      }
+      updateHScroll(el);
+    });
+  }
+  document.addEventListener('scroll', function(e){
+    var t = e.target;
+    if (t && t.nodeType === 1 && t.matches && t.matches(HSCROLL_SEL)) updateHScroll(t);
+  }, true);
+  window.addEventListener('resize', function(){ var r = document.getElementById('root'); if (r) Array.prototype.forEach.call(r.querySelectorAll(HSCROLL_SEL), updateHScroll); });
 
   var TAB_LABELS = { home:'Bugün', nutrition:'Beslenme', workout:'Antrenman', cardio:'Kardiyo', body:'Vücut', agenda:'Plan' };
 
@@ -8373,7 +8482,7 @@
     var monthGood = goalMet(monthChange, s.monthlyWeightGoalKg);
     return '<div class="stat-card" style="margin-top:10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
-        '<div><div class="stat-card-label">Güncel Kilo</div><div class="stat-card-val">' + latest.kg + '<span>kg</span></div></div>' +
+        '<div><div class="stat-card-label">Güncel Kilo</div><div class="stat-card-val">' + fmtG(latest.kg) + '<span>kg</span></div></div>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="open-weight-modal">' + icon('plus') + ' Gir</button>' +
       '</div>' +
       '<div style="display:flex;gap:16px;margin-top:12px">' +
@@ -8392,14 +8501,14 @@
     var photos = sortedPhotos();
     if (!comparisons.length && !photos.length){
       return '<div class="stat-card measure-card" style="margin-top:10px">' +
-        '<div class="stat-card-label">Vücut Ölçüleri</div>' +
+        '<div class="stat-card-label">Vücut ölçüleri</div>' +
         '<div class="hint" style="margin-top:8px">Henüz ölçüm veya fotoğraf yok.</div>' +
         '<button type="button" class="btn btn-ghost btn-sm btn-block" style="margin-top:10px" data-action="open-measure-modal">' + icon('plus') + ' Ölçüm / Fotoğraf Ekle</button>' +
       '</div>';
     }
     var html = '<div class="stat-card measure-card" style="margin-top:10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
-        '<div class="stat-card-label">Vücut Ölçüleri</div>' +
+        '<div class="stat-card-label">Vücut ölçüleri</div>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="open-measure-modal">' + icon('plus') + ' Gir</button>' +
       '</div>';
     if (comparisons.length){
@@ -8407,8 +8516,8 @@
         var arrow = c.delta > 0 ? '↑' : (c.delta < 0 ? '↓' : '');
         return '<div class="measure-chip">' +
           '<div class="measure-chip-label">' + c.label + '</div>' +
-          '<div class="measure-chip-val">' + c.latest.valueCm + '<span>cm</span></div>' +
-          (c.count > 1 ? ('<div class="measure-chip-delta' + (c.delta!==0?'':' is-muted') + '">' + arrow + ' ' + Math.abs(c.delta) + ' cm</div>') : '<div class="measure-chip-delta is-muted">ilk kayıt</div>') +
+          '<div class="measure-chip-val">' + Number(c.latest.valueCm).toLocaleString('tr-TR') + '<span>cm</span></div>' +
+          (c.count > 1 ? ('<div class="measure-chip-delta' + (c.delta!==0?'':' is-muted') + '">' + arrow + ' ' + (Math.round(Math.abs(c.delta) * 10) / 10).toLocaleString('tr-TR') + ' cm</div>') : '<div class="measure-chip-delta is-muted">ilk kayıt</div>') +
         '</div>';
       }).join('') + '</div>';
     }
@@ -8495,9 +8604,11 @@
       pct = planned ? done / planned : (done ? 1 : 0); good = done >= planned && done > 0;
       val = done + ' antrenman'; sub = planned + ' planlı' + (vol ? ', ' + vol.toLocaleString('tr-TR') + ' kg' : (keyForDate(days[0]) > today ? ', henüz başlamadı' : ''));
     }
-    return '<div class="cw-row"><div class="cw-date">' + label + '</div>' +
-      '<div class="cw-bar"><span style="width:' + Math.round(Math.min(pct, 1) * 100) + '%"' + (good ? ' class="is-good"' : '') + '></span></div>' +
-      '<div class="cw-val"><b>' + val + '</b><small>' + sub + '</small></div></div>';
+    var isNow = keyForDate(days[0]) <= today && keyForDate(days[days.length-1]) >= today;
+    return '<div class="cw-row' + (isNow ? ' is-now' : '') + '"><div class="cw-date"><span>' + label + '</span>' + (isNow ? '<em>bu hafta</em>' : '') + '</div>' +
+      '<b class="cw-val">' + val + '</b>' +
+      '<div class="cw-bar" role="img" aria-label="yüzde ' + Math.round(Math.min(pct, 1) * 100) + '"><span style="width:' + Math.round(Math.min(pct, 1) * 100) + '%"' + (good ? ' class="is-good"' : '') + '></span></div>' +
+      '<small class="cw-sub">' + sub + '</small></div>';
   }
   function renderMonthCalendar(kind){
     var y = ui.cursor.getFullYear(), m = ui.cursor.getMonth();
@@ -8523,8 +8634,13 @@
     // gösterge
     var legend = kind === 'nutrition' ? [['is-hit','Hedefte (±%10)'],['has-data','Altında'],['is-over','Üstünde']]
       : kind === 'cardio' ? [['is-hit','Günlük hedef tamam'],['has-data','Hareket var (8,5k = 8.500 adım)']]
-      : [['is-hit','Yapıldı'],['is-planned','Planlı'],['is-missed','Kaçırıldı']];
-    html += '<div class="mcal-legend">' + legend.map(function(l){ return '<span><i class="lg ' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '</div>';
+      : [['is-hit','Yapıldı'],['is-planned','Planlı'],['is-missed','Kaçırıldı'],['is-rest','Dinlenme']];
+    html += '<div class="mcal-legend">' + legend.map(function(l){ return '<span><i class="lg ' + l[0] + '" aria-hidden="true">' + (l[0] === 'is-rest' && kind === 'workout' ? icon('moon') : '') + '</i>' + l[1] + '</span>'; }).join('') + '</div>';
+    if (kind === 'workout'){
+      html += '<div class="mcal-types">' + WORKOUT_TYPES.filter(function(t){ return t.key !== 'rest'; }).map(function(t){
+        return '<span class="mcal-type" style="--cc:var(' + t.colorVar + ')"><i aria-hidden="true"></i>' + esc(t.label) + '</span>';
+      }).join('') + '</div>';
+    }
     // haftalar
     html += '<div class="mcal-weeks"><div class="mcal-sub">Haftalar</div>' + getMonthWeeks(y, m).map(function(wk){ return calWeekSummary(wk.days, kind); }).join('') + '</div>';
     return html + '</section>';
@@ -8970,10 +9086,10 @@
         '</div>';
       }
     }
-    var html = sessionHtml + '<div class="section-title">Bugünün Türü</div>' +
-      '<div class="type-select-row" style="justify-content:flex-start;margin-bottom:12px">' +
+    var html = sessionHtml + '<div class="section-title">' + (key === todayKey() ? 'Bugünün türü' : 'Günün türü') + '</div>' +
+      '<div class="type-select-row type-grid" style="margin-bottom:12px">' +
       WORKOUT_TYPES.map(function(t){
-        return '<button type="button" class="type-pill' + (currentType===t.key?' is-active':'') + '" style="background:var(' + t.softVar + ');color:var(' + t.colorVar + ')" data-action="set-day-type" data-key="' + key + '" data-type="' + t.key + '">' + t.label + '</button>';
+        return '<button type="button" class="type-pill' + (currentType===t.key?' is-active':'') + '" style="background:var(' + t.softVar + ');color:var(' + t.colorVar + ');--cc:var(' + t.colorVar + ')" data-action="set-day-type" data-key="' + key + '" data-type="' + t.key + '" aria-pressed="' + (currentType===t.key) + '" title="' + t.label + '">' + t.short + '</button>';
       }).join('') +
       '</div>';
     if (d.workoutType && d.workoutType !== planType){
@@ -9741,7 +9857,7 @@
     order.forEach(function(dow){
       html += '<div class="plan-row"><div class="plan-day-label">' + WEEKDAYS_FULL[dow] + '</div>' +
         '<div class="type-select-row">' + WORKOUT_TYPES.map(function(t){
-          return '<button type="button" class="type-pill' + (state.plan[dow]===t.key?' is-active':'') + '" style="background:var(' + t.softVar + ');color:var(' + t.colorVar + ')" data-action="set-plan-day" data-dow="' + dow + '" data-type="' + t.key + '">' + t.short + '</button>';
+          return '<button type="button" class="type-pill' + (state.plan[dow]===t.key?' is-active':'') + '" style="background:var(' + t.softVar + ');color:var(' + t.colorVar + ');--cc:var(' + t.colorVar + ')" data-action="set-plan-day" data-dow="' + dow + '" data-type="' + t.key + '">' + t.short + '</button>';
         }).join('') + '</div></div>';
     });
     var pt = PLAN_TYPES.indexOf(ui.planType) >= 0 ? ui.planType : (PLAN_TYPES.indexOf(state.plan[new Date().getDay()]) >= 0 ? state.plan[new Date().getDay()] : 'push');
@@ -9858,8 +9974,8 @@
           var color = c.delta === 0 ? '--text-faint' : (c.delta > 0 ? '--good' : '--cal');
           return '<div class="measure-compare-row">' +
             '<div class="measure-compare-label">' + c.label + '</div>' +
-            '<div class="measure-compare-vals">' + c.first.valueCm + ' cm<span>→</span>' + c.latest.valueCm + ' cm</div>' +
-            '<div class="measure-compare-delta" style="color:var(' + color + ')">' + arrow + ' ' + Math.abs(c.delta) + '</div>' +
+            '<div class="measure-compare-vals">' + fmtG(c.first.valueCm) + ' cm<span>→</span>' + fmtG(c.latest.valueCm) + ' cm</div>' +
+            '<div class="measure-compare-delta" style="color:var(' + color + ')">' + arrow + ' ' + fmtG(Math.abs(c.delta)) + '</div>' +
           '</div>';
         }).join('') +
       '</div>';
@@ -9878,7 +9994,7 @@
       html += '<div class="empty-state">Henüz ölçüm kaydı yok.</div>';
     } else {
       html += '<div class="list" style="padding:2px 14px">' + measureHistory.map(function(m){
-        return '<div class="entry-row"><div class="entry-main"><div class="entry-name">' + measureSiteLabel(m.site) + ' — ' + m.valueCm + ' cm</div><div class="entry-sub">' + m.date + '</div></div>' +
+        return '<div class="entry-row"><div class="entry-main"><div class="entry-name">' + measureSiteLabel(m.site) + ' — ' + fmtG(m.valueCm) + ' cm</div><div class="entry-sub">' + (/^\d{4}-\d{2}-\d{2}$/.test(m.date) ? dateFromKey(m.date).getDate() + ' ' + MONTHS[dateFromKey(m.date).getMonth()] + ' ' + dateFromKey(m.date).getFullYear() : esc(m.date)) + '</div></div>' +
           '<button class="del-btn" data-action="delete-measure-entry" data-id="' + m.id + '">' + icon('trash') + '</button></div>';
       }).join('') + '</div>';
     }
@@ -10236,6 +10352,16 @@
     }
     if (action === 'set-exlib-sub'){ ui.librarySub = btn.getAttribute('data-sub') || null; renderAll(); return; }
     if (action === 'set-exlib-equip'){ ui.libraryEquip = btn.getAttribute('data-equip') || null; renderAll(); return; }
+    if (action === 'reset-exlib-filters'){ ui.librarySub = null; ui.libraryEquip = null; renderAll(); return; }
+    if (action === 'clear-exlib-search'){
+      ui.librarySearch = ''; renderAll();
+      var csIn = document.getElementById('exlib-search'); if (csIn){ try { csIn.focus({ preventScroll:true }); } catch(eCs){} }
+      return;
+    }
+    if (action === 'toggle-exlib-map'){
+      try { localStorage.setItem(LIB_MAP_KEY, libraryMapOpen() ? '0' : '1'); } catch(eLm){}
+      renderAll(); return;
+    }
     if (action === 'open-alternatives'){
       ui.altFor = { key:btn.getAttribute('data-key'), planId:btn.getAttribute('data-planid'), exId:btn.getAttribute('data-exid'), name:btn.getAttribute('data-name') };
       ui.altEquip = null; ui.altGroup = null;
