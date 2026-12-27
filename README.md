@@ -172,7 +172,9 @@ https://celenks.github.io/Spor-Defteri/?kardiyoTip=kosu&kardiyoDk=32&kardiyoKm=5
 - `kardiyoTip`: `yurus`, `kosu`, `bisiklet`, `yuzme`, `ip` veya `diger`.
 - `kardiyoDk`: kardiyo süresi (dakika).
 - `kardiyoKm`, `kardiyoKcal`: opsiyonel, mesafe (km) ve kalori — verilmezse
-  uygulama kaloriyi kendi formülüyle hesaplar.
+  uygulama kaloriyi kendi formülüyle hesaplar (aşağıdaki "Kalori hesabı").
+- `kardiyoNabiz`: opsiyonel, antrenmanın ortalama nabzı (bpm). Kalori verilmemişse
+  nabıza dayalı Keytel formülü kullanılır.
 - `kardiyoId`: aynı antrenmanı iki kez eklememek için benzersiz bir metin (ör.
   antrenmanın başlangıç saati) — aynı `kardiyoId` ile tekrar açarsan kardiyo
   kaydı tekrar eklenmez, sadece adım güncellenir.
@@ -267,3 +269,43 @@ Yemek eklerken:
 - **Ara:** besini bul, gram ya da porsiyon seç, makrolar anında hesaplanır.
 - **Tarif:** malzemeleri yapıştır ("500 gr tavuk göğsü", "2 yemek kaşığı zeytinyağı", "1,5 su bardağı pirinç"). Her satır eşleşir ve listeden değiştirilebilir. Kaç porsiyon çıktığını ve kaçını yediğini gir; tarif kaydedilebilir.
 - **Dışarıda:** "3 dilim karışık pizza ve 1 kutu kola" gibi yaz. Önce veritabanındaki ortalamalarla hesaplanır, bulunamazsa ve asistan kuruluysa yapay zeka tahmini yapılır (tahmini diye işaretlenir).
+
+## Kalori hesabı (kardiyo ve adım)
+
+Hesap `kalori.js` dosyasında; testleri `node --test tools/kalori/*.test.mjs`.
+
+- **MET değerleri:** 2024 Adult Compendium of Physical Activities (Herrmann ve ark.
+  2024; kodlar 2011 güncellemesiyle aynı). Yürüyüş, koşu, bisiklet ve yüzmede mesafe
+  ile süre girilirse hız hesaplanır ve MET hız tablosundan, iki komşu değer arasında
+  doğrusal ara değerle seçilir. Mesafe yoksa ya da tür hıza bağlı değilse seçilen efor
+  (Hafif / Orta / Zorlu) kullanılır. Eliptik hafif/zorlu, HIIT orta ve "Diğer"
+  seviyeleri Kompendiyumda ayrı kod olmadığı için komşu değerlerden türetildi. Tablo
+  değerleri resmi sitedeki (pacompendium.com) güncel tabloyla karşılaştırılmalıdır.
+- **Kişiye göre düzeltme:** METdüz = MET × 3,5 / DMR. DMR (ml/kg/dk) orijinal
+  Harris-Benedict denkleminden (yaş, boy, kilo, cinsiyet; 1 L O2 = 5 kcal) hesaplanır.
+  Bu bilgilerden biri eksikse standart MET kullanılır, kilo yoksa 75 kg varsayılır.
+- **Toplam (brüt)** = METdüz × kg × saat. **Aktif (net)** = (METdüz − 1) × kg × saat.
+  Uygulamada gösterilen ve "Yakılan"a eklenen değer **aktif** kaloridir. Günlük
+  hedefler dinlenme metabolizmasını zaten içerir, Apple Sağlık'ın "aktif enerji"si de
+  nettir. Brüt değer "Nasıl hesaplandı?" açıklamasında gösterilir.
+- **Nabız:** Ortalama nabız (60–230) girilirse Keytel ve ark. (2005) formülüyle brüt
+  kalori bulunur, dinlenme payı düşülür.
+- **Adım:** Adım uzunluğu boyun %41,5'i (kadınlarda %41,3'ü). Aktif kalori =
+  0,5 kcal × kg × km (ACSM yürüme denkleminin net maliyeti).
+- **Çift sayım kuralı:** Yürüyüş, koşu, merdiven, futbol ve basketbol kayıtlarının
+  tahmini adımları o günün adımından düşülür. Mesafeli yürüyüşte bu, mesafe / adım
+  uzunluğu; diğerlerinde dakika başına adım × süre ile bulunur. Kalan adımlar için
+  kalori hesaplanır, böylece aynı yürüyüş hem kayıtta hem adımda sayılmaz.
+- **Geçmiş kayıtlar:** Kaydedilmiş kardiyo kalorileri yeniden yazılmaz. Yeni kayıtlar
+  `kcalBasis: 'net'` ile saklanır. Saatten gelen kalori `kcalBasis: 'watch'` ile
+  olduğu gibi tutulur. Adım kalorisi saklanmaz, her zaman güncel formülle gösterilir.
+
+## Kardiyo animasyonları
+
+`cardio/` klasöründeki çizimler (`<tür>.webp`, küçük resim `<tür>-k.webp`) ve 4 sn'lik
+döngü videolar (`<tür>.mp4`, sessiz H.264) bu uygulama için **Higgsfield** ile üretilmiş
+özgün içeriklerdir. Önce her tür için bir çizim, sonra o çizimden video üretildi;
+başlangıç ve bitiş karesi aynı çizim olduğu için kesintisiz döner. Gerçek kişi, marka ya
+da logo içermez. Toplam boyut yaklaşık 1,3 MB. Videolar yalnızca kart ekrandayken
+yüklenir. "Hareketi azalt" açıksa yalnızca sabit çizim gösterilir.
+

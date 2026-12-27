@@ -1725,6 +1725,24 @@
   .cd-est b{ color:var(--text); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
   #cd-err:empty{ display:none; }
   #cd-err{ color:var(--c-orange-deep, #DB7A3A); }
+  .cd-fields{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .cd-field > span:first-child{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cd-in input::placeholder{ color:var(--text-faint); font-size:13px; }
+  .cd-opt{ margin:7px 2px 0; font-size:11.5px; color:var(--text-faint); }
+  .cd-empty{ margin:14px 0 0; padding:12px 14px; border-radius:14px; background:var(--surface-2); font-size:13px; color:var(--text-dim); }
+  .cd-lvl{ display:flex; align-items:center; gap:6px; margin-top:10px; transition:opacity .2s; }
+  .cd-lvl.is-dim{ opacity:.45; }
+  .cd-lvl-t{ font-size:12px; color:var(--text-dim); margin-right:4px; }
+  .cd-lvl-b{ flex:1; border:1px solid var(--border); background:transparent; color:var(--text); border-radius:999px; padding:7px 4px; font-size:13px; font-family:inherit; cursor:pointer; }
+  .cd-lvl-b.is-on{ background:var(--ink); border-color:var(--ink); color:var(--on-ink); font-weight:600; }
+  .sv-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .sv-streak{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:var(--c-orange-deep, #C76A2E); background:color-mix(in srgb, var(--c-orange, #E07B39) 13%, transparent); border-radius:999px; padding:4px 9px; white-space:nowrap; }
+  .sv-streak svg{ width:13px; height:13px; }
+  .kc-how{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+  .kc-how summary{ font-size:13px; color:var(--text-dim); cursor:pointer; padding:2px; list-style-position:inside; }
+  .kc-how > div{ font-size:12.5px; line-height:1.5; color:var(--text-dim); padding:6px 2px 0; }
+  .kc-how p{ margin:0 0 7px; } .kc-how b{ color:var(--text); font-weight:600; }
+  @media (max-width:380px){ .cd-fields{ grid-template-columns:1fr 1fr; } .cd-fields .cd-field:last-child{ grid-column:1 / -1; } .sv-num{ font-size:38px; } .cr{ grid-template-columns:104px 1fr; gap:14px; } .cr-ring{ width:104px; height:104px; } }
   /* ---------- Bugünün takibi ---------- */
   .trk{ background:var(--surface); border-radius:24px; padding:10px; box-shadow:0 1px 2px rgba(29,28,26,.05); }
   .trk-row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
@@ -2274,44 +2292,45 @@
   .wk-stp-row input{ font-weight:350; font-size:40px; }
   .wk-log-v{ font-weight:350; }
 
-  /* adım pisti */
-  :root{ --tw-tartan:#C9573F; --tw-in:#E4E9DC; --tw-prog:#FFF3D6; --ch-1:#FF7A85; --ch-2:#D3263A; }
-  [data-theme="dark"]{ --tw-tartan:#9E3F2D; --tw-in:#22261F; }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --tw-tartan:#9E3F2D; --tw-in:#22261F; } }
-  .tw{ position:relative; margin:8px 0 12px; }
-  .tw-svg{ width:100%; height:auto; display:block; filter:drop-shadow(0 8px 14px rgba(150,60,40,.16)); }
-  .tw-tartan{ fill:var(--tw-tartan); } .tw-in{ fill:var(--tw-in); }
-  .tw-lane{ fill:none; stroke:#fff; stroke-opacity:.55; stroke-width:1; }
-  .tw-start{ stroke:#fff; stroke-width:2.5; stroke-dasharray:3 2; }
-  .tw-prog{ fill:none; stroke:var(--tw-prog); stroke-width:5; stroke-linecap:round; stroke-dasharray:100 100; filter:drop-shadow(0 0 4px rgba(255,240,200,.9)); }
-  .tw-dot{ fill:#fff; filter:drop-shadow(0 0 6px rgba(255,255,255,.95)); } .tw-dot-c{ fill:var(--tw-tartan); }
-  .tw-mid{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; width:54%; }
-  .tw-num{ font-size:38px; line-height:1; }
-  .tw-sub{ font-size:12px; color:var(--text-dim); margin-top:4px; white-space:nowrap; }
+  /* adım görünümü (Kardiyo sekmesi + Bugün takibi) */
+  .sv{ position:relative; margin:12px 0 4px; }
+  .sv-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  .sv-num{ font-size:44px; line-height:1; letter-spacing:-.03em; display:flex; align-items:baseline; gap:8px; min-width:0; }
+  .sv-num small{ font-size:14px; font-weight:500; letter-spacing:0; color:var(--text-dim); }
+  .sv-pct{ display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--steps); background:color-mix(in srgb, var(--steps) 13%, transparent); border-radius:999px; padding:5px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; margin-bottom:4px; }
+  .sv-pct svg{ width:14px; height:14px; }
+  .sv-bar{ position:relative; height:12px; margin-top:14px; border-radius:999px; overflow:hidden; background:color-mix(in srgb, var(--steps) 14%, var(--surface-2));
+    -webkit-mask:repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%); mask:repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%); }
+  .sv-fill{ position:absolute; inset:0 auto 0 0; width:calc(var(--p, 0) * 100%); background:linear-gradient(90deg, color-mix(in srgb, var(--steps) 70%, #fff), var(--steps)); transition:width 1.1s cubic-bezier(.2,.85,.25,1); }
+  .sv-scale{ display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:12px; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+  .sv-scale span:first-child{ color:var(--text-dim); }
+  /* Bugün takibinde başlık sayıyı zaten gösteriyor: yalnızca ince ilerleme çubuğu (kompakt) */
+  .trk-panel .sv{ margin:10px 0 12px; }
+  .trk-panel .sv-row{ display:none; }
+  .trk-panel .sv-bar{ margin-top:0; height:10px; }
+  .trk-panel .sv-scale span:first-child{ display:none; }
+  .trk-panel .sv-scale{ justify-content:flex-end; }
   .odo{ display:inline-flex; align-items:flex-end; }
   .odo-d{ display:inline-block; height:1em; overflow:hidden; line-height:1em; }
   .odo-col{ display:block; transition:transform 1.1s cubic-bezier(.2,.9,.25,1); }
   .odo-sep{ line-height:1em; }
-  /* kardiyo kalbi */
-  .ch{ display:grid; grid-template-columns:128px 1fr; gap:16px; align-items:center; margin:8px 0 12px; }
-  .ch-heart svg{ width:128px; height:auto; display:block; overflow:visible; filter:drop-shadow(0 10px 14px rgba(200,40,60,.22)); }
-  .ch-heart.is-on svg{ animation:ch-beat 1.15s ease-in-out infinite; transform-origin:50% 60%; }
-  @keyframes ch-beat{ 0%,100%{ transform:scale(1); } 12%{ transform:scale(1.07); } 24%{ transform:scale(.99); } 36%{ transform:scale(1.04); } 50%{ transform:scale(1); } }
-  .ch-back{ fill:var(--surface-2, rgba(127,127,127,.12)); }
-  .ch-rim{ fill:none; stroke:rgba(150,20,40,.35); stroke-width:2; }
-  .ch-liq{ transform:translateY(calc((1 - var(--lvl)) * 100px + 2px)); transition:transform 1.2s cubic-bezier(.25,1.2,.4,1); }
-  .ch-w1{ fill:url(#ch-g); } .ch-w2{ fill:var(--ch-2); opacity:.45; }
-  .ch-ecg{ fill:none; stroke:#fff; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round; opacity:.9; stroke-dasharray:28 72; animation:ch-ecg 1.15s linear infinite; }
-  .ch-heart:not(.is-on) .ch-ecg{ stroke:var(--text-faint); opacity:.5; animation:none; stroke-dasharray:none; }
-  .ch-ecg-base{ fill:none; stroke:#fff; stroke-opacity:.35; stroke-width:1.6; stroke-linejoin:round; }
-  .ch-heart:not(.is-on) .ch-ecg-base{ stroke:var(--text-faint); }
-  @keyframes ch-ecg{ from{ stroke-dashoffset:100; } to{ stroke-dashoffset:0; } }
-  .ch-big{ font-size:46px; line-height:1; } .ch-big small{ font-size:16px; font-weight:500; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
-  .ch-sub{ font-size:13px; color:var(--text-dim); margin:6px 0 10px; }
-  .ch-bar{ height:8px; border-radius:4px; background:var(--surface-2, rgba(127,127,127,.16)); overflow:hidden; }
-  .ch-bar i{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, var(--ch-1), var(--ch-2)); }
-  .ch-pct{ font-size:12px; color:var(--text-faint); margin-top:6px; }
-  @media (prefers-reduced-motion: reduce){ .ch-heart.is-on svg, .ch-ecg{ animation:none; } .ch-liq, .odo-col{ transition:none; } }
+  /* kardiyo hedef halkası */
+  .cr{ display:grid; grid-template-columns:118px 1fr; gap:18px; align-items:center; margin:12px 0 6px; }
+  .cr-ring{ position:relative; width:118px; height:118px; }
+  .cr-ring svg{ width:100%; height:100%; display:block; }
+  .cr-t{ fill:none; stroke:color-mix(in srgb, var(--carb) 16%, var(--surface-2)); stroke-width:10; }
+  .cr-f{ fill:none; stroke:var(--carb); stroke-width:10; stroke-linecap:round; stroke-dasharray:100 100; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.85,.25,1); }
+  .cr-ring.is-done .cr-f{ stroke:color-mix(in srgb, var(--carb) 82%, #000); }
+  .cr-mid{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .cr-mid b{ font-size:34px; line-height:1; }
+  .cr-mid span{ font-size:12px; color:var(--text-dim); margin-top:3px; }
+  .cr-info{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .cr-stat{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding-bottom:9px; border-bottom:1px solid var(--border); }
+  .cr-stat:last-child{ border-bottom:0; padding-bottom:0; }
+  .cr-stat span{ font-size:12.5px; color:var(--text-dim); }
+  .cr-stat b{ font-size:19px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cr-stat b small{ font-size:11.5px; font-weight:500; color:var(--text-faint); margin-left:4px; letter-spacing:0; }
+  @media (prefers-reduced-motion: reduce){ .sv-fill, .cr-f, .odo-col{ transition:none; } }
 
   /* hava durumu */
   /* ---------- hava durumu kartı (Aralık 2026 yenileme) ---------- */
@@ -2554,36 +2573,17 @@
   .chl-empty{ margin:0; }
   @media (prefers-reduced-motion: reduce){ .wx-ic *, .wx-cloudg{ animation:none !important; } }
 
-  /* kardiyo türü animasyonları */
-  .ca-stage{ position:relative; border-radius:18px; margin:6px 0 12px; overflow:hidden;
-    background:linear-gradient(180deg, var(--surface-2, rgba(127,127,127,.08)), transparent 85%); }
-  .ca-stage .ca-svg{ width:100%; max-width:280px; height:auto; display:block; margin:0 auto; }
-  .ca-stage-lbl{ position:absolute; left:14px; top:10px; font-size:12px; font-weight:600; color:var(--text-dim); }
-  .ca-svg{ overflow:hidden; }
-  .ca-fig{ stroke:var(--text); stroke-width:7; stroke-linecap:round; fill:none; }
-  .ca-far{ stroke:var(--text-faint); stroke-width:7; stroke-linecap:round; fill:none; opacity:.55; }
-  .ca-head{ fill:var(--text); }
-  .ca-ground{ stroke:var(--border); stroke-width:3; stroke-linecap:round; }
-  .ca-ground.is-moving{ stroke-dasharray:16 12; }
-  .ca-tire{ fill:none; stroke:var(--text-dim); stroke-width:4; }
-  .ca-spokes line{ stroke:var(--text-faint); stroke-width:1.5; }
-  .ca-frame{ fill:none; stroke:var(--carb); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; }
-  .ca-eq{ stroke:#8A9096; stroke-width:4.5; stroke-linecap:round; }
-  .ca-eqd{ stroke:#4A4F55; stroke-width:5; stroke-linecap:round; }
-  .ca-crank{ stroke:#4A4F55; stroke-width:4; stroke-linecap:round; }
-  .ca-track{ fill:none; stroke:var(--border); stroke-width:2; stroke-dasharray:3 4; }
-  .ca-chain{ stroke:#8A9096; stroke-width:2; stroke-dasharray:3 2; }
-  .ca-water{ fill:#5AA9E6; opacity:.42; }
-  .ca-wave{ fill:none; stroke:#5AA9E6; stroke-width:3; stroke-linecap:round; }
-  .ca-bub{ fill:#fff; stroke:#5AA9E6; stroke-width:1; }
-  .ca-rope{ fill:none; stroke:var(--c-orange, #E07B39); stroke-width:2.5; stroke-linecap:round; }
-  .ca-shadow{ fill:none; stroke:var(--border); stroke-width:4; stroke-linecap:round; }
-  .ca-step{ fill:none; stroke:var(--text-faint); stroke-width:4; stroke-linejoin:round; }
-  .ca-ball{ fill:#fff; stroke:var(--text); stroke-width:2.5; }
-  .ca-bball{ fill:#E07B39; stroke:#9C4B1C; stroke-width:1.5; }
-  .cd-ic.ca-thumb{ width:56px; height:40px; border-radius:12px; background:var(--surface-2, rgba(127,127,127,.1)); overflow:hidden; }
-  .cd-ic.ca-thumb svg{ width:56px; height:40px; }
+  /* kardiyo türü animasyonları (Higgsfield çizimleri + döngü video) */
+  .ca-stage{ position:relative; border-radius:18px; margin:2px auto 12px; overflow:hidden; background:#E6DFD8; aspect-ratio:640/476; max-height:300px; max-width:100%; }
+  @media (min-width:700px){ .ca-stage{ max-height:260px; } }
+  .ca-stage .ca-poster, .ca-stage .ca-vid{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
+  .ca-stage .ca-vid{ opacity:0; transition:opacity .35s ease; }
+  .ca-stage .ca-vid.is-on{ opacity:1; }
+  .ca-stage-lbl{ position:absolute; left:12px; top:10px; font-size:12px; font-weight:600; color:#4A4540; background:rgba(255,255,255,.72); border-radius:999px; padding:4px 10px; }
+  .cd-ic.ca-thumb{ width:56px; height:42px; border-radius:12px; background:#E6DFD8; overflow:hidden; }
+  .cd-ic.ca-thumb img{ width:56px; height:42px; object-fit:cover; display:block; }
   .cd-row{ grid-template-columns:56px 1fr auto auto; }
+  @media (prefers-reduced-motion: reduce){ .ca-stage .ca-vid{ display:none; } }
 
   /* widget kurulumu */
   .wgp{ display:flex; flex-direction:column; gap:12px; margin-bottom:14px; padding:16px; border-radius:22px;
@@ -2725,6 +2725,7 @@
 <script src="tf3d-ui.js"></script>
 <script src="food-db.js"></script>
 <script src="recipe-engine.js"></script>
+<script src="kalori.js"></script>
 <script src="cardio-anim.js"></script>
 <script id="app-logic">
 (function(){
@@ -2791,21 +2792,28 @@
     {key:'basket', label:'Basketbol', met:6.5},
     {key:'diger', label:'Diğer', met:5}
   ];
-  function cardioTypeInfo(key){ return CARDIO_TYPES.filter(function(t){return t.key===key;})[0] || CARDIO_TYPES[0]; }
-  function cardioCalories(type, durationMin, distanceKm){
-    var w = (latestWeight() && latestWeight().kg) || 75;
-    var met = cardioTypeInfo(type).met;
-    var base = met * w * (num(durationMin) / 60); /* MET × kg × saat */
-    var km = num(distanceKm, 0);
-    /* mesafe girildiyse koşu ve yürüyüşte mesafeye dayalı hesap daha doğru (koşu ≈ 1 kcal/kg/km, yürüyüş ≈ 0,5) */
-    if (km > 0 && type === 'kosu') base = w * km * 1.0;
-    else if (km > 0 && type === 'yurus') base = w * km * 0.53;
-    return Math.round(base);
+  function cardioTypeInfo(key){ return CARDIO_TYPES.filter(function(t){return t.key===key;})[0] || CARDIO_TYPES[CARDIO_TYPES.length - 1]; }
+  /* ---------- Kalori: kalori.js (2024 Kompendiyum MET + düzeltilmiş MET + Keytel nabız) ----------
+     Uygulamada gösterilen ve "yakılan"a eklenen değer NET (aktif) kaloridir: dinlenirken zaten harcanacak
+     enerji çıkarılır, çünkü günlük hedefler BMR'yi içerir ve Apple Sağlık'ın aktif enerjisi de nettir.
+     Kayıtlı geçmiş değerlere dokunulmaz; yeni kayıtlar kcalBasis:'net' ile saklanır. */
+  function calProfile(){
+    var s = state.settings || {}, pr = s.profile || {}, lw = latestWeight();
+    return { weightKg: (lw && num(lw.kg, 0)) || num(pr.weight, 0) || null, heightCm: num(s.heightCm, 0) || num(pr.height, 0) || null,
+      age: num(pr.age, 0) || null, sex: pr.sex === 'f' || pr.sex === 'm' ? pr.sex : null };
   }
-  function stepsCalories(steps){
-    var w = (latestWeight() && latestWeight().kg) || 75;
-    return Math.round(num(steps) * w * 0.0005);
+  function cardioCalc(type, durationMin, distanceKm, level, avgHr){
+    if (!window.Kalori) return { net: Math.round(cardioTypeInfo(type).met * 75 * num(durationMin, 0) / 60), gross: 0, met: cardioTypeInfo(type).met, fallback: true };
+    return Kalori.cardio({ type: type, durationMin: durationMin, distanceKm: distanceKm, level: level, avgHr: avgHr }, calProfile());
   }
+  function cardioCalories(type, durationMin, distanceKm, level, avgHr){ return cardioCalc(type, durationMin, distanceKm, level, avgHr).net; }
+  /* Adım kalorisi (net). key verilirse o günün adım üreten kardiyo kayıtları düşülür (çift sayım yok). */
+  function stepsInfo(steps, key){
+    var d = key ? state.days[key] : null;
+    if (!window.Kalori) return { net: Math.round(num(steps, 0) * 75 * 0.0004), km: num(steps, 0) * 0.75 / 1000, overlapSteps: 0, countedSteps: num(steps, 0) };
+    return Kalori.stepsDay(steps, d && Array.isArray(d.cardio) ? d.cardio : [], calProfile());
+  }
+  function stepsCalories(steps, key){ return stepsInfo(steps, key === undefined ? todayKey() : key).net; }
 
   /* ---------- Sağlık uygulaması içe aktarma (iOS Kısayollar / Android otomasyon linki) ----------
      Örnek: index.html?adim=8412&kardiyoTip=kosu&kardiyoDk=32&kardiyoKm=5.1&kardiyoKcal=310&kardiyoId=2026-09-27T07:15
@@ -2871,8 +2879,13 @@
       if (durationMin > 0 && !alreadyImported){
         var typeKey = mapHealthCardioType(cTip);
         var distanceKm = (cKm !== null && cKm !== '') ? num(cKm, null) : null;
-        var calories = (cKcal !== null && cKcal !== '' && num(cKcal,0) > 0) ? Math.round(num(cKcal)) : cardioCalories(typeKey, durationMin, distanceKm);
-        d.cardio.push({ id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: cId || null });
+        var cHr = healthNum(params.get('kardiyoNabiz'), true); cHr = cHr !== null && cHr >= 60 && cHr <= 230 ? Math.round(cHr) : null;
+        var fromWatch = cKcal !== null && cKcal !== '' && num(cKcal,0) > 0;
+        var calories = fromWatch ? Math.round(num(cKcal)) : cardioCalories(typeKey, durationMin, distanceKm, null, cHr);
+        var imp = { id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: cId || null };
+        if (cHr) imp.avgHr = cHr;
+        imp.kcalBasis = fromWatch ? 'watch' : 'net';
+        d.cardio.push(imp);
         changed = true;
       }
     }
@@ -2935,7 +2948,7 @@
     return {
       uid: acctUid, token: acctToken, adim: stepsParam, extra: extra,
       kardiyoTip: cTip, kardiyoDk: cDk,
-      kardiyoKm: params.get('kardiyoKm'), kardiyoKcal: params.get('kardiyoKcal'), kardiyoId: params.get('kardiyoId')
+      kardiyoKm: params.get('kardiyoKm'), kardiyoKcal: params.get('kardiyoKcal'), kardiyoId: params.get('kardiyoId'), kardiyoNabiz: params.get('kardiyoNabiz')
     };
   }
 
@@ -3025,8 +3038,12 @@
           if (!alreadyImported){
             var typeKey = mapHealthCardioType(p.kardiyoTip);
             var distanceKm = (p.kardiyoKm !== null && p.kardiyoKm !== '') ? num(p.kardiyoKm, null) : null;
-            var calories = (p.kardiyoKcal !== null && p.kardiyoKcal !== '' && num(p.kardiyoKcal,0) > 0) ? Math.round(num(p.kardiyoKcal)) : cardioCalories(typeKey, durationMin, distanceKm);
-            existingCardio.push({ id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: p.kardiyoId || null });
+            var pHr = p.kardiyoNabiz != null && p.kardiyoNabiz !== '' ? healthNum(p.kardiyoNabiz, true) : null; pHr = pHr !== null && pHr >= 60 && pHr <= 230 ? Math.round(pHr) : null;
+            var pWatch = p.kardiyoKcal !== null && p.kardiyoKcal !== undefined && p.kardiyoKcal !== '' && num(p.kardiyoKcal,0) > 0;
+            var calories = pWatch ? Math.round(num(p.kardiyoKcal)) : cardioCalories(typeKey, durationMin, distanceKm, null, pHr);
+            var pImp = { id:newId(), type:typeKey, durationMin:durationMin, distanceKm:distanceKm, calories:calories, importId: p.kardiyoId || null, kcalBasis: pWatch ? 'watch' : 'net' };
+            if (pHr) pImp.avgHr = pHr;
+            existingCardio.push(pImp);
             dayFields.cardio = existingCardio;
             fieldPaths.push('days.' + seg + '.cardio');
             summaryParts.push(durationMin + ' dk kardiyo');
@@ -4907,7 +4924,11 @@
     Object.keys(state.days || {}).forEach(function(k){
       (state.days[k].cardio || []).forEach(function(c){
         var dm = num(c.durationMin, 0);
-        if (dm > 0 && !(num(c.calories, 0) >= dm)){ c.calories = cardioCalories(c.type, dm, c.distanceKm); changed = true; }
+        /* yalnızca eski hatalı/boş kayıtlar: yeni (kcalBasis'li) ve saatten gelen değerlere dokunma */
+        if (dm > 0 && !c.kcalBasis && !(c.importId && num(c.calories, 0) > 0) && !(num(c.calories, 0) >= dm)){
+          var fixed = cardioCalories(c.type, dm, c.distanceKm);
+          if (fixed !== c.calories){ c.calories = fixed; c.kcalBasis = 'net'; changed = true; }
+        }
       });
     });
     return changed;
@@ -6062,14 +6083,14 @@
   function dayStepsCalories(key){
     var d = state.days[key];
     if (!d || !d.steps) return 0;
-    return stepsCalories(d.steps);
+    return stepsCalories(d.steps, key);
   }
   function sumStepsForDays(dateArr){
     var totalSteps = 0, totalCal = 0, daysWithSteps = 0;
     dateArr.forEach(function(d){
       var key = keyForDate(d);
       var day = state.days[key];
-      if (day && day.steps){ totalSteps += num(day.steps); totalCal += stepsCalories(day.steps); daysWithSteps++; }
+      if (day && day.steps){ totalSteps += num(day.steps); totalCal += stepsCalories(day.steps, key); daysWithSteps++; }
     });
     return { steps: round(totalSteps), calories: round(totalCal), days: daysWithSteps };
   }
@@ -6395,6 +6416,7 @@
     if (ui.food) bindFoodInputs();
     bindAgendaInput();
     bindCardioInputs();
+    if (window.CardioAnim) window.CardioAnim.mount(root);
     bindWorkoutInputs();
     bindBarTips();
     animateTrk();
@@ -7308,39 +7330,33 @@
     }
     return '<span class="odo" aria-label="' + t + '">' + out + '</span>';
   }
+  /* Adım görünümü: sakin, sayıya odaklı; 10 dilimli ilerleme çubuğu (Kardiyo sekmesi ve Bugün takibi ortak kullanır) */
   function stepsTrackHtml(cur, g){
-    var p = g ? Math.min(1, cur / g) : 0, from = trkAnimPrev.steps || 0;
-    var lanes = [7, 14, 21].map(function(i){ return '<path class="tw-lane" d="' + stadiumPath(i) + '"/>'; }).join('');
-    var left = Math.max(0, g - cur);
-    return '<div class="tw">' +
-      '<svg viewBox="0 0 300 170" class="tw-svg" aria-hidden="true">' +
-        '<path class="tw-tartan" d="' + stadiumPath(0) + '"/><path class="tw-in" d="' + stadiumPath(28) + '"/>' + lanes +
-        '<line class="tw-start" x1="150" y1="132" x2="150" y2="160"/>' +
-        '<g data-anim="steps" data-to="' + p + '" data-from="' + from + '"><path class="tw-prog" pathLength="100" d="' + stadiumPath(10.5) + '" style="stroke-dashoffset:' + (100 - from * 100) + '"/>' +
-        '<circle class="tw-dot" r="7" cx="150" cy="149.5"/><circle class="tw-dot-c" r="3" cx="150" cy="149.5"/></g>' +
-      '</svg>' +
-      '<div class="tw-mid"><div class="tw-num dnum">' + odoHtml(cur, trkAnimPrev.stepsN || 0) + '</div>' +
-        '<div class="tw-sub">' + (cur ? '%' + Math.round(cur / g * 100) + ' · ' + (left ? left.toLocaleString('tr-TR') + ' kaldı' : 'hedef tamam') : 'hedef ' + g.toLocaleString('tr-TR') + ' adım') + '</div></div>' +
+    cur = Math.max(0, Math.round(num(cur, 0))); g = Math.max(1, Math.round(num(g, 8000)));
+    var p = Math.min(1, cur / g), from = Math.min(1, trkAnimPrev.stepsBar || 0), left = Math.max(0, g - cur), over = cur - g;
+    return '<div class="sv">' +
+      '<div class="sv-row"><div class="sv-num dnum">' + odoHtml(cur, trkAnimPrev.stepsN || 0) + '<small>adım</small></div>' +
+        '<div class="sv-pct' + (p >= 1 ? ' is-done' : '') + '">' + (p >= 1 ? icon('check') + (over > 0 ? '+' + over.toLocaleString('tr-TR') : 'Hedef tamam') : '%' + Math.floor(p * 100)) + '</div></div>' +
+      '<div class="sv-bar" role="progressbar" aria-label="Günlük adım hedefi" aria-valuemin="0" aria-valuemax="' + g + '" aria-valuenow="' + Math.min(cur, g) + '" aria-valuetext="' + cur.toLocaleString('tr-TR') + ' / ' + g.toLocaleString('tr-TR') + ' adım">' +
+        '<i class="sv-fill" data-anim="stepsBar" data-to="' + p.toFixed(4) + '" style="--p:' + from.toFixed(4) + '"></i></div>' +
+      '<div class="sv-scale"><span>' + (cur ? (left ? left.toLocaleString('tr-TR') + ' adım kaldı' : 'Bugünkü hedefe ulaştın') : 'Henüz adım yok') + '</span><span>Hedef ' + g.toLocaleString('tr-TR') + '</span></div>' +
       '<span class="tw-odo-mark" data-anim="stepsN" data-to="' + cur + '" hidden></span>' +
     '</div>';
   }
+  /* Kardiyo özeti: günlük hedef halkası + aktif kalori */
   function cardioHeartHtml(min, goal, kcal, count){
-    var lvl = goal ? Math.min(1, min / goal) : 0, from = trkAnimPrev.cardio || 0;
-    var heart = 'M60 104 C20 76 4 54 4 34 C4 16 18 4 34 4 C46 4 55 11 60 20 C65 11 74 4 86 4 C102 4 116 16 116 34 C116 54 100 76 60 104 Z';
-    var waves = function(cls){ return '<path class="' + cls + '" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 T240 10 V140 H0 Z"/>'; };
-    return '<div class="ch">' +
-      '<div class="ch-heart' + (min ? ' is-on' : '') + '"><svg viewBox="0 0 120 110" aria-hidden="true"><defs><clipPath id="ch-clip"><path d="' + heart + '"/></clipPath>' +
-        '<linearGradient id="ch-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-1)"/><stop offset="1" style="stop-color:var(--ch-2)"/></linearGradient>' +
-        '<radialGradient id="ch-gloss" cx=".32" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
-        '<path class="ch-back" d="' + heart + '"/>' +
-        '<g clip-path="url(#ch-clip)"><g class="ch-liq" data-anim="cardio" data-to="' + lvl + '" style="--lvl:' + from + '"><g class="wg-wave2">' + waves('ch-w2') + '</g><g class="wg-wave1">' + waves('ch-w1') + '</g></g>' +
-          '<path class="ch-ecg-base" d="M-4 62 H30 L38 62 L44 46 L50 78 L56 30 L62 88 L68 62 H124"/><path class="ch-ecg" pathLength="100" d="M-4 62 H30 L38 62 L44 46 L50 78 L56 30 L62 88 L68 62 H124"/></g>' +
-        '<ellipse cx="38" cy="30" rx="22" ry="14" fill="url(#ch-gloss)"/>' +
-        '<path class="ch-rim" d="' + heart + '"/></svg></div>' +
-      '<div class="ch-info"><div class="ch-big dnum">' + min + '<small>dk</small></div>' +
-        '<div class="ch-sub">' + (count ? kcal.toLocaleString('tr-TR') + ' kcal · ' : '') + 'günlük hedef ' + goal + ' dk</div>' +
-        '<div class="ch-bar"><i style="width:' + Math.round(lvl * 100) + '%"></i></div>' +
-        '<div class="ch-pct">' + (lvl >= 1 ? 'Hedef tamam' : '%' + Math.round(lvl * 100)) + '</div></div>' +
+    min = Math.max(0, Math.round(num(min, 0))); goal = Math.max(1, Math.round(num(goal, 30)));
+    var lvl = Math.min(1, min / goal), from = Math.min(1, trkAnimPrev.cdRing || 0);
+    return '<div class="cr">' +
+      '<div class="cr-ring' + (lvl >= 1 ? ' is-done' : '') + '" role="img" aria-label="Günlük kardiyo hedefinin yüzde ' + Math.round(lvl * 100) + '\'i, ' + min + ' dakika">' +
+        '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cr-t" cx="60" cy="60" r="51"/>' +
+          '<circle class="cr-f" cx="60" cy="60" r="51" pathLength="100" transform="rotate(-90 60 60)" data-anim="cdRing" data-to="' + lvl.toFixed(4) + '" style="stroke-dashoffset:' + (100 - from * 100).toFixed(2) + '"/></svg>' +
+        '<div class="cr-mid"><b class="dnum">' + min + '</b><span>' + (lvl >= 1 ? 'dk · tamam' : 'dk') + '</span></div></div>' +
+      '<div class="cr-info">' +
+        '<div class="cr-stat"><span>Aktif kalori</span><b class="dnum">' + num(kcal, 0).toLocaleString('tr-TR') + '<small>kcal</small></b></div>' +
+        '<div class="cr-stat"><span>Günlük hedef</span><b class="dnum">' + goal + '<small>dk · %' + Math.round(lvl * 100) + '</small></b></div>' +
+        '<div class="cr-stat"><span>Kayıt</span><b class="dnum">' + (count || 0) + '<small>' + (count ? 'oturum' : 'henüz yok') + '</small></b></div>' +
+      '</div>' +
     '</div>';
   }
   function tweenTrack(g, from, to){
@@ -7359,6 +7375,8 @@
       Array.prototype.forEach.call(els, function(el){
         var k = el.getAttribute('data-anim'), to = num(el.getAttribute('data-to'));
         if (k === 'water' || k === 'cardio') el.style.setProperty('--lvl', to);
+        if (k === 'stepsBar') el.style.setProperty('--p', to);
+        if (k === 'cdRing') el.style.strokeDashoffset = (100 - to * 100).toFixed(2);
         if (k === 'steps') tweenTrack(el, num(el.getAttribute('data-from')), to);
         if (k === 'stepsN') Array.prototype.forEach.call(el.parentNode.querySelectorAll('.odo-col'), function(c){ c.style.transform = 'translateY(' + (-num(c.getAttribute('data-d')) * 10) + '%)'; });
         if (k === 'sleep'){
@@ -8747,8 +8765,8 @@
   /* ---------- Kardiyo içeriği ---------- */
   /* ---------- Adım takibi: günlük halka, tahmini kalori/mesafe/süre, haftalık grafik ---------- */
   function stepsGoal(){ return state.settings.stepsGoalPerDay || 8000; }
-  function stepLenM(){ var h = num(state.settings.heightCm, 0); return h > 100 ? h * 0.00415 : 0.75; }
-  function stepsKm(n){ return n * stepLenM() / 1000; }
+  function stepLenM(){ return window.Kalori ? Kalori.strideM(calProfile()) : 0.75; }
+  function stepsKm(n){ return num(n, 0) * stepLenM() / 1000; }
   function stepsOf(k){ var d = state.days[k]; return (d && d.steps) || 0; }
   function stepsStreak(){
     var g = stepsGoal(), d = parseKey(todayKey()), n = 0;
@@ -8756,43 +8774,47 @@
     while (stepsOf(keyForDate(d)) >= g && n < 999){ n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+  function fmtKm(km){ return km.toLocaleString('tr-TR', { maximumFractionDigits:1, minimumFractionDigits: km > 0 && km < 10 ? 1 : 0 }); }
+  function dayLabel(dObj, key){ return key === todayKey() ? 'Bugün' : dObj.getDate() + ' ' + MONTHS[dObj.getMonth()] + ', ' + WEEKDAYS_FULL[dObj.getDay()].toLowerCase(); }
   function renderStepsPanel(scope){
-    var key = keyForDate(ui.cursor), g = stepsGoal(), cur = stepsOf(key), isToday = key === todayKey();
+    var key = keyForDate(ui.cursor), g = stepsGoal(), cur = stepsOf(key);
     var html = '';
     if (scope !== 'month'){
-      var pct = g ? cur / g : 0, r = 46, c = 2 * Math.PI * r, km = stepsKm(cur);
-      var dl = isToday ? 'Bugün' : ui.cursor.getDate() + ' ' + MONTHS[ui.cursor.getMonth()] + ', ' + WEEKDAYS_FULL[ui.cursor.getDay()].toLowerCase();
-      var diff = g - cur;
-      html += '<section class="st-card">' +
-        '<div class="st-label">' + icon('footprints') + 'Adım, ' + dl + '</div>' + stepsTrackHtml(cur, g) +
-        '<div class="st-head" style="display:none"><div>' +
-          '<div class="st-goal">' + (cur === 0 ? 'Hedef ' + g.toLocaleString('tr-TR') + ' adım' : diff > 0 ? 'Hedefe ' + diff.toLocaleString('tr-TR') + ' adım kaldı' : 'Hedefi ' + (-diff).toLocaleString('tr-TR') + ' adım geçtin') + '</div></div>' +
-          '<div class="st-ring' + (pct >= 1 ? ' is-done' : '') + '" role="img" aria-label="Hedefin yüzde ' + Math.round(pct * 100) + '"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + r + '" class="st-ring-t"/><circle cx="54" cy="54" r="' + r + '" class="st-ring-f" stroke-dasharray="' + (c * Math.min(pct, 1)).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 54 54)"/></svg>' +
-            '<span class="st-ring-n">' + (pct >= 1 ? icon('check') : '%' + Math.round(pct * 100)) + '</span></div></div>' +
+      var si = stepsInfo(cur, key), streak = stepsStreak(), prof = calProfile();
+      html += '<section class="st-card sv-card">' +
+        '<div class="sv-head"><div class="st-label">' + icon('footprints') + 'Adım · ' + dayLabel(ui.cursor, key) + '</div>' +
+          (streak ? '<span class="sv-streak" title="Hedefe üst üste ulaştığın gün sayısı">' + icon('flame') + streak + ' gün seri</span>' : '') + '</div>' +
+        stepsTrackHtml(cur, g) +
         '<div class="st-stats">' +
-          '<div><span>Yakılan</span><b>' + stepsCalories(cur).toLocaleString('tr-TR') + '<small> kcal</small></b></div>' +
-          '<div><span>Mesafe</span><b>' + km.toLocaleString('tr-TR', { maximumFractionDigits:1, minimumFractionDigits: km > 0 && km < 10 ? 1 : 0 }) + '<small> km</small></b></div>' +
-          '<div><span>Yürüyüş</span><b>' + Math.round(cur / 100) + '<small> dk</small></b></div>' +
+          '<div><span>Aktif kalori</span><b>' + si.net.toLocaleString('tr-TR') + '<small> kcal</small></b></div>' +
+          '<div><span>Mesafe</span><b>' + fmtKm(si.km) + '<small> km</small></b></div>' +
+          '<div><span>Yürüme süresi</span><b>≈' + Math.round(cur / 105) + '<small> dk</small></b></div>' +
         '</div>' +
         '<div class="st-entry"><input id="st-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Toplam adım, örn. 8500" aria-label="Günün toplam adımı" value="' + (cur || '') + '">' +
           '<button type="button" class="st-save" data-action="steps-save" data-key="' + key + '">Kaydet</button></div>' +
         '<div class="st-quick">' + [1000, 2000, 5000].map(function(n){ return '<button type="button" class="ag-chip" data-action="steps-add" data-key="' + key + '" data-n="' + n + '">+' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
           (cur ? '<button type="button" class="ag-chip st-clear" data-action="steps-add" data-key="' + key + '" data-n="clear">Sıfırla</button>' : '') + '</div>' +
-        '<p class="st-note">Kalori kilona, mesafe boyuna göre tahmin. ' + (num(state.settings.heightCm, 0) ? '' : 'Boyunu Vücut sekmesinden girersen mesafe daha doğru olur.') + '</p>' +
+        (si.overlapSteps ? '<p class="st-note">' + si.overlapSteps.toLocaleString('tr-TR') + ' adım bugünkü kardiyo kaydına ait sayıldı; kalorisi orada hesaplandığı için burada tekrar eklenmedi.</p>' : '') +
+        '<details class="kc-how"><summary>Nasıl hesaplandı?</summary><div>' +
+          '<p>Adım uzunluğu boyunun %' + (prof.sex === 'f' ? '41,3' : '41,5') + '\'i: <b>' + Math.round(stepLenM() * 100) + ' cm</b>' + (prof.heightCm ? '' : ' (boy girilmediği için ortalama 75 cm)') + '. Mesafe = adım × adım uzunluğu.</p>' +
+          '<p>Yürümenin net enerji maliyeti kilogram ve kilometre başına yaklaşık <b>0,5 kcal</b> (ACSM yürüme denklemi). Aktif kalori = 0,5 × ' + Math.round(prof.weightKg || 75) + ' kg' + (prof.weightKg ? '' : ' (varsayılan)') + ' × ' + fmtKm(si.countedKm || 0) + ' km.</p>' +
+          '<p>Yürüyüş, koşu, merdiven, futbol ve basketbol kayıtlarının tahmini adımları günlük adımdan düşülür; böylece aynı yürüyüş iki kez sayılmaz.</p>' +
+          (prof.heightCm ? '' : '<p>Boyunu Vücut sekmesinden girersen mesafe ve kalori daha doğru olur.</p>') +
+        '</div></details>' +
       '</section>';
     }
     var days = scope === 'month' ? allDaysInMonth(ui.cursor.getFullYear(), ui.cursor.getMonth()) : weekDaysOf(ui.cursor);
     var today = todayKey(), past = days.filter(function(d){ return keyForDate(d) <= today; });
-    var tot = 0, hit = 0, best = null;
-    past.forEach(function(d){ var v = stepsOf(keyForDate(d)); tot += v; if (v >= g) hit++; if (v && (!best || v > best.v)) best = { d:d, v:v }; });
-    var avg = past.length ? Math.round(tot / past.length) : 0, streak = stepsStreak();
+    var tot = 0, hit = 0, best = null, kcalTot = 0, kmTot = 0;
+    past.forEach(function(d){ var k = keyForDate(d), v = stepsOf(k); tot += v; if (v >= g) hit++; if (v && (!best || v > best.v)) best = { d:d, v:v }; if (v){ var x = stepsInfo(v, k); kcalTot += x.net; kmTot += x.km; } });
+    var avg = past.length ? Math.round(tot / past.length) : 0, streak2 = stepsStreak();
     html += '<section class="st-card st-week"><div class="st-wtitle">' + (scope === 'month' ? MONTHS[ui.cursor.getMonth()] + ' adımları' : 'Bu haftanın adımları') + '</div>' +
       (scope !== 'month' ? weekBars({ days: days, val: stepsOf, goal: g, color: '--steps', unit: 'adım', selKey: key, label: 'Haftalık adım grafiği, günlük hedef ' + g }) : '') +
       '<div class="st-wstats">' +
         '<div><span>Günlük ortalama</span><b>' + avg.toLocaleString('tr-TR') + '</b></div>' +
-        '<div><span>Toplam</span><b>' + tot.toLocaleString('tr-TR') + '</b><small>' + stepsKm(tot).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km, ' + stepsCalories(tot).toLocaleString('tr-TR') + ' kcal</small></div>' +
+        '<div><span>Toplam</span><b>' + tot.toLocaleString('tr-TR') + '</b><small>' + fmtKm(kmTot) + ' km, ' + Math.round(kcalTot).toLocaleString('tr-TR') + ' aktif kcal</small></div>' +
         '<div><span>Hedefe ulaşılan</span><b>' + hit + ' / ' + past.length + ' gün</b></div>' +
-        '<div><span>Seri</span><b>' + streak + ' gün</b><small>' + (best ? 'En iyi: ' + best.d.getDate() + ' ' + MONTHS[best.d.getMonth()].slice(0,3) + ', ' + best.v.toLocaleString('tr-TR') : 'Henüz kayıt yok') + '</small></div>' +
+        '<div><span>Seri</span><b>' + streak2 + ' gün</b><small>' + (best ? 'En iyi: ' + best.d.getDate() + ' ' + MONTHS[best.d.getMonth()].slice(0,3) + ', ' + best.v.toLocaleString('tr-TR') : 'Henüz kayıt yok') + '</small></div>' +
       '</div>' +
       '<details class="st-goal-set"><summary>Günlük hedef: ' + g.toLocaleString('tr-TR') + ' adım</summary><div class="st-quick">' +
         [6000, 7000, 8000, 10000, 12000, 15000].map(function(n){ return '<button type="button" class="ag-chip' + (n === g ? ' is-on' : '') + '" data-action="steps-goal" data-n="' + n + '" aria-pressed="' + (n === g) + '">' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
@@ -8800,51 +8822,90 @@
     '</section>';
     return html;
   }
-  /* ---------- Kardiyo girişi: tür seçimi, süre çipleri, canlı kalori tahmini ---------- */
+  /* ---------- Kardiyo girişi: tür + efor seçimi, süre/mesafe/nabız, canlı kalori ve açıklama ---------- */
   function cardioPace(c){
-    if (!c.distanceKm || !c.durationMin) return '';
-    if (c.type === 'bisiklet') return (c.distanceKm / (c.durationMin / 60)).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km/sa';
-    if (c.type === 'kosu' || c.type === 'yurus'){ var p = c.durationMin / c.distanceKm, m = Math.floor(p), s = Math.round((p - m) * 60); if (s === 60){ m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s + ' /km'; }
+    var dk = num(c.durationMin, 0), km = num(c.distanceKm, 0);
+    if (!(km > 0) || !(dk > 0)) return '';
+    if (c.type === 'bisiklet') return (km / (dk / 60)).toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km/sa';
+    if (c.type === 'yuzme'){ var p100 = dk / (km * 10), m1 = Math.floor(p100), s1 = Math.round((p100 - m1) * 60); if (s1 === 60){ m1++; s1 = 0; } return m1 + ':' + (s1 < 10 ? '0' : '') + s1 + ' /100 m'; }
+    if (c.type === 'kosu' || c.type === 'yurus'){ var p = dk / km, m = Math.floor(p), s = Math.round((p - m) * 60); if (s === 60){ m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s + ' /km'; }
     return '';
   }
+  var CD_PACE_TYPES = { yurus:1, kosu:1, bisiklet:1, yuzme:1 };
+  function cdLevel(){ return ui.cdLvl === 'h' || ui.cdLvl === 'z' ? ui.cdLvl : 'o'; }
+  function cdKeepInputs(){
+    var a = document.getElementById('cd-dur'), b = document.getElementById('cd-dist'), c = document.getElementById('cd-hr');
+    if (a){ var v = num(a.value, 0); ui.cdDur = v > 0 ? v : null; }
+    if (b) ui.cdDist = b.value; if (c) ui.cdHr = c.value;
+  }
+  function cdBasisLabel(e){ return e.kcalBasis === 'watch' ? 'saatten' : e.kcalBasis === 'net' ? 'aktif kcal' : 'kcal'; }
   function renderCardioPanel(key, inModal){
-    var d = dayOf(key), t = dayCardioTotals(key), s = state.settings, goal = Math.max(1, Math.round(s.cardioGoalMinPerWeek / 7));
-    var isToday = key === todayKey(), dObj = parseKey(key);
-    var dl = isToday ? 'Bugün' : dObj.getDate() + ' ' + MONTHS[dObj.getMonth()] + ', ' + WEEKDAYS_FULL[dObj.getDay()].toLowerCase();
-    var pct = t.durationMin / goal, r = 46, c = 2 * Math.PI * r;
-    var sel = ui.cdType || 'kosu';
+    var d = dayOf(key), t = dayCardioTotals(key), s = state.settings, goal = Math.max(1, Math.round(num(s.cardioGoalMinPerWeek, 150) / 7));
+    var dObj = parseKey(key);
+    var sel = CARDIO_TYPES.some(function(x){ return x.key === ui.cdType; }) ? ui.cdType : 'kosu', lvl = cdLevel();
     var html = '<section class="st-card cd-card">' +
-      '<div class="st-label cd-label">' + icon('pulse') + 'Kardiyo, ' + dl + '</div>' + cardioHeartHtml(t.durationMin, goal, t.calories, t.count) +
-      '<div class="st-head" style="display:none"><div>' +
-        '<div class="st-goal">' + (t.count ? t.count + ' kayıt, ' + t.calories.toLocaleString('tr-TR') + ' kcal' : 'Günlük hedef ' + goal + ' dk') + '</div></div>' +
-        '<div class="st-ring cd-ring' + (pct >= 1 ? ' is-done' : '') + '" role="img" aria-label="Günlük hedefin yüzde ' + Math.round(pct * 100) + '"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + r + '" class="st-ring-t"/><circle cx="54" cy="54" r="' + r + '" class="st-ring-f" stroke-dasharray="' + (c * Math.min(pct, 1)).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 54 54)"/></svg>' +
-          '<span class="st-ring-n">' + (pct >= 1 ? icon('check') : '%' + Math.round(pct * 100)) + '</span></div></div>';
+      '<div class="st-label cd-label">' + icon('pulse') + 'Kardiyo · ' + dayLabel(dObj, key) + '</div>' + cardioHeartHtml(t.durationMin, goal, t.calories, t.count);
     if (d.cardio.length){
       html += '<div class="cd-list">' + d.cardio.map(function(e){
-        var ti = cardioTypeInfo(e.type), pace = cardioPace(e);
-        return '<div class="cd-row"><span class="cd-ic ca-thumb">' + (window.cardioAnimSvg ? cardioAnimSvg(e.type) : icon('pulse')) + '</span>' +
-          '<div class="cd-main"><div class="cd-name">' + esc(ti.label) + '</div><div class="cd-sub">' + e.durationMin + ' dk' + (e.distanceKm ? ', ' + String(e.distanceKm).replace('.', ',') + ' km' : '') + (pace ? ', ' + pace : '') + '</div></div>' +
-          '<div class="cd-kcal">' + round(e.calories) + '<small> kcal</small></div>' +
-          '<button type="button" class="del-btn" data-action="delete-cardio" data-key="' + key + '" data-id="' + e.id + '" aria-label="' + esc(ti.label) + ' kaydını sil">' + icon('trash') + '</button></div>';
+        var ti = cardioTypeInfo(e.type), pace = cardioPace(e), km = num(e.distanceKm, 0);
+        return '<div class="cd-row"><span class="cd-ic ca-thumb">' + (window.CardioAnim ? CardioAnim.thumbHtml(e.type) : icon('pulse')) + '</span>' +
+          '<div class="cd-main"><div class="cd-name">' + esc(ti.label) + '</div><div class="cd-sub">' + round(num(e.durationMin, 0)) + ' dk' + (km > 0 ? ', ' + String(km).replace('.', ',') + ' km' : '') + (pace ? ', ' + pace : '') + (e.avgHr ? ', ♥ ' + e.avgHr : '') + '</div></div>' +
+          '<div class="cd-kcal">' + round(num(e.calories, 0)).toLocaleString('tr-TR') + '<small> ' + cdBasisLabel(e) + '</small></div>' +
+          '<button type="button" class="del-btn" data-action="delete-cardio" data-key="' + key + '" data-id="' + esc(String(e.id)) + '" aria-label="' + esc(ti.label) + ' kaydını sil">' + icon('trash') + '</button></div>';
       }).join('') + '</div>';
+    } else {
+      html += '<p class="cd-empty">' + (key === todayKey() ? 'Bugün henüz kardiyo kaydın yok.' : 'Bu gün için kardiyo kaydı yok.') + ' Aşağıdan türü seçip ekleyebilirsin.</p>';
     }
+    var hasDist = CD_PACE_TYPES[sel] && num(ui.cdDist, 0) > 0;
     html += '<div class="cd-add"><div class="cd-add-title">Kayıt ekle</div>' +
-      (window.cardioAnimSvg ? '<div class="ca-stage" aria-hidden="true">' + cardioAnimSvg(sel) + '<span class="ca-stage-lbl">' + esc(cardioTypeInfo(sel).label) + '</span></div>' : '') +
+      (window.CardioAnim ? CardioAnim.stageHtml(sel, cardioTypeInfo(sel).label) : '') +
       '<div class="cd-types" role="radiogroup" aria-label="Kardiyo türü">' + CARDIO_TYPES.map(function(ct){
         return '<button type="button" class="cd-type' + (ct.key === sel ? ' is-on' : '') + '" role="radio" aria-checked="' + (ct.key === sel) + '" data-action="cd-type" data-type="' + ct.key + '">' + ct.label + '</button>';
       }).join('') + '</div>' +
+      '<div class="cd-lvl' + (hasDist ? ' is-dim' : '') + '" id="cd-lvl" role="radiogroup" aria-label="Efor">' +
+        '<span class="cd-lvl-t">Efor</span>' + ['h', 'o', 'z'].map(function(l){
+          var info = window.Kalori && Kalori.TYPES[sel] ? Kalori.TYPES[sel][l] : null;
+          return '<button type="button" class="cd-lvl-b' + (l === lvl ? ' is-on' : '') + '" role="radio" aria-checked="' + (l === lvl) + '" data-action="cd-lvl" data-l="' + l + '"' + (info ? ' title="' + esc(info[2]) + '"' : '') + '>' + { h:'Hafif', o:'Orta', z:'Zorlu' }[l] + '</button>';
+        }).join('') + '</div>' +
       '<div class="cd-durs">' + [10, 20, 30, 45, 60].map(function(n){ return '<button type="button" class="ag-chip' + (ui.cdDur === n ? ' is-on' : '') + '" data-action="cd-dur" data-n="' + n + '">' + n + ' dk</button>'; }).join('') + '</div>' +
-      '<div class="cd-fields"><label class="cd-field"><span>Süre</span><span class="cd-in"><input id="cd-dur" type="text" inputmode="numeric" autocomplete="off" placeholder="30" value="' + (ui.cdDur || '') + '"><em>dk</em></span></label>' +
-        '<label class="cd-field"><span>Mesafe, isteğe bağlı</span><span class="cd-in"><input id="cd-dist" type="text" inputmode="decimal" autocomplete="off" placeholder="5"><em>km</em></span></label></div>' +
-      '<div class="cd-foot"><div class="cd-est" id="cd-est" aria-live="polite">' + cdEstimateText(sel, ui.cdDur, null) + '</div>' +
+      '<div class="cd-fields">' +
+        '<label class="cd-field"><span>Süre</span><span class="cd-in"><input id="cd-dur" type="text" inputmode="numeric" autocomplete="off" placeholder="30" value="' + (ui.cdDur || '') + '"><em>dk</em></span></label>' +
+        '<label class="cd-field"><span>Mesafe' + (CD_PACE_TYPES[sel] ? '' : ' (hesaba girmez)') + '</span><span class="cd-in"><input id="cd-dist" type="text" inputmode="decimal" autocomplete="off" placeholder="örn. 5" value="' + esc(ui.cdDist || '') + '"><em>km</em></span></label>' +
+        '<label class="cd-field"><span>Ort. nabız</span><span class="cd-in"><input id="cd-hr" type="text" inputmode="numeric" autocomplete="off" placeholder="örn. 145" value="' + esc(ui.cdHr || '') + '"><em>bpm</em></span></label>' +
+      '</div>' +
+      '<p class="cd-opt">Mesafe ve ortalama nabız isteğe bağlı; girersen hesap daha doğru olur.</p>' +
+      '<div class="cd-foot"><div class="cd-est" id="cd-est" aria-live="polite">' + cdEstimateText(sel, ui.cdDur, ui.cdDist, lvl, ui.cdHr) + '</div>' +
         '<button type="button" class="st-save" data-action="add-cardio-entry" data-key="' + key + '">Ekle</button></div>' +
-      '<p class="st-note" id="cd-err" role="alert"></p></div>';
+      '<p class="st-note" id="cd-err" role="alert"></p>' +
+      '<details class="kc-how" id="cd-how-d"' + (ui.cdHowOpen ? ' open' : '') + '><summary>Nasıl hesaplandı?</summary><div id="cd-how">' + cdHowHtml(sel, ui.cdDur, ui.cdDist, lvl, ui.cdHr) + '</div></details>' +
+    '</div>';
     return html + '</section>';
   }
-  function cdEstimateText(type, dur, dist){
-    if (!dur) return 'Süreyi girince kaloriyi hesaplarım';
-    var cal = cardioCalories(type, dur, dist), pace = cardioPace({ type:type, durationMin:dur, distanceKm:dist });
-    return '≈ <b>' + cal.toLocaleString('tr-TR') + '</b> kcal' + (pace ? ', ' + pace : '');
+  function cdParse(dur, dist, hr){
+    var a = num(dur, 0), b = dist !== null && dist !== undefined && String(dist).trim() !== '' ? num(String(dist).replace(',', '.'), NaN) : null, h = hr !== null && hr !== undefined && String(hr).trim() !== '' ? num(hr, NaN) : null;
+    return { dur: a > 0 && a <= 600 ? a : null, dist: b !== null && b > 0 && b <= 300 ? b : null, hr: h !== null && h >= 60 && h <= 230 ? h : null, badHr: h !== null && !(h >= 60 && h <= 230), badDist: b !== null && !(b > 0 && b <= 300) };
+  }
+  function cdEstimateText(type, dur, dist, lvl, hr){
+    var q = cdParse(dur, dist, hr);
+    if (!q.dur) return 'Süreyi girince kaloriyi hesaplarım';
+    var r = cardioCalc(type, q.dur, q.dist, lvl, q.hr), pace = cardioPace({ type:type, durationMin:q.dur, distanceKm:q.dist });
+    return '≈ <b>' + r.net.toLocaleString('tr-TR') + '</b> aktif kcal' + (pace ? ' · ' + pace : '');
+  }
+  function f1(v){ return (Math.round(v * 10) / 10).toLocaleString('tr-TR'); }
+  function cdHowHtml(type, dur, dist, lvl, hr){
+    var q = cdParse(dur, dist, hr), prof = calProfile(), ti = cardioTypeInfo(type);
+    if (!q.dur) return '<p>Süreyi gir; kaloriyi 2024 Yetişkin Fiziksel Aktivite Kompendiyumu\'ndaki MET değerleriyle hesaplarım.</p>';
+    var r = cardioCalc(type, q.dur, q.dist, lvl, q.hr);
+    if (r.fallback) return '<p>Hesaplama modülü yüklenemedi; yaklaşık değer gösteriliyor.</p>';
+    var pk = r.pick || {}, out = [];
+    out.push('<p><b>' + esc(ti.label) + '</b>, ' + esc(pk.desc || '') + ': <b>' + f1(r.met) + ' MET</b>' + (r.code ? ' (Kompendiyum kodu ' + r.code + ')' : '') + (pk.scaled ? ', bu efor seviyesi Kompendiyumda ayrı yok, komşu değerden türetildi' : '') + (pk.clamped ? '. Girdiğin hız tablonun dışında; en yakın değer kullanıldı' : '') + '.</p>');
+    if (r.corrected) out.push('<p>Yaşın, boyun, kilon ve cinsiyetine göre dinlenme metabolizman (Harris-Benedict) ' + f1(Kalori.rmrMlKgMin(Kalori.normProfile(prof))) + ' ml/kg/dk; standart 3,5 yerine bu kullanılınca düzeltilmiş MET <b>' + f1(r.metCorrected) + '</b>.</p>');
+    else out.push('<p>Kişisel düzeltme için Hesaplayıcı\'da yaş, boy ve cinsiyet; Vücut sekmesinde kilo gerekli. ' + (prof.weightKg ? 'Şimdilik standart MET kullanıldı.' : 'Kilo girilmediği için 75 kg varsayıldı.') + '</p>');
+    if (r.method === 'hr') out.push('<p>Ortalama nabız ' + r.avgHr + ' girildiği için Keytel (2005) nabız formülü kullanıldı: toplam <b>' + r.gross.toLocaleString('tr-TR') + '</b> kcal.</p>');
+    else out.push('<p>Toplam = ' + f1(r.metCorrected) + ' × ' + Math.round(r.weightKg) + ' kg × ' + f1(q.dur / 60) + ' sa = <b>' + r.gross.toLocaleString('tr-TR') + '</b> kcal.</p>');
+    out.push('<p>Bunun ' + Math.max(0, r.gross - r.net).toLocaleString('tr-TR') + ' kcal\'i dinlenirken de yakacağın enerji. Günlük hedefin bunu zaten içerdiği için yakılana <b>' + r.net.toLocaleString('tr-TR') + ' aktif kcal</b> eklenir.</p>');
+    if (q.dist && !CD_PACE_TYPES[type]) out.push('<p>Bu türde mesafe kaloriyi değiştirmez, yalnızca kayda yazılır.</p>');
+    return out.join('');
   }
   /* antrenman girişi: tekrar şeridi + kilo cetveli */
   var WK_TICK = 12;
@@ -8877,11 +8938,18 @@
     });
   }
   function bindCardioInputs(){
-    var du = document.getElementById('cd-dur'), di = document.getElementById('cd-dist'), es = document.getElementById('cd-est');
-    if (!du || du._b) return; du._b = 1;
-    function upd(){ var a = num(du.value, 0), b = di.value !== '' ? num(di.value, null) : null; ui.cdDur = a > 0 ? a : null; es.innerHTML = cdEstimateText(ui.cdType || 'kosu', a > 0 ? a : null, b); 
-      Array.prototype.forEach.call(document.querySelectorAll('[data-action="cd-dur"]'), function(x){ x.classList.toggle('is-on', num(x.getAttribute('data-n')) === a); }); }
-    du.addEventListener('input', upd); di.addEventListener('input', upd);
+    var du = document.getElementById('cd-dur'), di = document.getElementById('cd-dist'), hr = document.getElementById('cd-hr'), es = document.getElementById('cd-est');
+    if (!du || !di || !es || du._b) return; du._b = 1;
+    function upd(){
+      var a = num(du.value, 0), type = ui.cdType || 'kosu';
+      ui.cdDur = a > 0 ? a : null; ui.cdDist = di.value; ui.cdHr = hr ? hr.value : '';
+      es.innerHTML = cdEstimateText(type, ui.cdDur, ui.cdDist, cdLevel(), ui.cdHr);
+      var how = document.getElementById('cd-how'); if (how) how.innerHTML = cdHowHtml(type, ui.cdDur, ui.cdDist, cdLevel(), ui.cdHr);
+      var lv = document.getElementById('cd-lvl'); if (lv) lv.classList.toggle('is-dim', !!(CD_PACE_TYPES[type] && cdParse(1, ui.cdDist).dist));
+      Array.prototype.forEach.call(document.querySelectorAll('[data-action="cd-dur"]'), function(x){ x.classList.toggle('is-on', num(x.getAttribute('data-n')) === a); });
+    }
+    du.addEventListener('input', upd); di.addEventListener('input', upd); if (hr) hr.addEventListener('input', upd);
+    var hd = document.getElementById('cd-how-d'); if (hd) hd.addEventListener('toggle', function(){ ui.cdHowOpen = hd.open; });
   }
   function renderCardioContent(){
     if (ui.period === 'month') return renderCardioMonth();
@@ -10984,20 +11052,27 @@
       scheduleSave(); renderAll(); return;
     }
 
-    if (action === 'cd-type'){ ui.cdType = btn.getAttribute('data-type'); var ctDu = document.getElementById('cd-dur'), ctDi = document.getElementById('cd-dist'); var ctKeep = ctDi ? ctDi.value : ''; renderAll(); var ctDi2 = document.getElementById('cd-dist'); if (ctDi2){ ctDi2.value = ctKeep; ctDi2.dispatchEvent(new Event('input')); } return; }
-    if (action === 'cd-dur'){ ui.cdDur = num(btn.getAttribute('data-n'), 30); var cdDi = document.getElementById('cd-dist'); var cdKeep = cdDi ? cdDi.value : ''; renderAll(); var cdDi2 = document.getElementById('cd-dist'); if (cdDi2){ cdDi2.value = cdKeep; cdDi2.dispatchEvent(new Event('input')); } return; }
+    if (action === 'cd-type'){ cdKeepInputs(); ui.cdType = btn.getAttribute('data-type'); renderAll(); return; }
+    if (action === 'cd-dur'){ cdKeepInputs(); ui.cdDur = num(btn.getAttribute('data-n'), 30); renderAll(); return; }
+    if (action === 'cd-lvl'){ cdKeepInputs(); ui.cdLvl = btn.getAttribute('data-l'); renderAll(); return; }
     if (action === 'add-cardio-entry'){
       var ckey = btn.getAttribute('data-key');
-      var cType = ui.cdType || 'kosu';
+      var cType = CARDIO_TYPES.some(function(x){ return x.key === ui.cdType; }) ? ui.cdType : 'kosu';
       var cDurEl = document.getElementById('cd-dur'), cErr = document.getElementById('cd-err');
       var cDur = num(cDurEl ? cDurEl.value : '', NaN);
-      if (!isFinite(cDur) || cDur <= 0 || cDur > 600){ if (cErr) cErr.textContent = 'Süreyi dakika olarak yaz, örneğin 30.'; if (cDurEl) cDurEl.focus(); return; }
-      var cDistVal = (document.getElementById('cd-dist') || {}).value || '';
-      var cDist = cDistVal !== '' ? num(cDistVal, null) : null;
-      if (cDist !== null && (!isFinite(cDist) || cDist <= 0 || cDist > 300)){ if (cErr) cErr.textContent = 'Mesafeyi km olarak yaz, örneğin 5 ya da 5,2.'; return; }
-      var cCal = cardioCalories(cType, cDur, cDist);
-      dayOf(ckey).cardio.push({ id:newId(), type:cType, durationMin:Math.round(cDur), distanceKm:cDist, calories:cCal });
-      ui.cdDur = null; scheduleSave(); renderAll(); return;
+      if (!isFinite(cDur) || cDur <= 0 || cDur > 600){ if (cErr) cErr.textContent = 'Süreyi dakika olarak yaz, örneğin 30 (en fazla 600).'; if (cDurEl) cDurEl.focus(); return; }
+      var cDistVal = String((document.getElementById('cd-dist') || {}).value || '').trim();
+      var cHrVal = String((document.getElementById('cd-hr') || {}).value || '').trim();
+      var cq = cdParse(cDur, cDistVal, cHrVal);
+      if (cq.badDist){ if (cErr) cErr.textContent = 'Mesafeyi km olarak yaz, örneğin 5 ya da 5,2.'; return; }
+      if (cq.badHr){ if (cErr) cErr.textContent = 'Ortalama nabız 60 ile 230 arasında olmalı; bilmiyorsan boş bırak.'; return; }
+      var cLvl = cdLevel(), cr = cardioCalc(cType, cDur, cq.dist, cLvl, cq.hr);
+      var cEntry = { id:newId(), type:cType, durationMin:Math.round(cDur), distanceKm:cq.dist, calories:cr.net, kcalBasis:'net' };
+      if (!(CD_PACE_TYPES[cType] && cq.dist)) cEntry.level = cLvl;
+      if (cq.hr) cEntry.avgHr = Math.round(cq.hr);
+      if (cr.metCorrected) cEntry.met = Math.round(cr.metCorrected * 10) / 10;
+      dayOf(ckey).cardio.push(cEntry);
+      ui.cdDur = null; ui.cdDist = ''; ui.cdHr = ''; scheduleSave(); renderAll(); return;
     }
     if (action === 'delete-cardio'){
       var dckey = btn.getAttribute('data-key'), dcid = btn.getAttribute('data-id');
