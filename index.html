@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="enerji.css">
 <style id="app-style">
   *{box-sizing:border-box;}
   body{
@@ -2814,6 +2815,7 @@
 <script src="cardio-anim.js"></script>
 <script src="saat-inbox.js"></script>
 <script src="saglik-import.js"></script>
+<script src="enerji.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -3595,10 +3597,12 @@
     return '<div class="section-title">Bu Haftanın Programı</div><div class="week-plan-strip">' + days.map(function(d){
       var key = keyForDate(d), sm = dayWorkoutSummary(d), ti = typeInfo(sm.type);
       var fig = sm.type !== 'rest' ? dayFigure(sm.type, 'strip-fig', true) : '<div class="strip-rest">' + icon('moon') + '</div>';
-      return '<button type="button" class="week-plan-day' + (key===tk ? ' is-today' : '') + (sm.done ? ' is-done' : '') + '" style="--qc:var(' + ti.colorVar + ');--qc-soft:var(' + ti.softVar + ')" data-action="open-day" data-key="' + key + '" aria-label="' + esc(WEEKDAYS_FULL[d.getDay()] + ', ' + ti.label + (sm.done ? ', tamamlandı' : '')) + '">' +
+      var enP = enOn() ? enDayPlan(key) : null, enLbl = !enP ? '' : enP.incoming.length ? ', ' + enP.incoming.length + ' hareket başka günden geldi' : (enP.adapt && enP.adapt.zone !== 'tam') ? ', enerji yüzde ' + enP.adapt.energy : '';
+      return '<button type="button" class="week-plan-day' + (key===tk ? ' is-today' : '') + (sm.done ? ' is-done' : '') + '" style="--qc:var(' + ti.colorVar + ');--qc-soft:var(' + ti.softVar + ')" data-action="open-day" data-key="' + key + '" aria-label="' + esc(WEEKDAYS_FULL[d.getDay()] + ', ' + ti.label + (sm.done ? ', tamamlandı' : '') + enLbl) + '">' +
         '<span class="wpd-wd">' + WEEKDAYS_SHORT[d.getDay()] + '</span>' + fig +
         '<span class="wpd-type">' + esc(sm.type === 'rest' ? 'İzin' : ti.short) + '</span>' +
         (sm.done ? '<span class="wpd-done">' + icon('check') + '</span>' : '') +
+        (function(){ var ep = enOn() ? enDayPlan(key) : null; if (!ep) return ''; if (ep.incoming.length) return '<span class="wpd-en is-in" title="Başka günden gelen hareket">+' + ep.incoming.length + '</span>'; if (ep.adapt && ep.adapt.zone !== 'tam') return '<span class="wpd-en is-' + ep.adapt.zone + '" title="Enerjiye göre kısaltıldı">%' + ep.adapt.energy + '</span>'; return ''; })() +
       '</button>';
     }).join('') + '</div>';
   }
@@ -4959,6 +4963,11 @@
       routines: normalizeRoutines(s.routines),
       recipes: Array.isArray(s.recipes) ? s.recipes.filter(function(r){ return r && r.id && r.per; }) : [],
       challenges: Array.isArray(s.challenges) ? s.challenges.filter(function(c){ return c && typeof c.id === 'string' && typeof c.start === 'string'; }) : [],
+      /* Bugünkü enerjin: "önemli" işaretleri (hareket adları küçük harf, rutin kimlikleri) */
+      enerji: {
+        pinEx: (s.enerji && Array.isArray(s.enerji.pinEx)) ? s.enerji.pinEx.filter(function(x){ return typeof x === 'string' && x.length <= 120; }).slice(0, 200) : [],
+        pinRt: (s.enerji && Array.isArray(s.enerji.pinRt)) ? s.enerji.pinRt.filter(function(x){ return typeof x === 'string' && x.length <= 80; }).slice(0, 200) : []
+      },
       days: {}
     };
     PLAN_TYPES.forEach(function(t){ if (!Array.isArray(out.exercisePlans[t])) out.exercisePlans[t] = []; });
@@ -4998,6 +5007,8 @@
       };
       /* Apple Sağlık / saatten gelenler: sadece varsa tut */
       ['restingHr', 'hrv', 'activeKcal'].forEach(function(hk){ if (typeof day[hk] === 'number' && day[hk] > 0) out.days[k][hk] = day[hk]; });
+      /* Bugünkü enerjin (5-99); 100 = Tam gün, saklanmaz */
+      if (typeof day.energy === 'number' && day.energy >= 5 && day.energy < 100) out.days[k].energy = Math.round(day.energy);
       if (typeof day.healthAt === 'string') out.days[k].healthAt = day.healthAt;
       /* Apple Sağlık'tan gelen kuvvet antrenmanı: saatin kalorisi ve tekrar eklemeyi önleyen kimlikler */
       if (window.SaglikImport) SaglikImport.normalizeDayFields(day, out.days[k]);
@@ -6527,6 +6538,7 @@
     bindChartHover();
     if (ui.food) bindFoodInputs();
     bindAgendaInput();
+    if (window.EnerjiPlan) window.EnerjiPlan.bindSliders(root, enSetEnergy);
     bindCardioInputs();
     if (window.CardioAnim) window.CardioAnim.mount(root);
     bindWorkoutInputs();
@@ -6744,8 +6756,9 @@
     cats.push(food);
 
     var doneIds = d.routineDone || [];
+    var enLater = enOn() ? enLaterRoutineIds(key) : []; /* düşük enerjide yarına kalan rutinler bugünün yüzdesine sayılmaz */
     (state.routineGroups||[]).forEach(function(g){
-      var list = routinesForDay(dateObj, g.id);
+      var list = routinesForDay(dateObj, g.id).filter(function(r){ return enLater.indexOf(r.id) === -1; });
       if (!list.length) return;
       cats.push({ id:'g:' + g.id, name:g.name, color:g.color, items: list.map(function(r){
         return { id:r.id, label:r.name, meta:r.time || '', done: doneIds.indexOf(r.id) !== -1, action:'toggle-routine', attrs:{ key:key, id:r.id }, checkable:true };
@@ -8865,6 +8878,8 @@
       var mt0 = s0.type !== 'rest' ? musclesText(s0.type) : 'Kaslar toparlanıyor';
       var canStart = keyForDate(days[0]) === todayKey() && s0.type !== 'rest' && !workoutSessionStartedAt;
       var nPlan0 = (state.exercisePlans[s0.type] || []).length;
+      var enP0 = (s0.type !== 'rest' && enOn()) ? enDayPlan(keyForDate(days[0])) : null;
+      if (enP0 && enP0.adapt) nPlan0 = enP0.adapt.kept.length + enP0.incoming.length;
       var foot0 = s0.type === 'rest' ? '' : (s0.setCount ? s0.setCount + ' set, ' + s0.volume.toLocaleString('tr-TR') + ' kg' : nPlan0 + ' hareket planlı');
       if (s0.watchMin){
         var w0 = s0.watchMin + ' dk' + (s0.watchKcal ? ', ' + s0.watchKcal.toLocaleString('tr-TR') + ' kcal' : '') + ' saatten';
@@ -9254,6 +9269,200 @@
     return html;
   }
 
+  /* ---------- Bugünkü enerjin (enerji.js): enerjiye göre uyarlanan antrenman ve rutinler ----------
+     Plan hiç değişmez; day.energy'den türetilen bir görünüm. %100'e çekince day.energy silinir. */
+  var EN = window.EnerjiPlan || null;
+  var enAnimUntil = 0;
+  function enOn(){ return !!EN; }
+  function enPins(){ return (state.enerji && state.enerji.pinEx) || []; }
+  function enRtPins(){ return (state.enerji && state.enerji.pinRt) || []; }
+  function enEnergy(key){ return enOn() ? EN.dayEnergy(state.days[key]) : 100; }
+  function enIsCompound(name){ var i = exInfo(name); return i && i.type ? i.type === 'Bileşik' : null; }
+  function enDoneIds(key, type){
+    var d = state.days[key]; if (!d || !d.exercises || !d.exercises.length) return [];
+    var items = state.exercisePlans[type] || [];
+    return items.filter(function(pe){ return d.exercises.some(function(ex){ return ex.sourcePlanId === pe.id || String(ex.name).toLowerCase() === String(pe.name).toLowerCase(); }); }).map(function(pe){ return pe.id; });
+  }
+  /* haftanın (Pzt-Paz) enerjiye göre yeniden planı; aynı çizimde tekrar tekrar hesaplanmasın diye kısa önbellek */
+  var enWeekCache = { sig:null, val:null };
+  function enWeek(key){
+    if (!enOn()) return null;
+    var days = weekDaysOf(parseKey(key)).map(function(dt){
+      var k = keyForDate(dt), type = typeForDate(dt);
+      return { key:k, type:type, items: type === 'rest' ? [] : (state.exercisePlans[type] || []), energy: enEnergy(k), doneIds: type === 'rest' ? [] : enDoneIds(k, type) };
+    });
+    var sig = JSON.stringify([days.map(function(x){ return [x.key, x.type, x.energy, x.doneIds, x.items.map(function(it){ return [it.id, it.name, it.sets]; })]; }), enPins()]);
+    if (enWeekCache.sig === sig) return enWeekCache.val;
+    var val = EN.planWeek(days, { pins: enPins(), isCompound: enIsCompound });
+    enWeekCache = { sig:sig, val:val };
+    return val;
+  }
+  function enDayPlan(key){ var w = enWeek(key); return w ? w.byKey[key] : null; }
+  /* çalışma kartındaki "planlı set" sayısı: enerjiye göre azalmış olabilir */
+  function enPlannedSets(key, planEntry){
+    if (!planEntry) return 0;
+    var base = num(planEntry.sets, 0), p = enDayPlan(key);
+    if (!p || !p.adapt || p.adapt.zone === 'tam') return base;
+    var k = p.adapt.kept.filter(function(x){ return x.item.id === planEntry.id; })[0];
+    return k ? k.sets : base;
+  }
+  function enRoutineSplit(key, list){
+    if (!enOn()) return { keep:list, later:[] };
+    var d = state.days[key];
+    return EN.adaptRoutines(list, enEnergy(key), { pins: enRtPins(), doneIds: (d && d.routineDone) || [] });
+  }
+  function enLaterRoutineIds(key){
+    if (!enOn() || enEnergy(key) >= 100) return [];
+    var dow = parseKey(key).getDay();
+    var list = (state.routines || []).filter(function(r){ return r.days.indexOf(dow) !== -1; });
+    return enRoutineSplit(key, list).later.map(function(r){ return r.id; });
+  }
+  function enDayLabel(k){
+    var t = todayKey(); if (k === t) return 'bugün';
+    var dd = parseKey(k), diff = Math.round((dd - parseKey(t)) / 86400000);
+    return diff === 1 ? 'yarın' : WEEKDAYS_FULL[dd.getDay()];
+  }
+  function enToLabel(k){
+    /* "Perşembe’ye", "yarına" */
+    var t = todayKey(), dd = parseKey(k), diff = Math.round((dd - parseKey(t)) / 86400000);
+    if (diff === 1) return 'yarına';
+    var n = WEEKDAYS_FULL[dd.getDay()], dow = dd.getDay();
+    return n + ({0:'’a', 1:'’ye', 2:'’ya', 3:'’ya', 4:'’ye', 5:'’ya', 6:'’ye'}[dow]);
+  }
+  function enFromLabel(k){
+    if (k === todayKey()) return 'bugünden';
+    var dd = parseKey(k), diff = Math.round((dd - parseKey(todayKey())) / 86400000);
+    if (diff === -1) return 'dünden';
+    return EN.fromDayLabel(WEEKDAYS_FULL[dd.getDay()], dd.getDay());
+  }
+  /* hazır olma önerisi: uyku, HRV, dinlenik nabız, ruh hali ve bugünün kaslarının toparlanması */
+  function enSuggestion(key){
+    if (!enOn() || key !== todayKey()) return null;
+    var d = state.days[key] || {}, s = state.settings, hv = [], rh = [];
+    for (var i = 1; i <= 7; i++){ var dd = parseKey(key); dd.setDate(dd.getDate() - i); var x = state.days[keyForDate(dd)]; if (x){ if (x.hrv) hv.push(x.hrv); if (x.restingHr) rh.push(x.restingHr); } }
+    function avg(a){ return a.length >= 3 ? a.reduce(function(p, c){ return p + c; }, 0) / a.length : 0; }
+    var tired = null, type = typeForDate(parseKey(key));
+    try {
+      if (type !== 'rest'){
+        var rq = recoveryMap();
+        if (rq.any){
+          var tm = {}; (state.exercisePlans[type] || []).forEach(function(pe){ var g = guideFor(pe.name); if (!g) return; var m = muscleHighlights({ primary:g.primary, secondary:[] }); ['front','back'].forEach(function(sd){ Object.keys(m[sd]).forEach(function(sl){ tm[sd + ':' + sl] = 1; }); }); });
+          var tk = Object.keys(tm), tiredN = tk.filter(function(k2){ var p = k2.split(':'); return rq.hl[p[0]] && rq.hl[p[0]][p[1]] === 'p'; }).length;
+          if (tk.length) tired = tiredN / tk.length;
+        }
+      }
+    } catch(eR){ tired = null; }
+    return EN.suggestEnergy({ sleepHours: d.sleepHours || null, sleepGoal: s.sleepGoalHours || 8, hrv: d.hrv || 0, hrvAvg: avg(hv), rhr: d.restingHr || 0, rhrAvg: avg(rh), mood: d.mood || 0, tiredShare: tired });
+  }
+  function enSetEnergy(key, v){
+    if (!enOn() || !key) return;
+    var d = dayOf(key), st = EN.storedEnergy(v), hadFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-en-slider]');
+    if (st === null) delete d.energy; else d.energy = st;
+    enAnimUntil = Date.now() + 700;
+    scheduleSave(); renderAll();
+    if (hadFocus){ var inp = document.querySelector('[data-en-slider][data-key="' + key + '"] input[type="range"]'); if (inp) inp.focus(); }
+  }
+  var EN_PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  function enCardHtml(key, mode){
+    if (!enOn()) return '';
+    var e = enEnergy(key), z = EN.zoneOf(e), h = EN.ZONES[z], isPast = key < todayKey();
+    if (isPast && e >= 100) return '';
+    var isToday = key === todayKey(), title = isToday ? 'Bugünkü enerjin' : (enDayLabel(key) === 'yarın' ? 'Yarınki enerjin' : WEEKDAYS_FULL[parseKey(key).getDay()] + ' için enerjin');
+    var summary = '';
+    if (mode === 'workout'){
+      var p = enDayPlan(key);
+      if (p && p.adapt && z !== 'tam'){
+        var bits = [p.adapt.kept.length + ' hareket kaldı'];
+        if (p.moved.length){
+          var tgt = {}; p.moved.forEach(function(m){ tgt[m.toKey] = 1; });
+          var tks = Object.keys(tgt).sort();
+          bits.push(tks.length === 1 ? p.moved.length + ' hareket ' + enToLabel(tks[0]) + ' kaydı' : p.moved.length + ' hareket hafif günlere kaydı (' + tks.map(function(k){ return WEEKDAYS_SHORT[parseKey(k).getDay()]; }).join(', ') + ')');
+        }
+        if (p.skipped.length) bits.push(p.skipped.length + ' hareket bu hafta atlandı');
+        summary = bits.join(' · ');
+      } else if (p && p.incoming.length){
+        summary = p.incoming.length + ' hareket başka günden buraya kaydı';
+      }
+    } else {
+      var later = enLaterRoutineIds(key);
+      if (z !== 'tam') summary = later.length ? later.length + ' rutin yarına kaldı, önemliler duruyor' : 'Rutinlerin hepsi önemli, hepsi duruyor';
+    }
+    var sug = !isPast ? enSuggestion(key) : null, sugHtml = '';
+    if (sug && sug.energy !== (z === 'tam' ? 100 : z === 'yarim' ? 50 : 15) && sug.reasons.length){
+      sugHtml = '<button type="button" class="en-sug" data-action="en-set" data-key="' + key + '" data-v="' + sug.energy + '">' +
+        '<span class="en-sug-l">Öneri: <b>' + EN.ZONES[sug.zone].label + '</b></span><span class="en-sug-r">' + esc(sug.reasons.join(', ')) + '</span><span class="en-sug-go">Uygula</span></button>';
+    }
+    var snaps = [[15,'Düşük'],[50,'Yarım'],[100,'Tam']].map(function(sp){
+      var on = (sp[0] === 15 && z === 'dusuk') || (sp[0] === 50 && z === 'yarim') || (sp[0] === 100 && z === 'tam');
+      return '<button type="button" class="en-snap' + (on ? ' is-on' : '') + '" data-action="en-set" data-key="' + key + '" data-v="' + sp[0] + '" aria-pressed="' + on + '"' + (isPast ? ' disabled' : '') + '><b>' + sp[1] + '</b><small>%' + sp[0] + '</small></button>';
+    }).join('');
+    return '<section class="en-card' + (mode === 'plan' ? ' is-compact' : '') + (Date.now() < enAnimUntil ? ' en-anim' : '') + '" data-en-slider data-key="' + key + '" data-zone="' + z + '" style="--en:' + e + '">' +
+      '<div class="en-top"><div class="en-num" aria-hidden="true"><b data-en-num>' + e + '</b><small>%</small></div>' +
+        '<div class="en-head"><div class="en-label">' + esc(title) + '</div><div class="en-title" data-en-title aria-live="polite">' + esc(h.title) + '</div></div></div>' +
+      '<div class="en-batt"><div class="en-batt-shell"><i class="en-tick" style="left:15%"></i><i class="en-tick" style="left:50%"></i><div class="en-batt-fill"></div></div><span class="en-batt-nub"></span>' +
+        '<input type="range" min="5" max="100" step="1" value="' + e + '" aria-label="' + esc(title) + '" aria-valuetext="%' + e + ', ' + h.label + '"' + (isPast ? ' disabled' : '') + '></div>' +
+      '<div class="en-snaps" role="group" aria-label="Hızlı seç">' + snaps + '</div>' +
+      sugHtml +
+      (summary ? '<p class="en-sum">' + esc(summary) + '</p>' : '') +
+    '</section>';
+  }
+  /* Plandan Seç listesi, enerjiye göre: kalanlar, kaydırılanlar, atlananlar, başka günden gelenler */
+  function enPlanRowHtml(key, type, pe, opt){
+    var d = dayOf(key);
+    var isChecked = d.exercises.some(function(ex){ return ex.sourcePlanId === pe.id || ex.name.toLowerCase() === pe.name.toLowerCase(); });
+    var subParts = [], peRegion = regionForExercise(pe.name);
+    if (peRegion) subParts.push(peRegion);
+    var sets = opt.sets != null ? opt.sets : pe.sets;
+    if (sets && pe.repMin && pe.repMax){
+      subParts.push((opt.origSets && opt.origSets !== sets ? '<s>' + opt.origSets + '</s> ' : '') + sets + '×' + pe.repMin + '-' + pe.repMax);
+    }
+    if (pe.targetWeight) subParts.push('Hedef ' + pe.targetWeight + 'kg');
+    var swapped = d.exercises.filter(function(ex){ return ex.sourcePlanId === pe.id && ex.name.toLowerCase() !== pe.name.toLowerCase(); })[0];
+    if (swapped) subParts.unshift('Bugün yerine: ' + esc(swapped.name));
+    var tag = opt.tag ? '<span class="en-tag' + (opt.tagCls ? ' ' + opt.tagCls : '') + '">' + esc(opt.tag) + '</span>' : '';
+    var pinned = EN.isPinned(enPins(), pe.name);
+    var pinBtn = opt.pinnable ? '<button type="button" class="en-pin' + (pinned ? ' is-on' : '') + '" data-action="en-pin-ex" data-name="' + esc(pe.name) + '" aria-pressed="' + pinned + '" aria-label="' + esc(pe.name) + (pinned ? ' önemli işaretini kaldır' : ' önemli olarak işaretle') + '" title="Önemli">' + EN_PIN_SVG + '</button>' : '';
+    return '<div class="plan-swap-row' + (opt.cls ? ' ' + opt.cls : '') + '"><button type="button" class="check-row' + (isChecked ? ' is-checked' : '') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + type + '">' +
+        '<span class="check-circle">' + icon('check') + '</span>' +
+        (function(){ var pn = swapped ? swapped.name : pe.name, pi = exInfo(pn); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb', pi && pi.nodraw, tfIdFor(pn, pi)); })() +
+        '<div class="check-row-main"><div class="check-row-name">' + esc(pe.name) + tag + '</div>' +
+        (subParts.length ? '<div class="check-row-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
+      '</button>' + pinBtn +
+      '<button type="button" class="plan-swap" data-action="open-alternatives" data-key="' + key + '" data-planid="' + pe.id + '" data-name="' + esc(swapped ? swapped.name : pe.name) + '" aria-label="' + esc(pe.name) + ' yerine başka hareket seç">' + icon('swap') + '<span>Değiştir</span></button></div>';
+  }
+  function enPlanListHtml(key, type){
+    var p = enDayPlan(key);
+    if (!p) return null;
+    var a = p.adapt, html = '', anim = Date.now() < enAnimUntil ? ' en-anim-list' : '';
+    var adapting = a && a.zone !== 'tam';
+    if (!adapting && !p.incoming.length) return null;
+    var editLink = '<button type="button" class="pe-edit-link" data-action="open-plan">' + icon('edit') + 'Planı düzenle</button>';
+    if (a){
+      html += '<div class="section-title pe-head">' + (adapting ? (a.zone === 'dusuk' ? 'Kısa sürüm' : 'Bugün kalanlar') : 'Plandan Seç') + editLink + '</div>';
+      html += '<div class="check-list en-list' + anim + '">' + a.kept.map(function(k){
+        return enPlanRowHtml(key, type, k.item, { sets:k.sets, origSets:k.origSets, pinnable:adapting, tag: k.pinned && adapting ? 'önemli' : '', tagCls:'is-pin' });
+      }).join('') + (a.zone === 'dusuk' ? '<div class="en-rest"><b>Sonra dinlen.</b><span>Bu kadarı yeter. İstersen bunun yerine 10–15 dk yürüyüş ya da esneme.</span>' +
+        '<button type="button" class="en-walk" data-action="en-walk" data-key="' + key + '">10 dk yürüyüşü plana ekle</button></div>' : '') + '</div>';
+      if (adapting && p.moved.length){
+        html += '<div class="section-title en-sub">Daha hafif günlere kaydı</div><div class="check-list en-list is-dim' + anim + '">' + p.moved.map(function(m){
+          return enPlanRowHtml(key, type, m.item, { pinnable:true, tag:'→ ' + WEEKDAYS_SHORT[parseKey(m.toKey).getDay()], cls:'en-moved' });
+        }).join('') + '</div>';
+      }
+      if (adapting && p.skipped.length){
+        html += '<div class="section-title en-sub">Bu hafta atlandı</div><div class="check-list en-list is-dim">' + p.skipped.map(function(it){
+          return enPlanRowHtml(key, type, it, { pinnable:true, tag:'atlandı', cls:'en-moved' });
+        }).join('') + '</div>';
+      }
+      if (adapting) html += '<p class="en-note">Plan değişmedi: enerjiyi %100’e çekince hepsi geri gelir. Yıldızla işaretlediğin hareket hep kalır.</p>';
+    }
+    if (p.incoming.length){
+      html += '<div class="section-title en-sub">Başka günden gelenler</div><div class="check-list en-list">' + p.incoming.map(function(inc){
+        return enPlanRowHtml(key, inc.fromType, inc.item, { tag: enFromLabel(inc.fromKey), tagCls:'is-in', cls:'en-in' });
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
   function renderDayDetailWorkout(key, dateObj, heroHasStart){
     var d = dayOf(key);
     var planType = state.plan[dateObj.getDay()] || 'rest';
@@ -9276,13 +9485,14 @@
           '<div class="quest-card-tag">Hazır mısın?</div>' +
           '<div class="quest-card-title">' + ti.label + ' Günü</div>' +
           '<div class="quest-card-chips">' +
-            '<span class="quest-chip">' + icon('clipboard') + ' ' + qPlanItems.length + ' hareket</span>' +
+            '<span class="quest-chip">' + icon('clipboard') + ' ' + (function(){ var qp = enOn() ? enDayPlan(key) : null; return qp && qp.adapt ? qp.adapt.kept.length + qp.incoming.length : qPlanItems.length; })() + ' hareket</span>' +
             '<span class="quest-chip">' + icon('target') + ' ' + state.settings.workoutGoalPerWeek + ' gün/hafta</span>' +
           '</div>' +
           '<button type="button" class="quest-cta" data-action="start-workout-session">' + icon('play') + ' Antrenman Başlat</button>' +
         '</div>';
       }
     }
+    if (currentType !== 'rest') sessionHtml += enCardHtml(key, 'workout');
     var html = sessionHtml + '<div class="section-title">' + (key === todayKey() ? 'Bugünün türü' : 'Günün türü') + '</div>' +
       '<div class="type-select-row type-grid" style="margin-bottom:12px">' +
       WORKOUT_TYPES.map(function(t){
@@ -9300,7 +9510,10 @@
       html += '<div class="hint" style="margin-bottom:12px">Bugün dinlenme günü olarak işaretli, ama aşağıda kayıtlı egzersizlerin var.</div>';
     }
     var planItems = currentType === 'rest' ? [] : (state.exercisePlans[currentType] || []);
-    if (planItems.length){
+    var enList = (planItems.length && enOn()) ? enPlanListHtml(key, currentType) : null;
+    if (enList){
+      html += enList;
+    } else if (planItems.length){
       html += '<div class="section-title pe-head">Plandan Seç<button type="button" class="pe-edit-link" data-action="open-plan">' + icon('edit') + 'Planı düzenle</button></div><div class="check-list">' +
         planItems.map(function(pe){
           var isChecked = d.exercises.some(function(ex){ return ex.sourcePlanId === pe.id || ex.name.toLowerCase() === pe.name.toLowerCase(); });
@@ -9332,7 +9545,7 @@
       shownActiveExId = activeExId;
       html += '<div class="wk-list">' + d.exercises.map(function(ex, exIdx){
         var planEntry = (state.exercisePlans[currentType]||[]).filter(function(pe){ return pe.name.toLowerCase()===ex.name.toLowerCase() || pe.id === ex.sourcePlanId; })[0];
-        var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
+        var plannedSets = planEntry && planEntry.sets ? (enOn() ? enPlannedSets(key, planEntry) : num(planEntry.sets, 0)) : 0;
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
         var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId) && !(info && info.nodraw), imgTf = imgDrawn ? null : tfIdFor(ex.name, info);
@@ -9343,7 +9556,7 @@
         var allDone = !!ex.done || (plannedSets && ex.sets.length >= plannedSets);
         if (!isActive){
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
-          var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
+          var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? plannedSets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
           return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' +
             exThumb(imgId, 'lib-ex-thumb wk-mini-img', info && info.nodraw, imgTf) +
             '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
@@ -9363,7 +9576,7 @@
         var prevVol = previousSessionVolume(ex.name, key);
         var pills = [];
         if (exRegion) pills.push('<span class="wk-pill">' + esc(exRegion) + '</span>');
-        if (planEntry && planEntry.sets && planEntry.repMin) pills.push('<span class="wk-pill">' + planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + '</span>');
+        if (planEntry && planEntry.sets && planEntry.repMin) pills.push('<span class="wk-pill">' + plannedSets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + '</span>');
         if (planEntry && planEntry.targetWeight) pills.push('<span class="wk-pill' + (maxToday >= planEntry.targetWeight ? ' is-good' : '') + '">Hedef ' + planEntry.targetWeight + ' kg' + (maxToday >= planEntry.targetWeight ? ' ✓' : '') + '</span>');
         if (ex.swappedFrom) pills.push('<span class="wk-pill">' + esc(ex.swappedFrom) + ' yerine</span>');
         var notes = '';
@@ -9515,12 +9728,101 @@
     '</div>';
   }
   function bindAgendaInput(){
-    var el = document.getElementById('ag-quick'), chip = document.getElementById('ag-time-chip');
-    if (!el || !chip || el._bound) return; el._bound = true;
-    el.addEventListener('input', function(){
-      var p = parseAgendaInput(el.value);
-      if (p.time){ chip.hidden = false; chip.querySelector('b').textContent = p.time; } else chip.hidden = true;
+    var el = document.getElementById('ag-quick'), pv = document.getElementById('ag-preview');
+    if (!el || !pv || el._bound) return; el._bound = true;
+    el.addEventListener('input', function(){ pv.innerHTML = quickPreviewHtml(el.value); });
+  }
+  /* ---------- Hızlı ekleme (enerji.js ayrıştırıcısı): "yarın 18:00 bacak", "10 dk yürüyüş", "her gün 22:30 vitamin" ---------- */
+  function qaWhenLabel(k){
+    var t = parseKey(todayKey()), d = parseKey(k), diff = Math.round((d - t) / 86400000);
+    if (diff === 0) return 'Bugün'; if (diff === 1) return 'Yarın'; if (diff === -1) return 'Dün';
+    return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + WEEKDAYS_SHORT[d.getDay()];
+  }
+  function qaTypeLabel(p){
+    if (p.workoutType && p.workoutType !== 'rest') return typeInfo(p.workoutType).label;
+    if (p.generic && p.dateKey){ var t = typeForDate(parseKey(p.dateKey)); if (t !== 'rest') return typeInfo(t).label; }
+    return '';
+  }
+  function quickAddHtml(key){
+    return '<div class="ag-compose">' +
+        '<input id="ag-quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Ekle: yarın 18:00 bacak, ya da 10 dk yürüyüş" aria-label="Plana ekle" aria-describedby="ag-preview">' +
+        '<button type="button" class="ag-add-btn" data-action="add-agenda-item" data-key="' + key + '" aria-label="Ekle">' + icon('plus') + '</button></div>' +
+      '<div class="qa-preview" id="ag-preview" aria-live="polite">' + quickPreviewHtml('') + '</div>' +
+      '<details class="qa-dump"' + (ui.qaDumpOpen ? ' open' : '') + '><summary data-action="qa-dump-toggle">Kafamı boşalt</summary>' +
+        '<textarea id="qa-dump-text" rows="4" placeholder="Aklındakileri satır satır yaz.&#10;yarın 7de koşu&#10;her gün 22:30 vitamin&#10;fatura öde" aria-label="Aklındakiler, her satır bir madde"></textarea>' +
+        '<div class="qa-dump-foot"><span>Günü ya da saati olan plana, rutin olan rutinlere, kalanı notlara gider.</span>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-action="qa-dump-add" data-key="' + key + '">Yerleştir</button></div></details>';
+  }
+  function qaChips(p){
+    var c = [];
+    if (p.kind === 'routine'){ c.push(routineDaysLabel(p.routineDays)); }
+    else if (p.dateKey) c.push(qaWhenLabel(p.dateKey));
+    if (p.time) c.push(p.time);
+    if (p.kind === 'workout' || p.workoutType) c.push(p.workoutType === 'rest' ? 'Dinlenme günü' : typeInfo(p.workoutType).label + ' günü');
+    if (p.durationMin) c.push(EN.fmtDur(p.durationMin));
+    if (p.log){ if (p.log.sleepHours) c.push(String(p.log.sleepHours).replace('.', ',') + ' sa uyku'); if (p.log.waterMl) c.push('+' + p.log.waterMl + ' ml su'); if (p.log.steps) c.push(p.log.steps.toLocaleString('tr-TR') + ' adım'); }
+    return c;
+  }
+  function quickPreviewHtml(raw){
+    if (!enOn()) return '';
+    var v = String(raw || '').trim();
+    if (!v) return '<span class="qa-hint">Dene: <i>yarın 18:00 bacak</i> · <i>10 dk yürüyüş</i> · <i>her gün 22:30 vitamin</i> · <i>7 saat uyudum</i></span>';
+    var parts = EN.splitSmart(v), out = [];
+    parts.forEach(function(part){
+      var p = EN.parseQuick(part);
+      if (!p) return;
+      var dest = p.kind === 'routine' ? 'Rutin' : p.kind === 'log' ? 'Kayıt' : p.kind === 'workout' ? 'Antrenman' : 'Plan';
+      var txt = p.kind === 'routine' ? (p.text || EN.agendaText(p, qaTypeLabel(p))) : p.kind === 'workout' ? '' : p.kind === 'log' ? '' : EN.agendaText(p, qaTypeLabel(p));
+      out.push('<span class="qa-row"><b class="qa-dest">' + dest + '</b>' + qaChips(p).map(function(x){ return '<span class="qa-chip">' + esc(x) + '</span>'; }).join('') + (txt ? '<span class="qa-txt">' + esc(txt) + '</span>' : '') + '</span>');
     });
+    return out.length ? out.join('') : '<span class="qa-hint">Biraz daha yaz…</span>';
+  }
+  function qaRoutineGroup(p){
+    var gs = state.routineGroups || [], has = function(id){ return gs.some(function(g){ return g.id === id; }); };
+    var h = p.time ? Number(p.time.slice(0, 2)) : null;
+    if ((p.period === 'sabah' || (h !== null && h < 12)) && has('sabah')) return 'sabah';
+    if ((p.period === 'aksam' || p.period === 'gece' || (h !== null && h >= 17)) && has('aksam')) return 'aksam';
+    if (has('ev')) return 'ev';
+    return gs.length ? gs[0].id : '';
+  }
+  /* bir ayrıştırma sonucunu deftere işle; geri alma fonksiyonu ve kısa açıklama döner */
+  function quickApply(p, ctxKey, asNote){
+    if (asNote){
+      var nd = dayOf(ctxKey), note = { id:newId(), text:p.line };
+      nd.notes.push(note);
+      return { kind:'note', label:'Not: ' + p.line, undo:function(){ dayOf(ctxKey).notes = dayOf(ctxKey).notes.filter(function(x){ return x.id !== note.id; }); } };
+    }
+    if (p.kind === 'routine'){
+      var r = { id:'r-' + newId(), group:qaRoutineGroup(p), name:(p.text || EN.agendaText(p, qaTypeLabel(p)) || 'Rutin').slice(0, 120), time:p.time, days:p.routineDays.slice() };
+      if (!Array.isArray(state.routines)) state.routines = [];
+      state.routines.push(r);
+      return { kind:'routine', label:routineDaysLabel(r.days) + (r.time ? ' ' + r.time : '') + ': ' + r.name, undo:function(){ state.routines = state.routines.filter(function(x){ return x.id !== r.id; }); } };
+    }
+    var key = p.dateKey || ctxKey, d = dayOf(key);
+    if (p.kind === 'log'){
+      var prev = { sleepHours:d.sleepHours, water:d.water, steps:d.steps }, bits = [];
+      if (p.log.sleepHours){ d.sleepHours = p.log.sleepHours; bits.push(String(p.log.sleepHours).replace('.', ',') + ' sa uyku'); }
+      if (p.log.waterMl){ d.water = Math.min(20000, (d.water || 0) + p.log.waterMl); bits.push('+' + p.log.waterMl + ' ml su'); }
+      if (p.log.steps){ d.steps = p.log.steps; bits.push(p.log.steps.toLocaleString('tr-TR') + ' adım'); }
+      return { kind:'log', key:key, label:qaWhenLabel(key) + ': ' + bits.join(', '), undo:function(){ var dd = dayOf(key); dd.sleepHours = prev.sleepHours; dd.water = prev.water; dd.steps = prev.steps; } };
+    }
+    var prevType = d.workoutType, typeChanged = false;
+    if (p.workoutType){
+      var planned = state.plan[parseKey(key).getDay()] || 'rest';
+      var nt = p.workoutType === planned ? null : p.workoutType;
+      if (nt !== d.workoutType){ d.workoutType = nt; typeChanged = true; }
+    }
+    var item = null;
+    if (p.kind === 'agenda' || p.time){
+      var txt = EN.agendaText(p, qaTypeLabel(p));
+      if (txt){ item = { id:newId(), time:p.time, text:txt.slice(0, 200), done:false }; d.agenda.push(item); }
+    }
+    var label = qaWhenLabel(key) + (p.time ? ' ' + p.time : '') + ': ' + (item ? item.text : (p.workoutType === 'rest' ? 'dinlenme günü' : typeInfo(p.workoutType).label + ' günü'));
+    return { kind:'plan', key:key, label:label, undo:function(){
+      var dd = dayOf(key);
+      if (item) dd.agenda = dd.agenda.filter(function(x){ return x.id !== item.id; });
+      if (typeChanged) dd.workoutType = prevType;
+    } };
   }
   function parseAgendaInput(raw){
     var text = raw.trim(), time = null, m;
@@ -9536,6 +9838,13 @@
       var g = gmap[r.group]; return { id:r.id, time:r.time, text:r.name, done: rDone.indexOf(r.id) !== -1, routine:true, group: g ? g.name : 'Rutin', color: g ? g.color : '--c-sand' };
     }));
     items = agendaSorted({ agenda: items });
+    /* düşük enerjide önemli olmayan rutinler "yarına" kalır: listede en altta, sayıma girmez */
+    var enLaterIds = enOn() ? enLaterRoutineIds(key) : [], laterItems = [];
+    if (enLaterIds.length){
+      laterItems = items.filter(function(x){ return x.routine && enLaterIds.indexOf(x.id) !== -1; });
+      items = items.filter(function(x){ return !(x.routine && enLaterIds.indexOf(x.id) !== -1); });
+    }
+    var enZ = enOn() ? EN.zoneOf(enEnergy(key)) : 'tam';
     var now = new Date(), nowT = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
     var done = items.filter(function(x){ return x.done; }).length;
     var dateObj = parseKey(key);
@@ -9548,12 +9857,8 @@
           '<span class="ag-hero-day">' + dateObj.getDate() + ' ' + MONTHS[dateObj.getMonth()] + '</span>' +
           '<span class="ag-hero-sub">' + (items.length ? (done === items.length ? 'Hepsi tamam, ' + items.length + ' madde' : (items.length - done) + ' madde kaldı') : 'Henüz plan yok') + '</span></div>' +
         (items.length ? '<div class="ag-ring" role="img" aria-label="' + done + ' / ' + items.length + ' tamamlandı"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + r + '" class="ag-prog-t"/><circle cx="18" cy="18" r="' + r + '" class="ag-prog-f" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg><span class="ag-ring-n">' + pctN + '<small>%</small></span><span class="ag-ring-s">' + done + '/' + items.length + '</span></div>' : '') +
-      '</div>' + agendaDaySummary(key) +
-      '<div class="ag-compose"><span class="ag-compose-time" id="ag-time-chip" hidden>' + icon('timer') + '<b></b></span>' +
-        '<input id="ag-quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Plan ekle, örn. 14:00 market" aria-label="Plana madde ekle" aria-describedby="ag-hint">' +
-        '<button type="button" class="ag-add-btn" data-action="add-agenda-item" data-key="' + key + '" aria-label="Ekle">' + icon('plus') + '</button></div>' +
-      '<p class="ag-hint" id="ag-hint">Saati yazıya ekle, kendisi ayırır.</p>';
-    if (!items.length) return html + '<div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutin ekle</button></div></section>';
+      '</div>' + agendaDaySummary(key) + enCardHtml(key, 'plan') + quickAddHtml(key);
+    if (!items.length && !laterItems.length) return html + '<div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutin ekle</button></div></section>';
     var timed = items.filter(function(x){ return x.time; }), loose = items.filter(function(x){ return !x.time; });
     function row(it){
       var late = isToday && it.time && !it.done && it.time < nowT;
@@ -9575,6 +9880,16 @@
       if (!nowPlaced) html += '<div class="ag-now"><span>Şimdi ' + nowT + '</span></div>';
     }
     if (loose.length) html += (timed.length ? '<div class="ag-group">Gün içinde</div>' : '') + loose.map(row).join('');
+    if (laterItems.length){
+      html += '<div class="ag-group en-later-h">Yarına kalanlar<small>Yıldızla işaretlersen bugün de kalır</small></div>' + laterItems.map(function(it){
+        var pn = enRtPins().indexOf(it.id) !== -1;
+        return '<div class="ag-item is-routine is-later" style="--rc:var(' + it.color + ')"><div class="ag-time">' + (it.time ? esc(it.time) : '') + '</div>' +
+          '<span class="en-later-dot" aria-hidden="true"></span>' +
+          '<div class="ag-text">' + esc(it.text) + '<span class="ag-rtag">' + esc(it.group) + ' rutini · yarına</span></div>' +
+          '<button type="button" class="en-pin' + (pn ? ' is-on' : '') + '" data-action="en-pin-rt" data-id="' + esc(it.id) + '" aria-pressed="' + pn + '" aria-label="' + esc(it.text) + ' rutinini önemli olarak işaretle">' + EN_PIN_SVG + '</button></div>';
+      }).join('');
+    }
+    if (enZ === 'dusuk' && (items.length || laterItems.length)) html += '<div class="en-rest is-plan"><b>Sonra dinlen.</b><span>Bugün bu kadarı yeter.</span></div>';
     html += '</div><div class="ag-foot"><button type="button" class="ag-chip" data-action="open-routines">Rutinleri düzenle</button></div>';
     return html + '</section>';
   }
@@ -11051,6 +11366,63 @@
       adDate.setDate(adDate.getDate() + (action === 'agenda-day-prev' ? -1 : 1));
       ui.agendaKey = keyForDate(adDate);
       renderAll(); return;
+    }
+    if (action === 'add-agenda-item' && enOn()){
+      var qaKey = btn.getAttribute('data-key'), qaEl = document.getElementById('ag-quick');
+      var qaRaw = qaEl ? qaEl.value.trim() : '';
+      if (!qaRaw){ if (qaEl) qaEl.focus(); return; }
+      var qaRes = [];
+      EN.splitSmart(qaRaw).forEach(function(part){ var qp = EN.parseQuick(part); if (qp) qaRes.push(quickApply(qp, qaKey)); });
+      if (!qaRes.length){ if (qaEl) qaEl.focus(); return; }
+      var qaPlan = qaRes.filter(function(r){ return r.kind === 'plan'; });
+      if (qaRes.length === 1 && qaPlan.length === 1 && qaPlan[0].key !== qaKey) ui.agendaKey = qaPlan[0].key;
+      scheduleSave(); renderAll();
+      var qaNew = document.getElementById('ag-quick'); if (qaNew) qaNew.focus();
+      showUndoToast(qaRes.length === 1 ? qaRes[0].label : qaRes.length + ' madde eklendi', function(){ qaRes.slice().reverse().forEach(function(r){ r.undo(); }); scheduleSave(); renderAll(); });
+      return;
+    }
+    if (action === 'qa-dump-toggle'){ var qdD = btn.parentNode; ui.qaDumpOpen = !(qdD && qdD.open); return; }
+    if (action === 'qa-dump-add' && enOn()){
+      var qdKey = btn.getAttribute('data-key'), qdEl = document.getElementById('qa-dump-text');
+      var qdList = EN.parseMany(qdEl ? qdEl.value : '');
+      if (!qdList.length){ if (qdEl) qdEl.focus(); return; }
+      var qdRes = [], qdCount = { plan:0, routine:0, note:0, log:0 };
+      qdList.forEach(function(x){
+        var p = x.p;
+        /* günü, saati, süresi ya da türü olmayan satır: o günün notlarına ("listene") */
+        var asNote = !p || (p.kind === 'agenda' && !p.hasDate && !p.time && !p.durationMin && !p.generic && !p.workoutType);
+        var r = quickApply(asNote ? { line:x.line.slice(0, 200) } : p, qdKey, asNote);
+        qdRes.push(r); qdCount[r.kind] = (qdCount[r.kind] || 0) + 1;
+      });
+      ui.qaDumpOpen = false;
+      scheduleSave(); renderAll();
+      var qdBits = [];
+      if (qdCount.plan) qdBits.push(qdCount.plan + ' plana');
+      if (qdCount.routine) qdBits.push(qdCount.routine + ' rutine');
+      if (qdCount.log) qdBits.push(qdCount.log + ' kayda');
+      if (qdCount.note) qdBits.push(qdCount.note + ' notlara');
+      showUndoToast(qdRes.length + ' madde yerleşti' + (qdBits.length > 1 ? '' : ': ' + qdBits[0]), function(){ qdRes.slice().reverse().forEach(function(r){ r.undo(); }); scheduleSave(); renderAll(); });
+      return;
+    }
+    if (action === 'en-set' && enOn()){ enSetEnergy(btn.getAttribute('data-key'), num(btn.getAttribute('data-v'), 100)); return; }
+    if (action === 'en-pin-ex' && enOn()){
+      var epN = EN.pinKey(btn.getAttribute('data-name')), epL = state.enerji.pinEx, epI = epL.indexOf(epN);
+      if (epI === -1) epL.push(epN); else epL.splice(epI, 1);
+      enAnimUntil = Date.now() + 700; scheduleSave(); renderAll(); return;
+    }
+    if (action === 'en-pin-rt' && enOn()){
+      var erId = btn.getAttribute('data-id'), erL = state.enerji.pinRt, erI = erL.indexOf(erId);
+      if (erI === -1) erL.push(erId); else erL.splice(erI, 1);
+      scheduleSave(); renderAll(); return;
+    }
+    if (action === 'en-walk'){
+      var ewKey = btn.getAttribute('data-key'), ewDay = dayOf(ewKey);
+      if (!ewDay.agenda.some(function(x){ return x.text === 'Yürüyüş · 10 dk'; })){
+        var ewIt = { id:newId(), time:null, text:'Yürüyüş · 10 dk', done:false };
+        ewDay.agenda.push(ewIt); scheduleSave(); renderAll();
+        showUndoToast('10 dk yürüyüş plana eklendi', function(){ dayOf(ewKey).agenda = dayOf(ewKey).agenda.filter(function(x){ return x.id !== ewIt.id; }); scheduleSave(); renderAll(); });
+      } else saatInfoToast('10 dk yürüyüş zaten planda');
+      return;
     }
     if (action === 'add-agenda-item'){
       var aaKey = btn.getAttribute('data-key');
