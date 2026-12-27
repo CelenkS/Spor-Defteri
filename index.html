@@ -2794,6 +2794,7 @@
   .hw-code{ display:block; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.5; white-space:pre-wrap; background:var(--surface-3); color:var(--text); border-radius:14px; padding:9px 11px; }
   .hw-note{ background:var(--surface-2); border-radius:var(--r-ctrl); padding:10px 12px; font-size:13px; line-height:1.45; color:var(--text); }
 </style>
+<link rel="stylesheet" href="real.css">
 </head>
 <body>
 <div id="root"></div>
@@ -2805,6 +2806,8 @@
 <script src="ai-config.js"></script>
 <script src="exercise-guide.js"></script>
 <script src="body-map.js"></script>
+<script src="body-real.js"></script>
+<script src="real-glass.js"></script>
 <script src="exercise-catalog.js"></script>
 <script src="exercise-catalog-tf3d.js"></script>
 <script src="tf3d-ui.js"></script>
@@ -3480,6 +3483,17 @@
   function renderBodyMapSvg(view, sel, hl){
     var map = window.BODY_MAP && window.BODY_MAP[view];
     if (!map) return '';
+    if (window.BodyReal){
+      var lv = {};
+      Object.keys(map.parts).forEach(function(slug){
+        var region = BM_REGION[view][slug], l = hl ? hl[slug] : (region && sel === region ? 'p' : '');
+        if (l) lv[slug] = l === 'p' ? 1 : 0.45;
+      });
+      return BodyReal.render(view, { levels:lv, static:!!hl, attrs:function(slug){
+        var region = BM_REGION[view][slug];
+        return region ? ' data-action="select-library-region" data-region="' + esc(region) + '"' : '';
+      } });
+    }
     var shapes = '';
     Object.keys(map.parts).forEach(function(slug){
       var skin = BM_SKIN[slug];
@@ -6092,6 +6106,22 @@
     });
     return out;
   }
+  /* haftalık set ısı haritası: metal vücutta çalışılan kaslar set sayısına göre parlar; en az çalışılan kas etiketlenir */
+  var HEAT_TARGET = 10, HEAT_ORDER = ['Ön bacak','Arka bacak','Sırt','Göğüs','Omuz','Kalça','Baldır','Biceps','Triceps','Karın'];
+  function muscleHeatHtml(ws){
+    if (!window.BodyReal) return '';
+    var lv = BodyReal.groupLevels(ws, HEAT_TARGET), low = null;
+    HEAT_ORDER.forEach(function(g){ var v = ws[g] || 0; if (v < HEAT_TARGET && (!low || v < low.v)) low = { g:g, v:v }; });
+    var co = { front:null, back:null };
+    if (low){
+      var p = BodyReal.GROUPS[low.g][0];
+      co[p[0]] = { slug:p[1], title:low.g, sub:fmtW(Math.round(low.v * 2) / 2) + ' / ' + HEAT_TARGET + ' set' };
+    }
+    function one(v){ return '<div>' + BodyReal.render(v, { levels:lv[v], static:true, callout:co[v], label:(v === 'front' ? 'Vücudun önü' : 'Vücudun arkası') + ', bu hafta çalışan kaslar' }) + '<span>' + (v === 'front' ? 'Ön' : 'Arka') + '</span></div>'; }
+    return '<div class="br-heat">' + one('front') + one('back') + '</div>' +
+      '<div class="br-legend"><span>0</span><i></i><span>' + HEAT_TARGET + '+ set</span></div>' +
+      (low ? '<p class="br-heat-note">Bu hafta en az çalışan: <b>' + low.g + ' · ' + fmtW(Math.round(low.v * 2) / 2) + '/' + HEAT_TARGET + ' set</b></p>' : '<p class="br-heat-note"><b>Bütün ana kaslar haftalık ' + HEAT_TARGET + ' set hedefinde.</b></p>');
+  }
   function sparkSvg(vals){
     if (vals.length < 2) return '';
     var W = 64, H = 22, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo){ hi += 1; lo -= 1; }
@@ -6114,7 +6144,7 @@
     var m28 = []; for (var j = 27; j >= 0; j--){ var d2 = new Date(); d2.setDate(d2.getDate() - j); m28.push(d2); }
     var ws = weeklyMuscleSets(wkDays), w4 = weeklyMuscleSets(m28);
     var maxS = Math.max.apply(null, MUSCLE_GROUPS.map(function(g){ return ws[g] || 0; }).concat([22]));
-    html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Kas başına haftalık set</h3><span>son 7 gün</span></div><div class="xa-msets">' +
+    html += '<section class="chart-card xa-card"><div class="chart-head"><h3>Kas başına haftalık set</h3><span>son 7 gün</span></div>' + muscleHeatHtml(ws) + '<div class="xa-msets">' +
       MUSCLE_GROUPS.map(function(g){
         var v = Math.round((ws[g] || 0) * 2) / 2, avg = (w4[g] || 0) / 4;
         var st = v < 10 ? 'is-low' : v > 20 ? 'is-high' : 'is-ok';
@@ -7406,6 +7436,7 @@
   var trkAnimPrev = { water:0, sleep:0 };
   function waterGlassSvg(lvl){
     var from = trkAnimPrev.water;
+    if (window.RealGlass) return RealGlass.svg(lvl, from);
     var waves = function(cls){ return '<path class="' + cls + '" d="M0 14 Q15 8 30 14 T60 14 T90 14 T120 14 T150 14 T180 14 T210 14 T240 14 V170 H0 Z"/>'; };
     return '<div class="wg-glass" role="img" aria-label="Bardak yüzde ' + Math.round(lvl * 100) + ' dolu">' +
       '<svg viewBox="0 0 120 150" aria-hidden="true"><defs>' +
@@ -7511,7 +7542,8 @@
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       Array.prototype.forEach.call(els, function(el){
         var k = el.getAttribute('data-anim'), to = num(el.getAttribute('data-to'));
-        if (k === 'water' || k === 'cardio') el.style.setProperty('--lvl', to);
+        if (k === 'water' && window.RealGlass && el.tagName.toLowerCase() === 'svg') RealGlass.animate(el, trkAnimPrev.water, to);
+        else if (k === 'water' || k === 'cardio') el.style.setProperty('--lvl', to);
         if (k === 'stepsBar') el.style.setProperty('--p', to);
         if (k === 'cdRing') el.style.strokeDashoffset = (100 - to * 100).toFixed(2);
         if (k === 'steps') tweenTrack(el, num(el.getAttribute('data-from')), to);
@@ -7655,6 +7687,10 @@
   document.addEventListener('toggle', function(e){
     if (e.target && e.target.classList && e.target.classList.contains('hw-guide')) hwGuideOpen = e.target.open;
   }, true);
+  /* küçük gerçekçi kart görselleri (assets/real, 1x/2x webp) */
+  function realArt(name, cls){
+    return '<img class="' + (cls || 'trk-art') + '" src="assets/real/' + name + '-1x.webp" srcset="assets/real/' + name + '-1x.webp 1x, assets/real/' + name + '.webp 2x" width="56" height="56" loading="lazy" decoding="async" alt="">';
+  }
   function renderTrackers(){
     var d = dayOf(todayKey()), s = state.settings;
     var sg = s.stepsGoalPerDay || 8000, wg = s.waterGoalMl || 2500, lg = s.sleepGoalHours || 8;
@@ -7675,7 +7711,7 @@
     if (open === 'steps'){
       var kcal = st ? stepsCalories(st) : 0, km = stepsKm(st), left = Math.max(0, sg - st);
       html += '<div class="trk-head"><div><b>' + (st ? st.toLocaleString('tr-TR') + ' adım' : 'Bugün henüz adım yok') + '</b><span>' +
-          (st ? '≈' + kcal + ' kcal · ' + km.toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km · ' : '') + (left ? left.toLocaleString('tr-TR') + ' adım kaldı' : 'Hedef tamam') + '</span></div></div>' + stepsTrackHtml(st, sg) +
+          (st ? '≈' + kcal + ' kcal · ' + km.toLocaleString('tr-TR', { maximumFractionDigits:1 }) + ' km · ' : '') + (left ? left.toLocaleString('tr-TR') + ' adım kaldı' : 'Hedef tamam') + '</span></div>' + realArt('sneaker') + '</div>' + stepsTrackHtml(st, sg) +
         '<div class="trk-entry"><input id="home-steps" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Toplam adım, örn. 8.000" value="' + (st || '') + '" aria-label="Bugünkü toplam adım">' +
           '<button type="button" class="btn btn-primary btn-sm" data-action="save-steps-home">Kaydet</button></div>' +
         '<div class="trk-chips">' + [1000, 2000, 5000].map(function(n){ return '<button type="button" class="trk-chip" data-action="trk-steps-add" data-n="' + n + '">+' + n.toLocaleString('tr-TR') + '</button>'; }).join('') +
@@ -7692,14 +7728,15 @@
         var on = i < full, target = (i + 1) * gl === wa ? i * gl : (i + 1) * gl;
         html += '<button type="button" class="wg-seg' + (on ? ' is-on' : '') + '" data-action="trk-water-set" data-ml="' + target + '" aria-label="' + (i + 1) + '. bardak"></button>';
       }
-      html += '</div>' + (wa ? '<button type="button" class="trk-undo wg-undo" data-action="add-water" data-ml="-250" aria-label="Bir bardak geri al">−250 ml</button>' : '') + '</div></div>';
-      html += '<div class="trk-chips">' + [250, 500, 750].map(function(ml){ return '<button type="button" class="trk-chip" data-action="add-water" data-ml="' + ml + '">+' + ml + ' ml</button>'; }).join('') +
+      html += '</div><div class="wg-ctrl"><button type="button" class="wg-minus" data-action="add-water" data-ml="-250" aria-label="Bir bardak (250 ml) çıkar"' + (wa ? '' : ' disabled') + '>−</button>' +
+        '<button type="button" class="wg-plus" data-action="add-water" data-ml="250" aria-label="Bir bardak (250 ml) ekle">+1 bardak</button></div></div></div>';
+      html += '<div class="trk-chips">' + [500, 750].map(function(ml){ return '<button type="button" class="trk-chip" data-action="add-water" data-ml="' + ml + '">+' + ml + ' ml</button>'; }).join('') +
           (wa ? '<button type="button" class="trk-chip is-ghost" data-action="reset-water">Sıfırla</button>' : '') + '</div>' +
         trkBars(trkLast7(function(k){ return (state.days[k] && state.days[k].water) || 0; }), wg, '--carb', function(v){ return (Math.round(v / 100) / 10).toLocaleString('tr-TR'); });
     } else {
       var diff = sl - lg;
       html += '<div class="trk-head"><div><b>' + (sl ? sl.toLocaleString('tr-TR') + ' saat uyudun' : 'Dün gece kaç saat uyudun?') + '</b><span>' +
-          (sl ? (diff >= 0 ? 'Hedefin üstünde, iyi dinlendin' : 'Hedefe ' + (-diff).toLocaleString('tr-TR') + ' saat eksik') : 'Saati ayarla ya da hızlı seç') + '</span></div></div>' +
+          (sl ? (diff >= 0 ? 'Hedefin üstünde, iyi dinlendin' : 'Hedefe ' + (-diff).toLocaleString('tr-TR') + ' saat eksik') : 'Saati ayarla ya da hızlı seç') + '</span></div>' + realArt('moon') + '</div>' +
         sleepGaugeHtml(sl) +
         '<div class="trk-chips">' + [6, 7, 7.5, 8, 9].map(function(h){ return '<button type="button" class="trk-chip' + (sl === h ? ' is-active' : '') + '" data-action="set-sleep-quick" data-hours="' + h + '">' + h.toLocaleString('tr-TR') + ' sa</button>'; }).join('') + '</div>' +
         trkBars(trkLast7(function(k){ return (state.days[k] && state.days[k].sleepHours) || 0; }), lg, '--sleep', function(v){ return v.toLocaleString('tr-TR'); });
@@ -7957,7 +7994,7 @@
     var diff = goal - val;
     var note = !goal ? '' : diff >= 0.5 ? round(diff) + ' g kaldı' : diff <= -0.5 ? round(-diff) + ' g fazla' : 'Tamam';
     return '<div class="nm-row" style="--mc:var(' + m.color + ')">' +
-      '<div class="nm-top"><span class="nm-label"><i></i>' + m.label + '</span><span class="nm-val"><b>' + round(val) + '</b> / ' + round(goal) + ' g</span></div>' +
+      '<div class="nm-top"><span class="nm-label' + (m.key === 'p' ? ' has-art' : '') + '">' + (m.key === 'p' ? realArt('protein-bowl', 'nm-art') : '<i></i>') + m.label + '</span><span class="nm-val"><b>' + round(val) + '</b> / ' + round(goal) + ' g</span></div>' +
       '<div class="nm-bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
       '<div class="nm-note' + (diff < -0.5 ? ' is-over' : '') + '">' + note + '</div></div>';
   }

@@ -428,6 +428,12 @@ devam eder (üstte "Bu cihazda" yazar).
 
 Antrenmanda ya da kütüphanede bir hareketin adına dokununca o hareketin sayfası açılır. Sayfada başlangıç ve bitiş pozisyonu arasında GIF gibi dönen hareket çizimi, çalıştırdığı kaslar (ön ve arka vücut haritası), adım adım anlatım, dikkat edilecekler ve o hareketteki geçmişin yer alır. Hareket çizimleri [Everkinetic](https://github.com/everkinetic/data) projesinden alındı (everkinetic.com, Greg Priday; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). `exercises/` klasöründeki SVG dosyaları aynı lisansla paylaşılır; `-0` başlangıç, `-1` bitiş pozisyonudur. Anlatımlar `exercise-guide.js` dosyasındadır. Kas haritası çizimleri [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) projesinden alındı (MIT lisansı, © 2022 ELABBASSI Hicham) ve `body-map.js` dosyasındadır.
 
+## Gerçekçi görseller
+
+Su takibindeki bardak (`real-glass.js`) elle çizilmiş bir SVG'dir: cam kenarındaki yansımalar, su yüzeyindeki menisküs, kabarcıklar ve "+1 bardak"ta yukarıdan akan su kod ile çizilir. Hareket azaltma tercihinde animasyon yapılmaz.
+
+Kas haritalarındaki metal manken (`assets/real/body-front.webp`, `body-back.webp`) ve kart görselleri (`protein-bowl`, `moon`, `sneaker`) Higgsfield ile yapay zekâ kullanılarak bu proje için üretildi; marka ya da gerçek kişi içermez. Manken, `body-map.js` çizimi referans alınarak aynı duruş ve konumda üretildi; bu yüzden kas yolları üstüne birebir oturur. Çalışılan kaslar `body-real.js` ile turuncu parlar. Antrenman analizindeki "Kas başına haftalık set" bölümünde parlaklık o kasın son 7 gündeki set sayısına göre artar (10 set ve üstü tam parlak), en az çalışılan ana kas "Ön bacak · 0/10 set" gibi etiketlenir. Ana kas 1 set, yardımcı kas yarım set sayılır.
+
 ## Egzersizler ve hareket değiştirme
 
 Antrenman sekmesindeki **Egzersizler** düğmesi 267 hareketlik kataloğu açar. Hareketler Göğüs, Sırt, Omuz, Kol, Bacak ve Karın olarak ayrılmıştır; alt kas grubuna ve ekipmana göre süzülebilir ya da aranabilir. Her hareketin çizimi, Türkçe anlatımı, çalıştırdığı kaslar ve ipuçları vardır.
