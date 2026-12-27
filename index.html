@@ -1289,6 +1289,9 @@
   .week-plan-day.is-today{ box-shadow:inset 0 0 0 2px var(--ink, #1D1C1A); }
   .wpd-wd{ font-size:12px; color:var(--text-faint); }
   .strip-fig{ height:68px; }
+  .strip-fig.is-real .br-wrap{ height:100%; }
+  .strip-fig.is-real .br-svg{ display:block; height:100%; width:auto; }
+  .strip-fig.is-real .br-floor{ display:none; }
   .strip-rest{ height:68px; display:flex; align-items:center; justify-content:center; color:var(--rest); }
   .strip-rest svg{ width:18px; height:18px; }
   .wpd-type{ font-size:11.5px; font-weight:600; color:var(--qc); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -3598,6 +3601,16 @@
   function dayFigure(type, cls, single){
     if (!type || type === 'rest' || !DAY_TYPE_PRESET[type]) return '';
     var views = single ? [primaryView(type)] : ['front','back'];
+    var txt0 = musclesText(type);
+    /* haftalık şerit: gerçekçi metal manken (satır içi SVG; img içindeki SVG dış görsel yükleyemez) */
+    if (cls === 'strip-fig' && window.BodyReal){
+      var hl0 = dayTypeMuscles(type).hl;
+      return '<div class="day-fig ' + cls + ' is-real" role="img" aria-label="' + esc(typeInfo(type).label + ' günü' + (txt0 ? ', çalışan kaslar: ' + txt0 : '')) + '">' +
+        views.map(function(v){
+          var lv = {}; Object.keys(hl0[v] || {}).forEach(function(k){ lv[k] = hl0[v][k] === 'p' ? 1 : .45; });
+          return window.BodyReal.render(v, { levels:lv, static:true, label:'' });
+        }).join('') + '</div>';
+    }
     var urls = views.map(function(v){ return dayFigureUrl(type, v); });
     if (!urls[0]) return '';
     var txt = musclesText(type);
