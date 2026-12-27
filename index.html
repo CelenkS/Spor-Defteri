@@ -1105,6 +1105,18 @@
   .lib-ex-thumb.is-3d{ display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--surface-2) !important; color:var(--text-dim); filter:none !important; }
   .lib-ex-thumb.is-3d svg{ width:22px; height:22px; }
   .lib-ex-thumb.is-3d b{ font-size:10px; font-weight:600; letter-spacing:.04em; line-height:1; }
+  /* 3D hareketlerin önceden çizilmiş iki karesi (liste küçük resmi ve antrenman kartı) */
+  .lib-ex-thumb.is-tf{ position:relative; display:inline-block; overflow:hidden; padding:0; background:#fff !important; filter:none !important; }
+  .lib-ex-thumb.is-tf img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
+  .tf-anim .ex-f1{ visibility:hidden; }
+  .tf-anim.is-b .ex-f1{ visibility:visible; }
+  .tf-anim.is-b .ex-f0{ visibility:hidden; }
+  .tf-mark{ position:absolute; right:3px; bottom:2px; font-size:8.5px; font-weight:700; letter-spacing:.04em; line-height:1; padding:2px 3px; border-radius:4px; color:#5E5A54; background:rgba(241,239,235,.9); pointer-events:none; }
+  .ex-anim.is-tf{ filter:none; }
+  .ex-anim.is-tf img{ padding:6px 12px 10px; }
+  .ex-anim.is-tf .tf-mark{ right:12px; bottom:12px; font-size:11px; padding:4px 7px; border-radius:999px; }
+  [data-theme="dark"] .lib-ex-thumb.is-tf, [data-theme="dark"] .ex-anim.is-tf, [data-theme="dark"] .ex-anim.is-tf img, [data-theme="dark"] .wk-media:has(.is-tf){ background:var(--surface-2) !important; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .lib-ex-thumb.is-tf, :root:not([data-theme="light"]) .ex-anim.is-tf, :root:not([data-theme="light"]) .ex-anim.is-tf img, :root:not([data-theme="light"]) .wk-media:has(.is-tf){ background:var(--surface-2) !important; } }
   .wk-noimg.is-3d{ display:flex; flex-direction:column; justify-content:center; align-items:center; padding-top:34px; gap:8px; color:#8E887F; font-size:13px; text-align:center; padding:0 24px; }
   .wk-noimg.is-3d svg{ width:40px; height:40px; }
   .ex-media-toggle{ margin:0 0 10px !important; }
@@ -2991,7 +3003,7 @@
     var g = curatedGuideFor(name);
     if (g){
       var base = CATALOG_BY_ID[g.img] || {};
-      return { id:g.img, title:name, tr:base.tr || '', group:base.group || null, sub:base.sub || null, type:base.type, equipment:g.equipment, level:g.level, nodraw:misleadingDrawing(name) };
+      return { id:g.img, title:name, tr:base.tr || '', group:base.group || null, sub:base.sub || null, type:base.type, equipment:g.equipment, level:g.level, nodraw:misleadingDrawing(name), tf3d:tf3dFor(name) };
     }
     return catalogFor(name);
   }
@@ -3001,7 +3013,17 @@
   function tf3dFor(name){ return window.TF3D ? window.TF3D.forName(name) : null; }
   /* Makine hareketinde çizim sadece "en yakın karşılık" (çoğu serbest ağırlık); 3D'si varsa çizimi hiç gösterme */
   function misleadingDrawing(name){ var g = curatedGuideFor(name); return !!(g && g.similar && tf3dFor(name)); }
-  function exThumb(id, cls, nodraw){
+  /* bir hareketin 3D id'si: katalog/rehber bilgisi, yoksa adı */
+  function tfIdFor(name, info){ return (info && info.tf3d) || tf3dFor(name) || null; }
+  /* 3D oynatıcıdan önceden çizilmiş iki kare (tf3d/thumbs, tools/tf3d/render-thumbs.mjs); .ex-anim gibi 1.2 sn'de bir değişir */
+  function tfThumbImgs(tf, alt, lazy){
+    var src = 'tf3d/thumbs/' + encodeURIComponent(tf);
+    var at = ' width="320" height="240"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async"';
+    return '<img class="ex-f0" src="' + src + '-0.webp"' + at + ' alt="' + esc(alt ? alt + ', başlangıç' : '') + '">' +
+      '<img class="ex-f1" src="' + src + '-1.webp"' + at + ' alt="' + esc(alt ? alt + ', hareket' : '') + '">';
+  }
+  function exThumb(id, cls, nodraw, tfId){
+    if (tfId && (!id || nodraw || !hasDrawing(id))) return '<span class="' + (cls||'lib-ex-thumb') + ' is-tf tf-anim' + (exAnimPaused ? ' is-paused' : '') + '" aria-hidden="true">' + tfThumbImgs(tfId, '', true) + '<b class="tf-mark">3D</b></span>';
     if (id && (nodraw || !hasDrawing(id))) return '<span class="' + (cls||'lib-ex-thumb') + ' is-3d" aria-hidden="true">' + TF3D_BADGE + '<b>3D</b></span>';
     return id ? '<img class="' + (cls||'lib-ex-thumb') + '" src="exercises/' + id + '-1.svg" width="64" height="48" alt="" loading="lazy" decoding="async">' : '<span class="' + (cls||'lib-ex-thumb') + ' is-empty"></span>';
   }
@@ -3025,7 +3047,7 @@
       var meta = c.tr + ', ' + c.equipment + (c.tf3d && hasDrawing(c.id) ? ', 3D' : '') + (st.sessions ? ', ' + st.sessions + ' seans' : '');
       return '<div class="exlib-row">' +
         '<button type="button" class="exlib-open" data-action="open-exercise-history" data-name="' + esc(c.title) + '">' +
-          exThumb(c.id) +
+          exThumb(c.id, null, false, c.tf3d) +
           '<span class="exlib-text"><span class="exlib-name">' + esc(c.title) + '</span><span class="exlib-meta">' + esc(meta) + '</span></span>' +
         '</button>' +
         '<button type="button" class="exlib-add" data-action="add-library-exercise-today" data-name="' + esc(c.title) + '" aria-label="' + esc(c.title) + ', bugüne ekle">' + icon('plus') + '</button>' +
@@ -3083,7 +3105,7 @@
   function altRow(c){
     return '<div class="exlib-row">' +
       '<button type="button" class="exlib-open" data-action="open-exercise-history" data-name="' + esc(c.title) + '">' +
-        exThumb(c.id) +
+        exThumb(c.id, null, false, c.tf3d) +
         '<span class="exlib-text"><span class="exlib-name">' + esc(c.title) + '</span><span class="exlib-meta">' + esc(c.tr + ', ' + c.equipment) + '</span></span>' +
       '</button>' +
       '<button type="button" class="btn btn-primary btn-sm alt-pick" data-action="swap-exercise" data-name="' + esc(c.title) + '">Bunu yap</button>' +
@@ -5390,7 +5412,7 @@
   }
   setInterval(function(){
     if (document.hidden) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.ex-anim:not(.is-paused)'), function(f){ f.classList.toggle('is-b'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.ex-anim:not(.is-paused), .tf-anim:not(.is-paused)'), function(f){ f.classList.toggle('is-b'); });
   }, 1200);
   var exAnimPaused = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function renderExerciseGuide(name){
@@ -8721,7 +8743,7 @@
           if (swapped) subParts.unshift('Bugün yerine: ' + esc(swapped.name));
           return '<div class="plan-swap-row"><button type="button" class="check-row' + (isChecked?' is-checked':'') + '" data-action="toggle-exercise-plan-check" data-key="' + key + '" data-planid="' + pe.id + '" data-type="' + currentType + '">' +
             '<span class="check-circle">' + icon('check') + '</span>' +
-            (function(){ var pi = exInfo(swapped ? swapped.name : pe.name); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb', pi && pi.nodraw); })() +
+            (function(){ var pn = swapped ? swapped.name : pe.name, pi = exInfo(pn); return exThumb(pi && pi.id, 'lib-ex-thumb pe-thumb', pi && pi.nodraw, tfIdFor(pn, pi)); })() +
             '<div class="check-row-main"><div class="check-row-name">' + esc(pe.name) + '</div>' +
             (subParts.length ? '<div class="check-row-sub">' + subParts.join(', ') + '</div>' : '') + '</div>' +
           '</button>' +
@@ -8743,7 +8765,7 @@
         var plannedSets = planEntry && planEntry.sets ? num(planEntry.sets, 0) : 0;
         var maxToday = ex.sets.reduce(function(mx,s){ return Math.max(mx, num(s.weight)); }, 0);
         var exRegion = regionForExercise(ex.name);
-        var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId) && !(info && info.nodraw);
+        var info = exInfo(ex.name), imgId = info && info.id, imgDrawn = hasDrawing(imgId) && !(info && info.nodraw), imgTf = imgDrawn ? null : tfIdFor(ex.name, info);
         var isActive = ex.id === activeExId;
         var totalDots = Math.max(plannedSets, ex.sets.length + (isActive ? 1 : 0));
         var dots = '';
@@ -8753,7 +8775,7 @@
           var lastSetC = ex.sets.length ? ex.sets[ex.sets.length-1] : null;
           var summary = ex.sets.length ? (ex.sets.length + (plannedSets ? '/' + plannedSets : '') + ' set · son ' + lastSetC.reps + ' × ' + lastSetC.weight + ' kg' + wkModeTxt(lastSetC.mode)) : (planEntry && planEntry.sets ? planEntry.sets + ' × ' + planEntry.repMin + '–' + planEntry.repMax + ' planlı' : 'Henüz set yok');
           return '<div class="wk-mini' + (allDone ? ' is-done' : '') + '" data-action="activate-exercise" data-key="' + key + '" data-exid="' + ex.id + '">' +
-            exThumb(imgId, 'lib-ex-thumb wk-mini-img', info && info.nodraw) +
+            exThumb(imgId, 'lib-ex-thumb wk-mini-img', info && info.nodraw, imgTf) +
             '<div class="wk-mini-main"><div class="wk-mini-name">' + esc(ex.name) + '</div><div class="wk-mini-sub">' + esc(summary) + '</div>' + (dots ? '<div class="wk-dots">' + dots + '</div>' : '') + '</div>' +
             (allDone ? '<span class="wk-mini-ok">' + icon('check') + '</span>' : '<span class="wk-mini-go">Başla</span>') +
           '</div>';
@@ -8808,9 +8830,10 @@
         return '<div class="wk-card">' +
           '<div class="wk-media">' +
             (imgDrawn ? '<figure class="ex-anim wk-anim' + (exAnimPaused ? ' is-paused' : '') + '"><img class="ex-f0" src="exercises/' + imgId + '-0.svg" alt="' + esc(ex.name) + ', başlangıç"><img class="ex-f1" src="exercises/' + imgId + '-1.svg" alt="' + esc(ex.name) + ', bitiş"></figure>'
-                   : (tf3dFor(ex.name) ? '<div class="wk-noimg is-3d">' + TF3D_BADGE + '<span>3D görünüm için “Nasıl yapılır”a dokun</span></div>' : '<div class="wk-noimg">' + icon('dumbbell') + '</div>')) +
+                   : imgTf ? '<figure class="ex-anim wk-anim is-tf' + (exAnimPaused ? ' is-paused' : '') + '">' + tfThumbImgs(imgTf, ex.name, false) + '<span class="tf-mark">3D</span></figure>'
+                   : '<div class="wk-noimg">' + icon('dumbbell') + '</div>') +
             '<div class="wk-media-top"><span class="wk-count">' + (exIdx + 1) + ' / ' + d.exercises.length + '</span><span class="wk-media-btns">' +
-              (imgDrawn ? '<button type="button" class="wk-rb" data-action="toggle-ex-anim" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' : '') +
+              (imgDrawn || imgTf ? '<button type="button" class="wk-rb" data-action="toggle-ex-anim" aria-label="' + (exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur') + '">' + icon(exAnimPaused ? 'play' : 'pause') + '</button>' : '') +
               '<button type="button" class="wk-rb" data-action="open-alternatives" data-key="' + key + '" data-exid="' + ex.id + '" data-name="' + esc(ex.name) + '" aria-label="' + esc(ex.name) + ' yerine başka hareket seç">' + icon('swap') + '</button>' +
               '<button type="button" class="wk-rb" data-action="delete-exercise" data-key="' + key + '" data-exid="' + ex.id + '" aria-label="' + esc(ex.name) + ' hareketini sil">' + icon('trash') + '</button>' +
             '</span></div>' +
@@ -9474,7 +9497,7 @@
       var inf = exInfo(it.name);
       var base = 'data-type="' + pt + '" data-planid="' + it.id + '"';
       html += '<div class="pe-ed">' +
-        '<div class="pe-ed-top">' + exThumb(inf && inf.id, 'lib-ex-thumb pe-ed-img', inf && inf.nodraw) +
+        '<div class="pe-ed-top">' + exThumb(inf && inf.id, 'lib-ex-thumb pe-ed-img', inf && inf.nodraw, tfIdFor(it.name, inf)) +
           '<div class="pe-ed-name">' + esc(it.name) + '</div>' +
           '<span class="pe-ed-btns">' +
             '<button type="button" class="pe-ib" data-action="pe-move" data-dir="-1" ' + base + (i === 0 ? ' disabled' : '') + ' aria-label="Yukarı taşı">' + icon('chevronL') + '</button>' +
@@ -9920,8 +9943,10 @@
     if (action === 'toggle-home-workout'){ ui.homeWorkoutExpanded = !ui.homeWorkoutExpanded; renderAll(); return; }
     if (action === 'toggle-ex-anim'){
       exAnimPaused = !exAnimPaused;
-      var exFig = btn.closest('.ex-anim');
+      var exMedia = btn.closest('.wk-media');
+      var exFig = btn.closest('.ex-anim') || (exMedia && exMedia.querySelector('.ex-anim'));
       if (exFig) exFig.classList.toggle('is-paused', exAnimPaused);
+      Array.prototype.forEach.call(document.querySelectorAll('.tf-anim'), function(t){ t.classList.toggle('is-paused', exAnimPaused); });
       btn.setAttribute('aria-pressed', String(!exAnimPaused));
       btn.setAttribute('aria-label', exAnimPaused ? 'Hareketi oynat' : 'Hareketi durdur');
       btn.innerHTML = icon(exAnimPaused ? 'play' : 'pause');
