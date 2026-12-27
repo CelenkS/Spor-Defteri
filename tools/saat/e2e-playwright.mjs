@@ -2,6 +2,8 @@
 // uygulamanın gerçek kod yoluyla (onSnapshot dinleyicisi) verilir.
 // Çalıştırma: node tools/saat/e2e-playwright.mjs [ekran-görüntüsü-klasörü]
 // Playwright'ın kurulu olduğu yer: PLAYWRIGHT_MODULES (varsayılan /opt/node22/lib/node_modules/)
+// Tarayıcı Europe/Istanbul saatinde açılıyor; testin "bugün" hesabı da aynı saat diliminde olmalı.
+process.env.TZ = 'Europe/Istanbul';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
