@@ -2701,6 +2701,23 @@
   .hl-tag{ display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:8px; background:var(--surface-2); margin-right:2px; }
   .hl-url{ background:var(--surface-2); border-radius:12px; padding:9px 11px; font-size:11.5px; line-height:1.5; word-break:break-all; color:var(--text-dim); }
 
+  /* Ayarlar > Apple Watch / Kısayollar */
+  .saat-guide{ padding:0; overflow:hidden; }
+  .saat-sum{ list-style:none; display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; color:var(--text); }
+  .saat-sum::-webkit-details-marker{ display:none; }
+  .saat-sum svg{ width:22px; height:22px; flex:none; color:var(--accent); }
+  .saat-sum span{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .saat-sum b{ font-weight:600; font-size:15px; }
+  .saat-sum small{ font-size:12.5px; color:var(--text-faint); line-height:1.35; }
+  .saat-sum::after{ content:'+'; margin-left:auto; font-size:20px; color:var(--text-faint); }
+  .saat-guide[open] .saat-sum::after{ content:'−'; }
+  .saat-body{ padding:0 16px 14px; display:flex; flex-direction:column; gap:10px; }
+  .saat-sub{ font-weight:700; font-size:14px; margin-top:8px; color:var(--text); }
+  .saat-steps{ margin:0; }
+  .saat-steps code, .saat-body .hint code{ overflow-wrap:anywhere; font-size:.92em; }
+  .saat-code{ margin:0; flex:1; min-width:0; max-height:96px; overflow:auto; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--surface-3); color:var(--text); border-radius:14px; padding:9px 11px; }
+  .saat-warn{ background:var(--push-soft); color:var(--text); border-radius:var(--r-ctrl); padding:10px 12px; font-size:13px; line-height:1.45; margin-bottom:8px; }
+  .saat-tok-btn{ width:100%; }
 </style>
 </head>
 <body>
@@ -2718,6 +2735,7 @@
 <script src="tf3d-ui.js"></script>
 <script src="food-db.js"></script>
 <script src="cardio-anim.js"></script>
+<script src="saat-inbox.js"></script>
 <script id="app-logic">
 (function(){
   'use strict';
@@ -4829,6 +4847,9 @@
       ['restingHr', 'hrv', 'activeKcal'].forEach(function(hk){ if (typeof day[hk] === 'number' && day[hk] > 0) out.days[k][hk] = day[hk]; });
       if (typeof day.healthAt === 'string') out.days[k].healthAt = day.healthAt;
     });
+    /* Apple Watch / Kısayollar gelen kutusu: işlenmiş olay kimlikleri (çift işlemeyi önler) ve saatten başlatılan antrenman */
+    out.inboxCids = Array.isArray(s.inboxCids) ? s.inboxCids.filter(function(c){ return typeof c === 'string' && c.length <= 64; }).slice(-300) : [];
+    if (s.watchSession && typeof s.watchSession.day === 'string' && typeof s.watchSession.ts === 'number') out.watchSession = { day:s.watchSession.day, ts:s.watchSession.ts };
     return out;
   }
   function loadInitialState(){
@@ -9546,6 +9567,7 @@
       renderHealthLinkSection() +
       renderWidgetSection() +
       renderShortcutTokenSection() +
+      renderWatchSection() +
       '</div></div>';
   }
   function authErrorMessage(err){
@@ -9628,9 +9650,12 @@
     var ws = weekStartOf(new Date()), doneKeys = [];
     for (var i = 0; i < 7; i++){ var d = new Date(ws); d.setDate(ws.getDate() + i); if (dayWorkoutSummary(d).done) doneKeys.push(keyForDate(d)); }
     var s = state.settings;
-    return { v:1, at:new Date().toISOString(), week:keyForDate(ws), doneKeys:doneKeys,
+    var out = { v:1, at:new Date().toISOString(), week:keyForDate(ws), doneKeys:doneKeys,
       goals:{ workouts:num(s.workoutGoalPerWeek) || 4, kcal:num(s.goalCalories) || 2400, protein:num(s.goalProtein) || 150, steps:num(s.stepsGoalPerDay) || 8000, water:num(s.waterGoalMl) || 2500 },
       pr: latestPR() };
+    /* Apple Watch / Kısayollar: bugünün planı + hareket başına son kilo × tekrar (today), Kısayol menüsü (watchMenu) ve "Bugün ne var?" metni (watchText) */
+    try { if (window.SaatInbox) Object.assign(out, SaatInbox.buildWatchSummary(state, { typeLabel:function(t){ return typeInfo(t).label; } })); } catch(eWt){}
+    return out;
   }
   var widgetScriptText = null;
   function widgetScriptFill(t){
@@ -9732,6 +9757,114 @@
     }
     return '<div class="section-title" style="margin-top:22px">Kısayol (Otomasyon) Bağlantısı</div><div class="form">' + body + '</div>';
   }
+  /* ---------- Ayarlar > Apple Watch / Kısayollar kurulum rehberi ---------- */
+  var saatGuideOpen = false;
+  var SAAT_SET_TEMPLATE = '{"fields":{"type":{"stringValue":"set"},"src":{"stringValue":"watch"},"cid":{"stringValue":"KIMLIK"},"day":{"stringValue":"GUN"},"exerciseName":{"stringValue":"HAREKET"},"weight":{"stringValue":"KILO"},"reps":{"stringValue":"TEKRAR"}}}';
+  var SAAT_REPEAT_TEMPLATE = '{"fields":{"type":{"stringValue":"set"},"repeat":{"booleanValue":true},"src":{"stringValue":"watch"},"cid":{"stringValue":"KIMLIK"},"day":{"stringValue":"GUN"}}}';
+  function saatCopyRow(label, id, value, multi){
+    return '<div class="field"><label' + (multi ? '' : ' for="' + id + '"') + '>' + label + '</label><div class="steps-input-row">' +
+      (multi ? '<pre class="saat-code">' + esc(value) + '</pre><input type="hidden" value="' + esc(value) + '" id="' + id + '">' : '<input type="text" readonly value="' + esc(value) + '" id="' + id + '">') +
+      '<button type="button" class="btn btn-ghost btn-sm" data-action="copy-field" data-target="' + id + '">Kopyala</button>' +
+    '</div></div>';
+  }
+  function saatSteps(items){ return '<ol class="wg-steps saat-steps">' + items.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>'; }
+  function renderWatchSection(){
+    var fc = window.firebaseConfig || {}, pid = fc.projectId || '', key = fc.apiKey || '';
+    var curUser = null;
+    try { if (typeof firebase !== 'undefined' && firebase.auth) curUser = firebase.auth().currentUser; } catch(eW){ curUser = null; }
+    var ready = !!(curUser && uid && pid && key);
+    var fsBase = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(pid) + '/databases/(default)/documents/sporDefteri/' + encodeURIComponent(uid || '');
+    var values = !ready
+      ? '<div class="hint">Kendi değerlerin burada görünecek. Bunun için internete bağlanıp oturumun açılmasını bekle.</div>'
+      : saatCopyRow('Proje kimliği', 'saat-pid', pid) +
+        saatCopyRow('Kullanıcı kimliği (uid)', 'saat-uid', uid) +
+        saatCopyRow('Oturum adresi (1. kısayol)', 'saat-tok-url', 'https://securetoken.googleapis.com/v1/token?key=' + key) +
+        saatCopyRow('Gelen kutusu adresi (sonuna KIMLIK eklenecek)', 'saat-inbox-url', fsBase + '/inbox?documentId=') +
+        saatCopyRow('Menü adresi (Set ekle)', 'saat-menu-url', fsBase + '?mask.fieldPaths=widget.watchMenu') +
+        saatCopyRow('Özet adresi (Bugün ne var?)', 'saat-text-url', fsBase + '?mask.fieldPaths=widget.watchText') +
+        saatCopyRow('Set gövdesi (Set ekle)', 'saat-set-json', SAAT_SET_TEMPLATE, true) +
+        saatCopyRow('Tekrar gövdesi (Son seti tekrarla)', 'saat-rep-json', SAAT_REPEAT_TEMPLATE, true) +
+        '<div class="field"><label>Oturum anahtarı</label>' +
+          '<div class="saat-warn" role="note"><b>Gizli tut.</b> Bu anahtar hesabındaki bütün verilere erişim sağlar. Sadece aşağıdaki <b>SD Oturum</b> kısayolundaki Metin adımına yapıştır. Mesajla, ekran görüntüsüyle ya da kısayolu paylaşarak kimseye verme. Kısayolu paylaşırsan anahtar da gider.</div>' +
+          '<button type="button" class="btn btn-ghost btn-sm saat-tok-btn" data-saat="copy-token">Oturum anahtarını kopyala</button>' +
+        '</div>';
+    var idBlock = '<b>Tarihi Biçimlendir</b> (Format Date): Güncel Tarih, biçim <b>Özel</b>, <code>yyyyMMddHHmmss</code>. Sonra <b>Rastgele Sayı</b> (Random Number) 1000–9999. Sonra <b>Metin</b>: <code>[Biçimlendirilmiş Tarih]-[Rastgele Sayı]</code>. Bu metin <b>KIMLIK</b> olur. ' +
+      'Bir <b>Tarihi Biçimlendir</b> daha: Güncel Tarih, Özel, <code>yyyy-MM-dd</code>. Bu da <b>GUN</b> olur. Küçük <code>yyyy</code> yaz: büyük <code>YYYY</code> aralık sonunda yanlış yıl verir.';
+    var postStep = '<b>URL İçeriğini Al</b> (Get Contents of URL): URL olarak <i>Gelen kutusu adresi</i>ni yapıştır, sonuna <b>KIMLIK</b> değişkenini ekle. Yöntem <b>POST</b>. Başlıklar: <code>Authorization</code> = <code>Bearer </code> ve ardından <b>Kısayol Sonucu</b>; <code>Content-Type</code> = <code>application/json</code>. İstek Gövdesi: <b>Dosya</b> (File), değer olarak bir önceki <b>Metin</b>.';
+    var restMenu = '<b>Menüden Seç</b> (Choose from Menu), soru “Dinlenme?”, seçenekler <i>90 sn</i>, <i>2 dk</i>, <i>3 dk</i>, <i>Yok</i>. İlk üçünün altına <b>Zamanlayıcıyı Başlat</b> (Start Timer) koy ve süreyi yaz.';
+    var helper = saatSteps([
+      '<b>Metin</b> (Text): oturum anahtarını yapıştır.',
+      '<b>URL İçeriğini Al</b>: URL olarak <i>Oturum adresi</i>ni yapıştır. Yöntem <b>POST</b>, İstek Gövdesi <b>Form</b>. Alan ekle: <code>grant_type</code> = <code>refresh_token</code>. Bir alan daha: <code>refresh_token</code> = 1. adımdaki <b>Metin</b>.',
+      '<b>Sözlük Değerini Al</b> (Get Dictionary Value): anahtar <code>id_token</code>.',
+      '<b>Durdur ve Çıkış Ver</b> (Stop and Output): Sözlük Değeri.',
+      'Kısayolun adını <b>SD Oturum</b> yap. Diğer üç kısayol anahtarı buradan alır, yani anahtar tek bir yerde durur.'
+    ]);
+    var setAdd = saatSteps([
+      '<b>Kısayolu Çalıştır</b> (Run Shortcut): <b>SD Oturum</b>.',
+      '<b>URL İçeriğini Al</b>: URL olarak <i>Menü adresi</i>ni yapıştır. Yöntem <b>GET</b>. Başlık: <code>Authorization</code> = <code>Bearer </code> ve ardından <b>Kısayol Sonucu</b>.',
+      '<b>Sözlük Değerini Al</b>: anahtar <code>fields.widget.mapValue.fields.watchMenu.stringValue</code>.',
+      '<b>Metni Böl</b> (Split Text): <b>Yeni Satırlar</b>.',
+      '<b>Listeden Seç</b> (Choose from List), soru “Hangi hareket?”. Satırlar bugünün planından gelir ve son kilo × tekrarı da gösterir.',
+      '<b>Girdi İste</b> (Ask for Input): tür <b>Sayı</b>, soru “Kaç kg?”.',
+      '<b>Girdi İste</b>: tür <b>Sayı</b>, soru “Kaç tekrar?”.',
+      idBlock,
+      '<b>Metin</b>: <i>Set gövdesi</i>ni yapıştır. İçindeki kelimeleri değişkenle değiştir: <b>HAREKET</b> yerine Seçilen Öğe, <b>KILO</b> ve <b>TEKRAR</b> yerine iki Girdi, <b>KIMLIK</b> ve <b>GUN</b> yerine yukarıdakiler. Tırnak işaretlerine dokunma.',
+      postStep,
+      '<b>Bildirim Göster</b> (Show Notification): <code>✓ [kg] kg × [tekrar]</code>.',
+      restMenu,
+      'Kısayolun adını <b>Set ekle</b> yap.'
+    ]);
+    var repeat = saatSteps([
+      '<b>Kısayolu Çalıştır</b>: <b>SD Oturum</b>.',
+      idBlock,
+      '<b>Metin</b>: <i>Tekrar gövdesi</i>ni yapıştır. <b>KIMLIK</b> ve <b>GUN</b> yerine değişkenleri koy.',
+      postStep,
+      '<b>Bildirim Göster</b>: “Son set tekrarlandı”.',
+      restMenu,
+      'Kısayolun adını <b>Son seti tekrarla</b> yap. Defterde o gün en son set girilen hareketin son seti bir kez daha eklenir.'
+    ]);
+    var today = saatSteps([
+      '<b>Kısayolu Çalıştır</b>: <b>SD Oturum</b>.',
+      '<b>URL İçeriğini Al</b>: URL olarak <i>Özet adresi</i>ni yapıştır. Yöntem <b>GET</b>. Başlık: <code>Authorization</code> = <code>Bearer </code> ve ardından <b>Kısayol Sonucu</b>.',
+      '<b>Sözlük Değerini Al</b>: anahtar <code>fields.widget.mapValue.fields.watchText.stringValue</code>.',
+      '<b>Sonucu Göster</b> (Show Result): Sözlük Değeri.',
+      'Kısayolun adını <b>Bugün ne var?</b> yap.'
+    ]);
+    var sub = function(t){ return '<div class="saat-sub">' + t + '</div>'; };
+    return '<div class="section-title" style="margin-top:22px">Apple Watch / Kısayollar</div>' +
+      '<details class="form saat-guide"' + (saatGuideOpen ? ' open' : '') + '>' +
+        '<summary class="saat-sum">' + icon('timer') + '<span><b>Saatten set gir</b><small>iPhone Kısayollar ile 3 kısayol: Set ekle, Son seti tekrarla, Bugün ne var?</small></span></summary>' +
+        '<div class="saat-body">' +
+          '<div class="hint">Saatten girdiğin setler önce hesabındaki bir “gelen kutusuna” düşer. Spor Defteri bir cihazda açık ve internete bağlıyken birkaç saniye içinde antrenman kartına işlenir. Uygulama kapalıysa bir sonraki açılışta işlenir. Aynı set iki kez gelmez.</div>' +
+          sub('Senin değerlerin') + values +
+          sub('1. Yardımcı kısayol: SD Oturum') + helper +
+          sub('2. Set ekle') + setAdd +
+          sub('3. Son seti tekrarla') + repeat +
+          sub('4. Bugün ne var?') + today +
+          sub('Saate ve Siri\'ye ekle') +
+          saatSteps([
+            'Her kısayolda (SD Oturum dahil) <b>ⓘ Ayrıntılar</b>\'ı aç ve <b>Apple Watch\'ta Göster</b>\'i aç. Kısayollar saatteki Kısayollar uygulamasında görünür. İstersen saat kadranına Kısayollar komplikasyonu olarak da ekleyebilirsin.',
+            'Siri ile kısayolun adını söylemen yeter: “Hey Siri, Set ekle”, “Hey Siri, son seti tekrarla”, “Hey Siri, bugün ne var”. Kilo ve tekrarı Siri sesli sorar.'
+          ]) +
+          '<div class="hint"><b>Bilinmesi gereken:</b> Apple\'ın belgeleri “URL İçeriğini Al” adımının doğrudan saatte çalıştığını açıkça yazmıyor. Saatte çalışmazsa kısayol iPhone üzerinden çalışır, bunun için iPhone yakında ve internete bağlı olmalı. İlk kurulumda bir kez dene.</div>' +
+          '<div class="hint">“Bugün ne var?” ve menü, Spor Defteri\'nin son kaydettiği özeti gösterir. Uygulamayı gün içinde bir kez açman listeyi o güne göre yeniler. Hata alırsan önce <b>SD Oturum</b>\'u tek başına çalıştır: bir sonuç dönmüyorsa anahtarı yeniden kopyala.</div>' +
+          '<div class="hint">Anahtar başkasının eline geçtiyse ve hesabın e-posta ile bağlıysa şifreni değiştir: eski anahtarlar geçersiz olur. Daha güvenli, istenince iptal edilebilen bir “saat anahtarı” sonraki adımda gelecek.</div>' +
+        '</div>' +
+      '</details>';
+  }
+  document.addEventListener('toggle', function(e){
+    if (e.target && e.target.classList && e.target.classList.contains('saat-guide')) saatGuideOpen = e.target.open;
+  }, true);
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest && e.target.closest('[data-saat="copy-token"]');
+    if (!b) return;
+    var u = null;
+    try { if (typeof firebase !== 'undefined' && firebase.auth) u = firebase.auth().currentUser; } catch(eT){ u = null; }
+    var orig = 'Oturum anahtarını kopyala';
+    if (!u || !u.refreshToken){ b.textContent = 'Önce internete bağlan'; setTimeout(function(){ b.textContent = orig; }, 1800); return; }
+    copyText(u.refreshToken).then(function(){ b.textContent = 'Kopyalandı ✓ (gizli tut)'; }, function(){ b.textContent = 'Kopyalanamadı'; });
+    setTimeout(function(){ b.textContent = orig; }, 2200);
+  });
 
   function renderPlanModal(){
     var order = [1,2,3,4,5,6,0];
@@ -10003,6 +10136,7 @@
         docRef = db.collection('sporDefteri').doc(uid);
         firstSnapshotDone = false;
         attachSnapshot();
+        saatAttachInbox();
       }
     });
     firebase.auth().signInAnonymously().catch(function(errAuth){
@@ -10017,6 +10151,7 @@
           firstSnapshotDone = true;
           if (!healthImportApplied){ healthImportApplied = true; applyHealthImportFromUrl(); }
           writeStateToFirestore(state);
+          saatOnMainSnapshot(null);
         }
         return;
       }
@@ -10028,6 +10163,7 @@
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e){}
       saveMode = 'saved';
       renderAll();
+      saatOnMainSnapshot(snap.data());
     }, function(errSnap){
       saveMode = 'local'; renderHeaderStatus();
     });
@@ -10040,6 +10176,7 @@
     try { out = JSON.parse(JSON.stringify(out)); } catch(eJs){}
     docRef.set(out).then(function(){
       saveMode = 'saved'; renderHeaderStatus();
+      saatAfterSave(out);
     }).catch(function(errWrite){
       saveMode = 'local'; renderHeaderStatus();
     });
@@ -10053,6 +10190,147 @@
   }
   function doSave(){
     writeStateToFirestore(state);
+  }
+
+  /* ---------- Apple Watch / Kısayollar gelen kutusu (sporDefteri/{uid}/inbox) ----------
+     Saat/Kısayol olayları ana belgeye değil gelen kutusuna yazılır (ana belge set() ile bütünüyle yazılıyor).
+     Uygulama görünür ve çevrimiçiyken kutuyu dinler, olayları deftere işler (cid ile tekil), kaydeder;
+     kaydedilen belgede o cid'in yer aldığı sunucudan onaylanınca kutudaki belgeyi siler.
+     Kurallar henüz yayınlanmadıysa dinleyici izin hatası alır: uygulama normal çalışmaya devam eder. */
+  var saatInboxUnsub = null, saatInboxDocs = {}, saatInboxFromServer = false, saatMainReady = false;
+  var saatConfirmed = {}, saatDeleting = {}, saatWarned = {}, saatRenderPending = false, saatWidgetDay = null;
+  var saatServerChecked = false, saatServerChecking = false;
+  function saatAttachInbox(){
+    if (typeof saatInboxUnsub === 'function'){ try { saatInboxUnsub(); } catch(eU){} }
+    saatInboxUnsub = null; saatInboxDocs = {}; saatInboxFromServer = false; saatMainReady = false;
+    saatConfirmed = {}; saatDeleting = {}; saatWidgetDay = null; saatServerChecked = false; saatServerChecking = false;
+    if (!docRef || !window.SaatInbox) return;
+    try {
+      saatInboxUnsub = docRef.collection('inbox').onSnapshot({ includeMetadataChanges:true }, function(qs){
+        var next = {};
+        qs.forEach(function(ds){ next[ds.id] = { id:ds.id, data:ds.data(), ref:ds.ref }; });
+        saatInboxDocs = next;
+        Object.keys(saatDeleting).forEach(function(id){ if (!next[id]) delete saatDeleting[id]; }); /* silindi; aynı kimlik yeniden gelirse yine silinebilsin */
+        saatInboxFromServer = !qs.metadata.fromCache;
+        saatProcessInbox();
+      }, function(err){
+        console.warn('[saat] gelen kutusu dinlenemiyor (kurallar yayınlandı mı?):', (err && err.code) || err);
+      });
+    } catch(eA){ console.warn('[saat] gelen kutusu açılamadı:', eA && eA.message); }
+  }
+  function saatOnMainSnapshot(raw){
+    (state.inboxCids || []).forEach(function(c){ saatConfirmed[c] = true; });
+    if (saatWidgetDay === null) saatWidgetDay = raw ? ((raw.widget && raw.widget.today && raw.widget.today.day) || '') : todayKey();
+    saatMainReady = true;
+    saatProcessInbox();
+  }
+  function saatAfterSave(out){
+    ((out && out.inboxCids) || []).forEach(function(c){ saatConfirmed[c] = true; });
+    if (out && out.widget && out.widget.today) saatWidgetDay = out.widget.today.day;
+    saatFlushDeletes();
+  }
+  function saatDeleteDoc(id){
+    var d = saatInboxDocs[id];
+    if (!d || saatDeleting[id]) return;
+    saatDeleting[id] = true;
+    d.ref.delete().catch(function(err){ delete saatDeleting[id]; console.warn('[saat] gelen kutusu belgesi silinemedi:', id, (err && err.code) || err); });
+  }
+  function saatFlushDeletes(){
+    Object.keys(saatInboxDocs).forEach(function(id){
+      var c = saatInboxDocs[id].data && saatInboxDocs[id].data.cid;
+      if (typeof c === 'string' && saatConfirmed[c]) saatDeleteDoc(id);
+    });
+  }
+  /* Ana belgenin önbellekteki eski hali üzerine işleyip kaydetmemek için, oturum başında ve uygulama öne her
+     geldiğinde ana belge bir kez sunucudan okunur (önbellek ve dinleyici güncellenir). Çevrimdışıysa sonra denenir. */
+  function saatCheckServer(){
+    if (saatServerChecking || !docRef) return;
+    saatServerChecking = true;
+    var ref = docRef;
+    ref.get({ source:'server' }).then(function(){
+      saatServerChecking = false;
+      if (ref !== docRef) return;
+      saatServerChecked = true;
+      setTimeout(saatProcessInbox, 300);
+    }, function(){ saatServerChecking = false; });
+  }
+  function saatProcessInbox(){
+    if (!saatMainReady || !window.SaatInbox) return;
+    if (document.visibilityState === 'hidden') return; /* arka plandaki sekme/cihaz işlemez */
+    if (!saatServerChecked){ saatCheckServer(); return; }
+    /* gün değiştiyse saatin okuduğu "bugün" özetini tazele */
+    if (saatWidgetDay !== todayKey()){ saatWidgetDay = todayKey(); scheduleSave(); }
+    if (!saatInboxFromServer) return; /* çevrimdışı önbellekten gelen kutuya güvenme; bağlantı gelince işlenir */
+    var ids = Object.keys(saatInboxDocs).sort();
+    if (!ids.length) return;
+    var items = ids.slice(0, 200).map(function(id){ return { id:id, data:saatInboxDocs[id].data }; });
+    var res;
+    try {
+      res = SaatInbox.applyEvents(state, items, { now:new Date(), newId:newId, emptyDay:emptyDay });
+    } catch(eP){ console.warn('[saat] gelen kutusu işlenemedi:', eP && eP.message); return; }
+    var dropped = 0;
+    res.skipped.forEach(function(sk){
+      if (!saatWarned[sk.id]){ saatWarned[sk.id] = true; console.warn('[saat] olay atlandı:', sk.id, sk.err); }
+      if (!sk.retry){ dropped++; saatDeleteDoc(sk.id); }
+    });
+    if (res.changed){
+      saatSessionUi(res);
+      scheduleSave();
+      saatRender();
+    }
+    if (res.changed || dropped) saatToast(res, dropped);
+    saatFlushDeletes();
+  }
+  function saatSessionUi(res){
+    var tk = todayKey();
+    res.applied.forEach(function(a){
+      if (a.day !== tk) return;
+      if (a.type === 'workout_start' && !workoutSessionStartedAt){ workoutSessionStartedAt = Math.min(Date.now(), a.ts || Date.now()); startSessionInterval(); }
+      if (a.type === 'workout_end' && workoutSessionStartedAt){
+        workoutSessionStartedAt = null;
+        if (sessionIntervalId){ clearInterval(sessionIntervalId); sessionIntervalId = null; }
+      }
+    });
+  }
+  function saatIsTyping(){
+    var a = document.activeElement;
+    return !!(a && a.closest && a.closest('#root') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.readOnly);
+  }
+  function saatRender(){
+    if (saatIsTyping()){ saatRenderPending = true; return; }
+    saatRenderPending = false; renderAll();
+  }
+  document.addEventListener('focusout', function(){
+    if (!saatRenderPending) return;
+    setTimeout(function(){ if (saatRenderPending && !saatIsTyping()){ saatRenderPending = false; renderAll(); } }, 60);
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden'){ saatServerChecked = false; return; }
+    saatProcessInbox();
+  });
+  function saatInfoToast(text){
+    var old = document.getElementById('undo-toast');
+    if (old) old.remove();
+    clearTimeout(undoTimer);
+    var el = document.createElement('div');
+    el.id = 'undo-toast'; el.className = 'undo-toast saat-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<span>' + esc(text) + '</span>';
+    document.body.appendChild(el);
+    undoTimer = setTimeout(function(){ el.remove(); }, 5000);
+  }
+  function saatToast(res, dropped){
+    var parts = [];
+    if (res.sets) parts.push('Saatten ' + res.sets + ' set eklendi');
+    if (res.starts) parts.push('saatten antrenman başladı');
+    if (res.ends) parts.push('saatten antrenman bitti');
+    if (dropped) parts.push(dropped + ' kayıt okunamadı, atlandı');
+    if (!parts.length) return;
+    var text = parts.join(' · ');
+    text = text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1);
+    if (res.sets){
+      var applied = res.applied.slice();
+      showUndoToast(text, function(){ SaatInbox.undoApplied(state, applied); scheduleSave(); renderAll(); });
+    } else saatInfoToast(text);
   }
 
   /* ---------- olaylar ---------- */
