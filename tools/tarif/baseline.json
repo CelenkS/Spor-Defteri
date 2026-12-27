@@ -1,0 +1,453 @@
+{
+ "summary": {
+  "median": 0.08417168839245949,
+  "worst": 3.364773262042796,
+  "within10": 29,
+  "within15": 31,
+  "n": 55,
+  "servOk": 14,
+  "servN": 27
+ },
+ "recipes": [
+  {
+   "id": "kuru-fasulye",
+   "exp": 1676,
+   "got": 1783,
+   "err": 6.4,
+   "servExp": 5,
+   "servGot": 5
+  },
+  {
+   "id": "mercimek-corbasi",
+   "exp": 1232,
+   "got": 1235,
+   "err": 0.3,
+   "servExp": 6,
+   "servGot": null
+  },
+  {
+   "id": "tavuklu-pilav",
+   "exp": 2311,
+   "got": 2491,
+   "err": 7.8,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "menemen",
+   "exp": 609,
+   "got": 627,
+   "err": 2.9,
+   "servExp": 2,
+   "servGot": 2
+  },
+  {
+   "id": "karniyarik",
+   "exp": 1927,
+   "got": 2043,
+   "err": 6.1,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "manti",
+   "exp": 2496,
+   "got": 2884,
+   "err": 15.5,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "kek",
+   "exp": 2900,
+   "got": 3275,
+   "err": 12.9,
+   "servExp": 8,
+   "servGot": null
+  },
+  {
+   "id": "kurabiye",
+   "exp": 3995,
+   "got": 17437,
+   "err": 336.5,
+   "servExp": 30,
+   "servGot": null
+  },
+  {
+   "id": "smoothie",
+   "exp": 338,
+   "got": 394,
+   "err": 16.6,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "overnight-oats",
+   "exp": 471,
+   "got": 470,
+   "err": -0.3,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "protein-pancake",
+   "exp": 613,
+   "got": 627,
+   "err": 2.2,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "coban-salata",
+   "exp": 534,
+   "got": 541,
+   "err": 1.4,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "mercimek-koftesi",
+   "exp": 2321,
+   "got": 2320,
+   "err": 0,
+   "servExp": 6,
+   "servGot": 6
+  },
+  {
+   "id": "firin-tavuk",
+   "exp": 2120,
+   "got": 2141,
+   "err": 1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "bulgur-pilavi",
+   "exp": 1684,
+   "got": 1700,
+   "err": 0.9,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "domatesli-makarna",
+   "exp": 2380,
+   "got": 2179,
+   "err": -8.4,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "firin-makarna",
+   "exp": 3245,
+   "got": 3944,
+   "err": 21.5,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "kisir",
+   "exp": 1777,
+   "got": 1792,
+   "err": 0.8,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "omlet",
+   "exp": 344,
+   "got": 344,
+   "err": 0.1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "tavuk-sote",
+   "exp": 1131,
+   "got": 1139,
+   "err": 0.8,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "etli-nohut",
+   "exp": 2106,
+   "got": 2388,
+   "err": 13.4,
+   "servExp": 5,
+   "servGot": 5
+  },
+  {
+   "id": "irmik-helvasi",
+   "exp": 4157,
+   "got": 4509,
+   "err": 8.5,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "sutlac",
+   "exp": 1732,
+   "got": 1771,
+   "err": 2.3,
+   "servExp": 6,
+   "servGot": null
+  },
+  {
+   "id": "patates-salatasi",
+   "exp": 1284,
+   "got": 1286,
+   "err": 0.1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "cacik",
+   "exp": 405,
+   "got": 505,
+   "err": 24.6,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "ispanakli-borek",
+   "exp": 3225,
+   "got": 3256,
+   "err": 1,
+   "servExp": 8,
+   "servGot": null
+  },
+  {
+   "id": "pankek",
+   "exp": 865,
+   "got": 2255,
+   "err": 160.6,
+   "servExp": 10,
+   "servGot": null
+  },
+  {
+   "id": "fit-salata",
+   "exp": 419,
+   "got": 420,
+   "err": 0.1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "kofte",
+   "exp": 1407,
+   "got": 1515,
+   "err": 7.7,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "yayla-corbasi",
+   "exp": 785,
+   "got": 823,
+   "err": 4.9,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "brownie",
+   "exp": 3976,
+   "got": 4004,
+   "err": 0.7,
+   "servExp": 12,
+   "servGot": null
+  },
+  {
+   "id": "kahvalti-kasesi",
+   "exp": 419,
+   "got": 429,
+   "err": 2.4,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "taze-fasulye",
+   "exp": 1298,
+   "got": 1390,
+   "err": 7.1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "pogaca",
+   "exp": 3259,
+   "got": 10641,
+   "err": 226.5,
+   "servExp": 20,
+   "servGot": null
+  },
+  {
+   "id": "humus",
+   "exp": 1132,
+   "got": 1323,
+   "err": 16.9,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "muhallebi",
+   "exp": 1504,
+   "got": 1565,
+   "err": 4.1,
+   "servExp": 6,
+   "servGot": null
+  },
+  {
+   "id": "somon",
+   "exp": 962,
+   "got": 763,
+   "err": -20.7,
+   "servExp": 2,
+   "servGot": 2
+  },
+  {
+   "id": "kremali-makarna-tek-satir",
+   "exp": 1770,
+   "got": 0,
+   "err": -100,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "kiymali-patates",
+   "exp": 1389,
+   "got": 1462,
+   "err": 5.2,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "mucver",
+   "exp": 1442,
+   "got": 655,
+   "err": -54.6,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "protein-shake",
+   "exp": 456,
+   "got": 457,
+   "err": 0.3,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "etli-kuru-fasulye-yazili",
+   "exp": 1958,
+   "got": 2623,
+   "err": 33.9,
+   "servExp": 5,
+   "servGot": null
+  },
+  {
+   "id": "kakaolu-islak-kek",
+   "exp": 4755,
+   "got": 6304,
+   "err": 32.6,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "wrap-basliksiz-adim",
+   "exp": 841,
+   "got": 2194,
+   "err": 160.9,
+   "servExp": 2,
+   "servGot": null
+  },
+  {
+   "id": "cift-baslikli-yapilis",
+   "exp": 1356,
+   "got": 1372,
+   "err": 1.2,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "cift-basliksiz-numarali",
+   "exp": 951,
+   "got": 1318,
+   "err": 38.6,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "cift-basliksiz-cumle",
+   "exp": 449,
+   "got": 732,
+   "err": 63.1,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "cift-hazirlanisi-paragraf",
+   "exp": 2478,
+   "got": 2865,
+   "err": 15.6,
+   "servExp": 6,
+   "servGot": null
+  },
+  {
+   "id": "yazim-kisaltma-mozaik",
+   "exp": 3281,
+   "got": 2381,
+   "err": -27.5,
+   "servExp": 10,
+   "servGot": null
+  },
+  {
+   "id": "yazim-sonda-miktar",
+   "exp": 871,
+   "got": 645,
+   "err": -25.9,
+   "servExp": 3,
+   "servGot": 3
+  },
+  {
+   "id": "yazim-bitisik-ve-kelime",
+   "exp": 2107,
+   "got": 3787,
+   "err": 79.7,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "yazim-fit-tek-satirlar",
+   "exp": 622,
+   "got": 496,
+   "err": -20.2,
+   "servExp": 1,
+   "servGot": 1
+  },
+  {
+   "id": "yazim-ekli-adimli-pilav",
+   "exp": 1404,
+   "got": 1767,
+   "err": 25.8,
+   "servExp": 4,
+   "servGot": 4
+  },
+  {
+   "id": "yazim-malzemeler-satir-ici",
+   "exp": 734,
+   "got": 78,
+   "err": -89.4,
+   "servExp": null,
+   "servGot": null
+  },
+  {
+   "id": "cift-kisa-emir-basliksiz",
+   "exp": 377,
+   "got": 726,
+   "err": 92.7,
+   "servExp": null,
+   "servGot": null
+  }
+ ]
+}
