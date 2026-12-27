@@ -1379,6 +1379,13 @@
   .rc-ai{ font-size:14px; flex:1; }
   .rc-row.is-miss{ box-shadow:inset 0 0 0 1.5px var(--c-orange); }
   .rc-row.is-skip{ opacity:.6; }
+  .rc-note{ grid-column:1 / -1; font-size:12px; line-height:1.35; color:var(--text-faint); }
+  .rc-row.is-est .rc-note, .rc-row.is-miss .rc-note{ color:var(--c-orange); }
+  .rc-ign{ margin:0 0 10px; font-size:12.5px; color:var(--text-dim); }
+  .rc-ign summary{ cursor:pointer; padding:6px 2px; }
+  .rc-ign ul{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
+  .rc-ign li{ color:var(--text-faint); overflow-wrap:anywhere; }
+  .rc-ign li span{ display:inline-block; min-width:62px; margin-right:6px; font-weight:600; color:var(--text-dim); }
   .rc-row.is-skip .rc-match{ font-size:12.5px; color:var(--text-faint); }
   .rc-total{ margin-top:14px; border-top:1px solid var(--border); padding-top:14px; display:flex; flex-direction:column; gap:10px; }
   .rc-total-head{ display:flex; justify-content:space-between; align-items:baseline; font-size:15px; }
@@ -2717,6 +2724,7 @@
 <script src="exercise-catalog-tf3d.js"></script>
 <script src="tf3d-ui.js"></script>
 <script src="food-db.js"></script>
+<script src="recipe-engine.js"></script>
 <script src="cardio-anim.js"></script>
 <script id="app-logic">
 (function(){
@@ -3873,7 +3881,9 @@
     var ad = portionGrams(f, 'adet') || ((f.portions || [])[0] || {}).g || 100;
     return q * ad;
   }
+  /* tarif hesabı recipe-engine.js'te (tools/tarif ile test ediliyor); dosya yüklenemezse eski basit ayrıştırıcı */
   function parseRecipe(text){
+    if (window.RecipeEngine) { try { return window.RecipeEngine.parse(text); } catch (e) {} }
     var lines = text.split(/\n|;/).map(function(l){ return l.trim(); }).filter(Boolean);
     var hdrIng = /^(malzemeler|malzeme listesi|icindekiler)\s*:?$/, hdrSteps = /^(yapilisi|yapilis|hazirlanisi|hazirlanis|tarif|tarifi|adimlar|pisirme|nasil yapilir)\s*:?$/;
     var ingAt = -1; lines.forEach(function(l, i){ if (ingAt < 0 && hdrIng.test(trNorm(l))) ingAt = i; });
@@ -3907,6 +3917,7 @@
     return out;
   }
   function recipeTotals(rows){
+    if (window.RecipeEngine) return window.RecipeEngine.totals(rows);
     var t = { cal:0, p:0, f:0, c:0, g:0 };
     rows.forEach(function(r){
       if (r.ai){ t.cal += r.ai.cal; t.p += r.ai.p; t.f += r.ai.f; t.c += r.ai.c; t.g += r.grams || 0; return; }
@@ -4050,23 +4061,32 @@
     var html = pre + '<div class="form"><div class="field"><label for="rc-text">Malzemeler, her satıra bir tane</label>' +
       '<textarea id="rc-text" rows="6" placeholder="500 gr tavuk göğsü&#10;2 yemek kaşığı zeytinyağı&#10;1 adet kuru soğan&#10;1,5 su bardağı pirinç">' + esc(fr.recipeText || '') + '</textarea></div>' +
       '<button type="button" class="btn btn-primary btn-block" data-action="food-parse-recipe">Hesapla</button></div>';
-    if (!fr.recipeRows) return html + '<p class="food-hint">Tarifi olduğu gibi yapıştırabilirsin. Miktarları çiğ ağırlıkla yaz; “yemek kaşığı”, “su bardağı”, “adet” gibi ölçüleri anlarım.</p>';
+    if (!fr.recipeRows) return html + '<p class="food-hint">Tarifi olduğu gibi yapıştırabilirsin; başlık ve yapılış kısmını ayıklarım, oradaki malzemeleri ikinci kez saymam. Miktarları çiğ ağırlıkla yaz; “yemek kaşığı”, “su bardağı”, “adet”, “1 paket (250 g)” gibi ölçüleri anlarım.</p>';
     var rows = fr.recipeRows;
     html += '<div class="rc-rows">' + rows.map(function(r, i){
       if (r.skip) return '<div class="rc-row is-skip"><div class="rc-line">' + esc(r.line) + '</div><div class="rc-match">Kalorisi yok, sayılmadı</div></div>';
       var f = foodById(r.foodId);
       var m = r.ai ? r.ai : f && r.grams ? macrosFor(f, r.grams) : null;
       var options = (r.cands || []).map(function(id){ var c = foodById(id); return c ? '<option value="' + id + '"' + (id === r.foodId ? ' selected' : '') + '>' + esc(c.name) + '</option>' : ''; }).join('');
-      return '<div class="rc-row' + (!f && !r.ai ? ' is-miss' : '') + '">' +
+      var note = r.ai ? 'Yapay zekâ tahmini: ' + fmtG(r.grams || 0) + ' g' + (r.ai.per100 ? ', 100 g’da ' + r0(r.ai.per100.kcal) + ' kcal' : '') : !f ? (r.note || 'Eşleşme bulunamadı, besini listeden seç ya da gramını gir') : (r.note || '');
+      return '<div class="rc-row' + (!f && !r.ai ? ' is-miss' : '') + (r.est && f ? ' is-est' : '') + '">' +
         '<div class="rc-line">' + esc(r.line) + '</div>' +
         '<div class="rc-edit">' +
           (r.ai ? '<span class="rc-ai">' + esc(r.ai.name) + ', tahmini</span>' :
           '<select data-rc="' + i + '" class="rc-food" aria-label="Eşleşen besin">' + (options || '') + '<option value=""' + (!r.foodId ? ' selected' : '') + '>' + (options ? 'Hiçbiri' : 'Eşleşme bulunamadı') + '</option></select>') +
-          '<span class="rc-g"><input type="text" inputmode="decimal" class="rc-grams" data-rc="' + i + '" value="' + (r.grams || '') + '" aria-label="Gram"><small>g</small></span>' +
+          '<span class="rc-g"><input type="text" inputmode="decimal" class="rc-grams" data-rc="' + i + '" value="' + (r.grams ? String(r.grams).replace('.', ',') : '') + '" aria-label="' + (f && f.unit === 'ml' ? 'Mililitre' : 'Gram') + '"><small>' + (f && f.unit === 'ml' ? 'ml' : 'g') + '</small></span>' +
         '</div>' +
         '<div class="rc-kcal">' + (m ? r0(m.cal) + ' kcal, P ' + fmt1(m.p) : '—') + '</div>' +
+        (note ? '<div class="rc-note">' + esc(note) + '</div>' : '') +
       '</div>';
     }).join('') + '</div>';
+    var ign = (rows.meta && rows.meta.ignored) || [];
+    if (ign.length){
+      var steps = ign.filter(function(x){ return x.why === 'yapılış'; }).length;
+      html += '<details class="rc-ign"><summary>' + ign.length + ' satır hesaba katılmadı' + (steps ? ' (' + steps + ' yapılış adımı, malzemeler iki kez sayılmaz)' : ' (başlık, porsiyon)') + '</summary><ul>' +
+        ign.slice(0, 40).map(function(x){ return '<li><span>' + esc(x.why) + '</span>' + esc(x.line.length > 90 ? x.line.slice(0, 90) + '…' : x.line) + '</li>'; }).join('') + '</ul></details>';
+    }
+    if (!rows.length) html += '<p class="food-hint">Malzeme satırı bulamadım. Her satıra bir malzeme yaz: “2 su bardağı un”, “3 yumurta”.</p>';
     var miss = rows.filter(function(r){ return !r.skip && !r.ai && !foodById(r.foodId); }).length;
     if (miss && window.anthropicApiKey) html += '<button type="button" class="btn btn-ghost btn-sm btn-block" data-action="food-ai-recipe"' + (fr.aiBusy ? ' disabled' : '') + '>' + icon('sparkle') + ' ' + (fr.aiBusy ? 'Tahmin ediliyor…' : 'Eşleşmeyen ' + miss + ' malzemeyi yapay zekayla tahmin et') + '</button>';
     else if (miss) html += '<p class="food-hint">Eşleşmeyen satırlar toplama katılmadı. Listeden uygun besini seçebilirsin.</p>';
@@ -4081,6 +4101,10 @@
       '<div class="rc-actions"><button type="button" class="btn btn-primary" data-action="food-add-recipe">' + icon('plus') + ' Yediğimi ekle</button>' +
       '<button type="button" class="btn btn-ghost" data-action="food-save-recipe">' + (editing ? 'Tarifi güncelle' : 'Tarifi kaydet') + '</button></div></div>';
     return html;
+  }
+  function recipeRowGrams(r, f){
+    if (window.RecipeEngine && r.parsed && r.parsed.toks) return window.RecipeEngine.gramsInfo(r.parsed, f);
+    return { g: gramsFor(r.parsed, f), note:'' };
   }
   function recipeLiveHtml(){
     var fr = ui.food; if (!fr.recipeRows) return '';
@@ -4316,6 +4340,28 @@
     var j = JSON.parse(m[0]);
     return { items: (j.items || []).map(function(it){ return { name:String(it.name || 'Yemek'), grams:num(it.grams, 0), cal:num(it.kcal, 0), p:num(it.p, 0), f:num(it.f, 0), c:num(it.c, 0), src:'ai' }; }).filter(function(it){ return it.cal > 0; }), note: j.note ? String(j.note) : '' };
   }
+  /* tarifte eşleşmeyen satırlar: yalnızca bu satırlar için gram + 100 g değerleri istenir, yanıt doğrulanır */
+  async function aiEstimateRecipeLines(lines){
+    if (!window.anthropicApiKey) throw new Error('yapay zekâ anahtarı yok');
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'content-type':'application/json', 'x-api-key': window.anthropicApiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({
+        model: AI_MODEL, max_tokens: 900,
+        system: 'Bir kalori uygulamasında, tarifteki veritabanında bulunamayan malzeme satırlarını değerlendiriyorsun. Her satır için satırdaki miktarın gram (sıvıda ml) karşılığını ve malzemenin çiğ halinin 100 g başına besin değerlerini tahmin et. ' +
+          'Türk mutfak ölçülerini kullan: 1 su bardağı 200 ml, 1 çay bardağı 100 ml, 1 yemek kaşığı 15 ml, 1 tatlı kaşığı 7 ml, 1 çay kaşığı 5 ml; yoğunluğu hesaba kat (1 su bardağı un 115 g, şeker 180 g, sıvı yağ 180 g). Miktar yazılmamışsa tarifte tipik miktarı varsay. ' +
+          'Yalnızca şu biçimde JSON döndür, başka metin yazma: {"items":[{"i":0,"name":"kısa Türkçe ad","grams":0,"per100":{"kcal":0,"p":0,"f":0,"c":0}}]}. i satır numarasıdır. p, f, c gram; kcal ≈ 4p+4c+9f.',
+        messages: [{ role:'user', content: lines.map(function(l, i){ return i + ': ' + String(l).slice(0, 200); }).join('\n') }]
+      })
+    });
+    if (!res.ok) throw new Error('API hatası (' + res.status + ')');
+    var data = await res.json();
+    var txt = (data.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
+    var m = txt.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Tahmin okunamadı');
+    var j; try { j = JSON.parse(m[0]); } catch (e) { throw new Error('Tahmin okunamadı'); }
+    return window.RecipeEngine ? window.RecipeEngine.validateAi(j, lines.length) : [];
+  }
   function foodAiError(e){
     ui.food.aiBusy = false; renderAll();
     showFoodNotice('Tahmin alınamadı: ' + (e && e.message ? e.message : 'bağlantı hatası') + '. Elle girebilirsin.');
@@ -4368,11 +4414,11 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('.rc-food'), function(el){
       if (el._b) return; el._b = 1;
-      el.addEventListener('change', function(){ var r = ui.food.recipeRows[+el.getAttribute('data-rc')]; r.foodId = el.value || null; var f = foodById(r.foodId); r.grams = f ? Math.round(gramsFor(r.parsed, f)) : r.grams; renderAll(); });
+      el.addEventListener('change', function(){ var r = ui.food.recipeRows[+el.getAttribute('data-rc')]; if (!r) return; r.foodId = el.value || null; r.miss = !r.foodId; var f = foodById(r.foodId); if (f && !r.manualG){ var gi = recipeRowGrams(r, f); r.grams = Math.round(gi.g * 10) / 10; r.note = gi.note || ''; r.est = !!gi.est; } else if (!f) r.note = ''; setTimeout(renderAll, 0); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.rc-grams'), function(el){
       if (el._b) return; el._b = 1;
-      el.addEventListener('change', function(){ var r = ui.food.recipeRows[+el.getAttribute('data-rc')]; var v = num(el.value, NaN); if (isFinite(v) && v >= 0){ if (r.ai && r.grams) { var k = v / r.grams; r.ai = { name:r.ai.name, cal:r.ai.cal*k, p:r.ai.p*k, f:r.ai.f*k, c:r.ai.c*k }; } r.grams = v; } renderAll(); });
+      el.addEventListener('change', function(){ var r = ui.food.recipeRows[+el.getAttribute('data-rc')]; if (!r) return; var v = num(el.value, NaN); if (isFinite(v) && v >= 0 && v <= 20000){ if (r.ai && r.ai.per100){ var a = r.ai.per100, k1 = v / 100; r.ai = { name:r.ai.name, per100:a, cal:a.kcal*k1, p:a.p*k1, f:a.f*k1, c:a.c*k1 }; } else if (r.ai && r.grams) { var k = v / r.grams; r.ai = { name:r.ai.name, cal:r.ai.cal*k, p:r.ai.p*k, f:r.ai.f*k, c:r.ai.c*k }; } if (v !== r.grams){ r.grams = v; r.manualG = true; r.note = 'Gramı sen girdin'; r.est = false; } } setTimeout(renderAll, 0); });
     });
   }
 
@@ -4440,13 +4486,19 @@
       scheduleSave(); renderAll(); foodToast(e3.name + ' eklendi', fr.key, e3.id); return true;
     }
     if (action === 'food-ai-recipe'){
-      var miss = fr.recipeRows.filter(function(r){ return !r.skip && !r.ai && !foodById(r.foodId); });
-      if (!miss.length) return true;
+      var miss = (fr.recipeRows || []).filter(function(r){ return !r.skip && !r.ai && !foodById(r.foodId); }).slice(0, 25);
+      if (!miss.length || !window.anthropicApiKey || fr.aiBusy) return true;
       fr.aiBusy = true; renderAll();
-      aiEstimateFoods(miss.map(function(r){ return r.line; }).join('\n')).then(function(out){
-        miss.forEach(function(r, i){ var it = out.items[i]; if (it){ r.ai = it; r.grams = it.grams; } });
-        fr.aiBusy = false; renderAll();
-      }).catch(foodAiError);
+      var aiRows = fr.recipeRows;
+      aiEstimateRecipeLines(miss.map(function(r){ return r.line; })).then(function(list){
+        if (!ui.food) return;
+        ui.food.aiBusy = false;
+        if (ui.food.recipeRows !== aiRows){ renderAll(); return; }
+        var got = 0;
+        miss.forEach(function(r, i){ var it = list[i]; if (it){ r.ai = { name:it.name, per100:it.per100, cal:it.cal, p:it.p, f:it.f, c:it.c }; r.grams = it.grams; r.miss = false; r.manualG = false; got++; } });
+        renderAll();
+        if (got < miss.length) showFoodNotice((miss.length - got) + ' satır tahmin edilemedi. Besini listeden seçebilir ya da gramını girebilirsin.');
+      }).catch(function(e){ if (ui.food) foodAiError(e); });
       return true;
     }
     if (action === 'food-ai-from-search'){ fr.mode = 'out'; fr.outText = fr.q; fr.sel = null; renderAll(); handleFoodAction('food-out-estimate', btn); return true; }
